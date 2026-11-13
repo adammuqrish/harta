@@ -25,8 +25,7 @@ export function validatePayload(value) {
   }
 
   const seen = new Set()
-  for (const balance of value.balances) {
-    if (typeof balance !== 'object' || balance === null) return 'Baki mesti objek.'
+  for (const balance of value.balances) {    if (typeof balance !== 'object' || balance === null) return 'Baki mesti objek.'
     if (!ids.has(balance.accountId)) return 'Baki merujuk akaun yang tiada.'
     if (typeof balance.month !== 'string' || !MONTH.test(balance.month)) {
       return 'Bulan baki tak sah.'
@@ -35,6 +34,20 @@ export function validatePayload(value) {
     const key = `${balance.accountId}:${balance.month}`
     if (seen.has(key)) return 'Baki berganda untuk akaun dan bulan yang sama.'
     seen.add(key)
+  }
+
+  if (value.goals !== undefined) {
+    if (!Array.isArray(value.goals)) return 'Senarai matlamat tak sah.'
+    const goalIds = new Set()
+    for (const goal of value.goals) {
+      if (typeof goal !== 'object' || goal === null) return 'Matlamat mesti objek.'
+      if (typeof goal.id !== 'string' || goal.id === '') return 'Matlamat perlu id.'
+      if (typeof goal.name !== 'string' || goal.name.trim() === '') return 'Matlamat perlu nama.'
+      if (!Number.isFinite(goal.target)) return 'Sasaran matlamat mesti nombor.'
+      if (typeof goal.targetDate !== 'string') return 'Tarikh sasaran diperlukan.'
+      if (goalIds.has(goal.id)) return 'Id matlamat berulang.'
+      goalIds.add(goal.id)
+    }
   }
 
   return null

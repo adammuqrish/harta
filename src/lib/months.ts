@@ -32,3 +32,21 @@ export function formatMonth(month: string): string {
   const [year, m] = month.split('-').map(Number)
   return `${MONTH_NAMES[m - 1]} ${year}`
 }
+
+export function addMonths(month: string, count: number): string {
+  const [year, m] = month.split('-').map(Number)
+  const total = year * 12 + (m - 1) + count
+  const targetYear = Math.floor(total / 12)
+  const targetMonth = ((total % 12) + 12) % 12
+  return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}`
+}
+
+export function monthRange(start: string, end: string): string[] {
+  const months: string[] = []
+  let cursor = start
+  while (cursor <= end) {
+    months.push(cursor)
+    cursor = addMonths(cursor, 1)
+  }
+  return months
+}

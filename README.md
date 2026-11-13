@@ -34,12 +34,21 @@ Satu arahan: API di `http://localhost:3000` dan app di `http://localhost:5173`. 
 
 Kalau nak jalankan berasingan: `npm run api` dan `npm run dev`.
 
+## Halaman Rancang
+
+Tiga kalkulator, semuanya guna nombor yang sama:
+
+- **Zakat** — nisab 85 gram kali harga emas, harta yang ditanda zakat tolak hutang yang ditanda zakat, kadar 2.5%. Status haul dikira dari tarikh mula yang awak set. Setiap bulan dibandingkan dengan harga emas hari ini, jadi ia anggaran.
+- **Berapa lama duit tahan** — duit boleh cair dibahagi belanja bulanan. Ada juga nombor bebas kewangan (25 kali belanja setahun).
+- **Matlamat** — sasaran, kemajuan, dan unjuran bulan sampai ikut purata pertumbuhan 6 bulan terakhir.
+
 ## Data dalam database
 
 | Jadual | Isi |
 |---|---|
 | `accounts` | Satu baris setiap akaun: nama, kategori, tanda boleh cair, tanda zakat, bulan arkib |
 | `balances` | Satu baris setiap (akaun, bulan). `decimal(15,2)`, jadi sen tepat |
+| `goals` | Matlamat: nama, sasaran, tarikh sasaran |
 | `settings` | Satu baris: harga emas, belanja bulanan, tarikh haul, eksport terakhir |
 
 Tanya soalan sendiri bila-bila:

@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard'
 import Update from './pages/Update'
 import Accounts from './pages/Accounts'
 import Settings from './pages/Settings'
+import Plan from './pages/Plan'
 import { useHarta } from './data/store'
 
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="update" element={<Update />} />
         <Route path="accounts" element={<Accounts />} />
+        <Route path="rancang" element={<Plan />} />
         <Route path="settings" element={<Settings />} />
       </Route>
     </Routes>

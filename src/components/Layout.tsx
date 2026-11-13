@@ -37,6 +37,7 @@ export default function Layout() {
         </NavLink>
         <NavLink to="/update">Isi</NavLink>
         <NavLink to="/accounts">Akaun</NavLink>
+        <NavLink to="/rancang">Rancang</NavLink>
         <NavLink to="/settings">Tetapan</NavLink>
       </nav>
     </div>

@@ -55,4 +55,20 @@ describe('reduceHarta', () => {
     })
     expect(out.accounts).toHaveLength(1)
   })
+
+  it('addGoal appends a goal', () => {
+    const out = reduceHarta(EMPTY_DATA, {
+      type: 'addGoal',
+      goal: { id: 'g1', name: 'RM 1 juta', target: 1000000, targetDate: '2035-01-01' },
+    })
+    expect(out.goals).toHaveLength(1)
+  })
+
+  it('removeGoal drops it by id', () => {
+    const start = {
+      ...EMPTY_DATA,
+      goals: [{ id: 'g1', name: 'RM 1 juta', target: 1000000, targetDate: '2035-01-01' }],
+    }
+    expect(reduceHarta(start, { type: 'removeGoal', id: 'g1' }).goals).toHaveLength(0)
+  })
 })

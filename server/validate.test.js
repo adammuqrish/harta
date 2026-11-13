@@ -45,4 +45,17 @@ describe('validatePayload', () => {
     const bad = { ...valid, balances: [valid.balances[0], valid.balances[0]] }
     expect(validatePayload(bad)).toContain('berganda')
   })
+
+  it('accepts a goal with a target', () => {
+    const withGoal = {
+      ...valid,
+      goals: [{ id: 'g1', name: 'RM 1 juta', target: 1000000, targetDate: '2035-01-01' }],
+    }
+    expect(validatePayload(withGoal)).toBeNull()
+  })
+
+  it('rejects a goal with no target', () => {
+    const bad = { ...valid, goals: [{ id: 'g1', name: 'Juta', targetDate: '2035-01-01' }] }
+    expect(validatePayload(bad)).toContain('Sasaran')
+  })
 })

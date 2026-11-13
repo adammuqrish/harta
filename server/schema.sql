@@ -21,6 +21,13 @@ create table if not exists balances (
     references accounts (id) on delete cascade
 ) engine = innodb;
 
+create table if not exists goals (
+  id          varchar(40)   not null primary key,
+  name        varchar(80)   not null,
+  target      decimal(15,2) not null,
+  target_date date          not null
+) engine = innodb;
+
 create table if not exists settings (
   id              tinyint      not null primary key,
   gold_per_gram   decimal(10,2) null,

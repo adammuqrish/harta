@@ -1,4 +1,4 @@
-import type { Account, HartaData, Settings } from './types'
+import type { Account, Goal, HartaData, Settings } from './types'
 
 export type Action =
   | { type: 'setBalance'; accountId: string; month: string; amount: number }
@@ -6,6 +6,8 @@ export type Action =
   | { type: 'updateAccount'; account: Account }
   | { type: 'archiveAccount'; id: string; month: string }
   | { type: 'updateSettings'; patch: Partial<Settings> }
+  | { type: 'addGoal'; goal: Goal }
+  | { type: 'removeGoal'; id: string }
   | { type: 'replaceAll'; data: HartaData }
 
 export function reduceHarta(data: HartaData, action: Action): HartaData {
@@ -38,6 +40,10 @@ export function reduceHarta(data: HartaData, action: Action): HartaData {
       }
     case 'updateSettings':
       return { ...data, settings: { ...data.settings, ...action.patch } }
+    case 'addGoal':
+      return { ...data, goals: [...data.goals, action.goal] }
+    case 'removeGoal':
+      return { ...data, goals: data.goals.filter((g) => g.id !== action.id) }
     case 'replaceAll':
       return action.data
   }

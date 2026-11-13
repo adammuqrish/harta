@@ -12,6 +12,7 @@ export async function readData() {
     'select account_id, `month`, amount from balances order by `month`, account_id',
   )
   const [settingsRows] = await pool.query('select * from settings where id = 1')
+  const [goals] = await pool.query('select id, name, target, target_date from goals order by target_date')
   const s = settingsRows[0] ?? {}
 
   return {
@@ -36,7 +37,12 @@ export async function readData() {
       month: b.month,
       amount: b.amount,
     })),
-    goals: [],
+    goals: goals.map((g) => ({
+      id: g.id,
+      name: g.name,
+      target: g.target,
+      targetDate: String(g.target_date).slice(0, 10),
+    })),
   }
 }
 
@@ -51,6 +57,7 @@ export async function writeData(data) {
 
     await connection.query('delete from balances')
     await connection.query('delete from accounts')
+    await connection.query('delete from goals')
 
     if (data.accounts.length > 0) {
       await connection.query(
@@ -61,6 +68,13 @@ export async function writeData(data) {
     if (data.balances.length > 0) {
       await connection.query('insert into balances (account_id, `month`, amount) values ?', [
         data.balances.map((b) => [b.accountId, b.month, b.amount]),
+      ])
+    }
+
+    const goals = data.goals ?? []
+    if (goals.length > 0) {
+      await connection.query('insert into goals (id, name, target, target_date) values ?', [
+        goals.map((g) => [g.id, g.name, g.target, g.targetDate]),
       ])
     }
 
