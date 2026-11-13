@@ -39,7 +39,7 @@ Kalau nak jalankan berasingan: `npm run api` dan `npm run dev`.
 Rekod belanja harian, bajet, bil tetap, dan pelepasan cukai.
 
 - **Transaksi** — satu senarai untuk tiga jenis: **masuk** (pendapatan), **keluar** (belanja) dan **pindah** (duit bergerak antara akaun). Setiap satu tahu akaunnya.
-- **Aliran per akaun** — bulan itu, berapa masuk dan keluar dari setiap akaun.
+- **Kitaran gaji** — belanja, pendapatan, bajet dan aliran dikira dari tarikh gaji masuk (tetapan di Tetapan) hingga sehari sebelum bulan berikutnya. Kekayaan kekal ikut bulan kalendar.
 - **Bajet** — had per kategori untuk bulan itu. Papan atas tunjuk berapa lagi boleh belanja.
 - **Bil** — bil tetap dengan hari bayar. Tanda kotak bila dah bayar, bulan demi bulan.
 - **Pelepasan cukai** — jumlah terkumpul tahun itu per kategori LHDN, dengan had biasa. Anggaran, bukan nasihat cukai.

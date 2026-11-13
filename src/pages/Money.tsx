@@ -19,16 +19,17 @@ import { dateOf, formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import { accountFlow } from '../lib/ledger'
+import { cycleRange } from '../lib/cycle'
 import {
   billTotals,
   budgetLeft,
   carriedBudgets,
-  incomeInMonth,
+  incomeInRange,
   monthlyBudgetTotal,
   reliefTotals,
   savingsRate,
   spentByCategory,
-  spentInMonth,
+  spentInRange,
 } from '../lib/budget'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
@@ -60,24 +61,25 @@ export default function Money() {
   const [budgetEdits, setBudgetEdits] = useState<Record<string, string>>({})
 
   const spendable = data.accounts.filter((a) => a.archivedAt === null && a.category !== 'debt')
+  const cycle = cycleRange(month, data.settings.payDay)
   const nameOf = (id: string | null) =>
     id === null ? 'Tanpa akaun' : (data.accounts.find((a) => a.id === id)?.name ?? 'Tanpa akaun')
 
   const monthTransactions = data.transactions
-    .filter((t) => t.date.startsWith(month))
+    .filter((t) => t.date >= cycle.start && t.date <= cycle.end)
     .sort((a, b) => (a.date < b.date ? 1 : -1))
-  const spent = spentInMonth(data.transactions, month)
-  const income = incomeInMonth(data.transactions, month)
+  const spent = spentInRange(data.transactions, cycle.start, cycle.end)
+  const income = incomeInRange(data.transactions, cycle.start, cycle.end)
   const rate = savingsRate(income, spent)
-  const byCategory = spentByCategory(data.transactions, month)
+  const byCategory = spentByCategory(data.transactions, cycle.start, cycle.end)
   const effectiveBudgets = carriedBudgets(data.budgets, month)
   const budgetTotal = monthlyBudgetTotal(effectiveBudgets, month)
-  const left = budgetLeft(effectiveBudgets, data.transactions, month)
+  const left = budgetLeft(effectiveBudgets, data.transactions, month, cycle.start, cycle.end)
   const bills = billTotals(data.bills, data.billPayments, month)
   const reliefs = reliefTotals(data.transactions, month.slice(0, 4))
   const reliefTotal = reliefs.reduce((sum, r) => sum + r.spent, 0)
   const accountsWithFlow = spendable
-    .map((account) => ({ account, flow: accountFlow(data.transactions, account.id, month) }))
+    .map((account) => ({ account, flow: accountFlow(data.transactions, account.id, cycle.start, cycle.end) }))
     .filter((row) => row.flow.masuk > 0 || row.flow.keluar > 0)
 
   function saveTransaction() {
@@ -168,13 +170,16 @@ export default function Money() {
       </Card>
 
       <Text as="label" size="1" color="gray" style={{ display: 'block', margin: '14px 0' }}>
-        Bulan
+        Kitaran gaji
         <TextField.Root
           type="month"
           value={month}
           onChange={(e) => setMonth(e.target.value)}
           style={{ marginTop: 6 }}
         />
+        <Text as="span" size="1" color="gray" style={{ display: 'block', marginTop: 4 }}>
+          {formatMonth(month)}: {cycle.start} hingga {cycle.end}
+        </Text>
       </Text>
 
       <Flex justify="between" align="center" mb="2">

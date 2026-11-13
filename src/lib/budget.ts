@@ -1,11 +1,11 @@
 import type { Bill, BillPayment, Budget, Transaction } from '../data/types'
 import { RELIEFS } from '../data/labels'
 
-export function incomeInMonth(transactions: Transaction[], month: string): number {
+export function incomeInRange(transactions: Transaction[], start: string, end: string): number {
   let total = 0
   for (const transaction of transactions) {
     if (transaction.kind !== 'income') continue
-    if (transaction.date.startsWith(month)) total += transaction.amount
+    if (transaction.date >= start && transaction.date <= end) total += transaction.amount
   }
   return total
 }
@@ -15,20 +15,24 @@ export function savingsRate(income: number, spent: number): number | null {
   return income > 0 ? (income - spent) / income : null
 }
 
-export function spentInMonth(transactions: Transaction[], month: string): number {
+export function spentInRange(transactions: Transaction[], start: string, end: string): number {
   let total = 0
   for (const transaction of transactions) {
     if (transaction.kind !== 'expense') continue
-    if (transaction.date.startsWith(month)) total += transaction.amount
+    if (transaction.date >= start && transaction.date <= end) total += transaction.amount
   }
   return total
 }
 
-export function spentByCategory(transactions: Transaction[], month: string): Record<string, number> {
+export function spentByCategory(
+  transactions: Transaction[],
+  start: string,
+  end: string,
+): Record<string, number> {
   const totals: Record<string, number> = {}
   for (const transaction of transactions) {
     if (transaction.kind !== 'expense') continue
-    if (!transaction.date.startsWith(month)) continue
+    if (transaction.date < start || transaction.date > end) continue
     const category = transaction.category ?? 'lain'
     totals[category] = (totals[category] ?? 0) + transaction.amount
   }
@@ -56,8 +60,14 @@ export function carriedBudgets(budgets: Budget[], month: string): Budget[] {
   return [...latest.values()].map((b) => ({ month, category: b.category, amount: b.amount }))
 }
 
-export function budgetLeft(budgets: Budget[], transactions: Transaction[], month: string): number {
-  return monthlyBudgetTotal(budgets, month) - spentInMonth(transactions, month)
+export function budgetLeft(
+  budgets: Budget[],
+  transactions: Transaction[],
+  month: string,
+  start: string,
+  end: string,
+): number {
+  return monthlyBudgetTotal(budgets, month) - spentInRange(transactions, start, end)
 }
 
 export function billTotals(

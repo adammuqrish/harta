@@ -97,7 +97,8 @@ create table if not exists settings (
   gold_fetched_at datetime     null,
   monthly_spend   decimal(15,2) not null default 0,
   haul_start      date          null,
-  last_export_at  datetime      null
+  last_export_at  datetime      null,
+  pay_day         tinyint       not null default 1
 ) engine = innodb;
 
 insert ignore into settings (id) values (1);

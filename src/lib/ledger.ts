@@ -60,12 +60,13 @@ export function accountBalanceAt(
 export function accountFlow(
   transactions: Transaction[],
   accountId: string,
-  month: string,
+  start: string,
+  end: string,
 ): { masuk: number; keluar: number } {
   let masuk = 0
   let keluar = 0
   for (const transaction of transactions) {
-    if (!transaction.date.startsWith(month)) continue
+    if (transaction.date < start || transaction.date > end) continue
     const change = effect(transaction, accountId)
     if (change > 0) masuk += change
     if (change < 0) keluar += -change

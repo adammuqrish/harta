@@ -38,6 +38,7 @@ export async function readData() {
       monthlySpend: s.monthly_spend ?? 0,
       haulStart: toDate(s.haul_start),
       lastExportAt: toIso(s.last_export_at),
+      payDay: s.pay_day ?? 1,
     },
     accounts: accounts.map((a) => ({
       id: a.id,
@@ -142,13 +143,14 @@ export async function writeData(data) {
     }
 
     await connection.query(
-      'update settings set gold_per_gram = ?, gold_fetched_at = ?, monthly_spend = ?, haul_start = ?, last_export_at = ? where id = 1',
+      'update settings set gold_per_gram = ?, gold_fetched_at = ?, monthly_spend = ?, haul_start = ?, last_export_at = ?, pay_day = ? where id = 1',
       [
         settings.goldPerGram ?? null,
         settings.goldFetchedAt ? new Date(settings.goldFetchedAt) : null,
         settings.monthlySpend ?? 0,
         settings.haulStart ?? null,
         settings.lastExportAt ? new Date(settings.lastExportAt) : null,
+        settings.payDay ?? 1,
       ],
     )
 
