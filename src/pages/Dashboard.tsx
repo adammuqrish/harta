@@ -1,7 +1,14 @@
 import { Link } from 'react-router-dom'
 import { useHarta } from '../data/store'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
-import { accountValue, latestMonth, monthOverMonth, networthAt, networthSeries } from '../lib/networth'
+import {
+  accountValue,
+  firstMonth,
+  latestMonth,
+  monthOverMonth,
+  networthAt,
+  networthSeries,
+} from '../lib/networth'
 import { formatMonth, lastNMonths } from '../lib/months'
 import { formatRM } from '../lib/money'
 import NetworthChart from '../components/NetworthChart'
@@ -25,7 +32,9 @@ export default function Dashboard() {
   }
 
   const change = monthOverMonth(data, month)
-  const active = data.accounts.filter((a) => a.archivedAt === null)
+  const first = firstMonth(data) ?? month
+  const months = lastNMonths(month, 12).filter((m) => m >= first)
+  const shown = data.accounts.filter((a) => a.archivedAt === null || month < a.archivedAt)
 
   return (
     <div className="stack">
@@ -42,15 +51,12 @@ export default function Dashboard() {
         )}
       </div>
 
-      <NetworthChart
-        months={lastNMonths(month, 12)}
-        values={networthSeries(data, lastNMonths(month, 12))}
-      />
+      <NetworthChart months={months} values={networthSeries(data, months)} />
 
       <div className="card">
         <h2>Akaun</h2>
         {CATEGORIES.map((category) => {
-          const accounts = active.filter((a) => a.category === category)
+          const accounts = shown.filter((a) => a.category === category)
           if (accounts.length === 0) return null
           return (
             <div key={category}>

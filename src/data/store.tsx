@@ -1,53 +1,54 @@
-import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
-import { EMPTY_DATA } from './types'
+import { createContext, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from 'react'
 import type { HartaData } from './types'
 import { reduceHarta, type Action } from './reducer'
+import { parseStored } from './parseStored'
 
 const KEY = 'harta'
 
-function looksLikeData(value: unknown): value is HartaData {
-  if (typeof value !== 'object' || value === null) return false
-  const v = value as Record<string, unknown>
-  return (
-    v.version === 1 &&
-    Array.isArray(v.accounts) &&
-    Array.isArray(v.balances) &&
-    Array.isArray(v.goals) &&
-    typeof v.settings === 'object' &&
-    v.settings !== null
-  )
-}
-
-export function loadData(): HartaData {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return EMPTY_DATA
-    const parsed: unknown = JSON.parse(raw)
-    return looksLikeData(parsed) ? parsed : EMPTY_DATA
-  } catch {
-    return EMPTY_DATA
-  }
+export function readRaw(): string | null {
+  return localStorage.getItem(KEY)
 }
 
 export function saveData(data: HartaData): void {
-  localStorage.setItem(KEY, JSON.stringify(data))
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data))
+  } catch {
+    // storage full or private mode: keep the app alive so an export can still rescue the data
+  }
 }
 
 interface HartaContext {
   data: HartaData
   dispatch: (action: Action) => void
+  dataUnreadable: boolean
+  markRecovered: () => void
 }
 
 const Ctx = createContext<HartaContext | null>(null)
 
 export function HartaProvider({ children }: { children: ReactNode }) {
-  const [data, dispatch] = useReducer(reduceHarta, null, loadData)
+  const initial = useRef<{ data: HartaData; failed: boolean } | null>(null)
+  if (initial.current === null) initial.current = parseStored(readRaw())
+
+  const [data, dispatch] = useReducer(reduceHarta, initial.current.data)
+  const [dataUnreadable, setDataUnreadable] = useState(initial.current.failed)
+
+  // never write on mount: if reading failed, that write would destroy the only copy
+  const skipNextSave = useRef(true)
 
   useEffect(() => {
+    if (skipNextSave.current) {
+      skipNextSave.current = false
+      return
+    }
     saveData(data)
   }, [data])
 
-  return <Ctx.Provider value={{ data, dispatch }}>{children}</Ctx.Provider>
+  return (
+    <Ctx.Provider value={{ data, dispatch, dataUnreadable, markRecovered: () => setDataUnreadable(false) }}>
+      {children}
+    </Ctx.Provider>
+  )
 }
 
 export function useHarta(): HartaContext {

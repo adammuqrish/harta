@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
-import { monthOf } from '../lib/months'
+import { formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
+import { parseAmount } from '../lib/amounts'
 import type { Account, Category } from '../data/types'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 
@@ -46,6 +47,7 @@ export default function Accounts() {
         archivedAt: null,
       }
       dispatch({ type: 'addAccount', account })
+      backfill(account)
     } else {
       const existing = data.accounts.find((a) => a.id === form.id)
       if (!existing) return
@@ -61,6 +63,17 @@ export default function Accounts() {
       })
     }
     setForm(BLANK)
+  }
+
+  function backfill(account: Account) {
+    const anchor = latestMonth(data)
+    if (anchor === null) return
+    const answer = prompt(
+      `Baki ${account.name} pada ${formatMonth(anchor)}?\nKosongkan kalau akaun ini betul-betul baru bulan ini.`,
+    )
+    const amount = answer === null ? null : parseAmount(answer)
+    if (amount === null) return
+    dispatch({ type: 'setBalance', accountId: account.id, month: anchor, amount })
   }
 
   function edit(account: Account) {

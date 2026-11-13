@@ -1,4 +1,5 @@
 import type { HartaData } from '../data/types'
+import { looksLikeData } from '../data/parseStored'
 
 const NOT_BACKUP = 'Fail ini bukan fail sandaran Harta.'
 
@@ -17,18 +18,11 @@ export function parseImport(text: string): HartaData {
     throw new Error(NOT_BACKUP)
   }
   if (typeof parsed !== 'object' || parsed === null) throw new Error(NOT_BACKUP)
-  const value = parsed as Record<string, unknown>
-  if (value.version !== 1) throw new Error('Fail ini versi yang tidak disokong.')
-  if (
-    !Array.isArray(value.accounts) ||
-    !Array.isArray(value.balances) ||
-    !Array.isArray(value.goals) ||
-    typeof value.settings !== 'object' ||
-    value.settings === null
-  ) {
-    throw new Error(NOT_BACKUP)
+  if ((parsed as Record<string, unknown>).version !== 1) {
+    throw new Error('Fail ini versi yang tidak disokong.')
   }
-  return parsed as HartaData
+  if (!looksLikeData(parsed)) throw new Error(NOT_BACKUP)
+  return parsed
 }
 
 export function shouldWarnBackup(lastExportAt: string | null, now: Date): boolean {
@@ -38,11 +32,19 @@ export function shouldWarnBackup(lastExportAt: string | null, now: Date): boolea
 }
 
 export function downloadJson(data: HartaData): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), toFileName(new Date()))
+}
+
+export function downloadText(text: string, fileName: string): void {
+  saveBlob(new Blob([text], { type: 'application/json' }), fileName)
+}
+
+function saveBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = toFileName(new Date())
+  link.download = fileName
   link.click()
-  URL.revokeObjectURL(url)
+  // revoking in the same tick can cancel the download in some browsers
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

@@ -7,9 +7,10 @@ import Accounts from './pages/Accounts'
 import Settings from './pages/Settings'
 import { useHarta } from './data/store'
 import { fetchGold, isStale } from './lib/gold'
+import Recover from './components/Recover'
 
 export default function App() {
-  const { data, dispatch } = useHarta()
+  const { data, dispatch, dataUnreadable } = useHarta()
 
   useEffect(() => {
     if (!isStale(data.settings.goldFetchedAt, new Date())) return
@@ -17,9 +18,11 @@ export default function App() {
       .then(({ goldPerGram, fetchedAt }) =>
         dispatch({ type: 'updateSettings', patch: { goldPerGram, goldFetchedAt: fetchedAt } }),
       )
+      // gold price is a nicety; a failed fetch must never block the app
       .catch(() => {})
-    // gold price is a nicety; a failed fetch must never block the app
   }, [])
+
+  if (dataUnreadable) return <Recover />
 
   return (
     <Routes>

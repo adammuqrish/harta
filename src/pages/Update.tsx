@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useHarta } from '../data/store'
 import type { Account, HartaData } from '../data/types'
+import { parseAmount } from '../lib/amounts'
 import { accountValue } from '../lib/networth'
 import { formatMonth, monthOf, prevMonth } from '../lib/months'
 
@@ -33,15 +34,11 @@ export default function Update() {
   }
 
   function save() {
+    if (!/^\d{4}-\d{2}$/.test(month)) return
     for (const account of active) {
-      const raw = valueOf(account).trim()
-      if (raw === '') continue
-      dispatch({
-        type: 'setBalance',
-        accountId: account.id,
-        month,
-        amount: Number(raw),
-      })
+      const amount = parseAmount(valueOf(account))
+      if (amount === null) continue
+      dispatch({ type: 'setBalance', accountId: account.id, month, amount })
     }
     setEdits({})
     setSaved(`Disimpan untuk ${formatMonth(month)}.`)
@@ -65,7 +62,8 @@ export default function Update() {
           <input type="month" value={month} onChange={(e) => changeMonth(e.target.value)} />
         </label>
         <p className="muted">
-          Baki bulan lepas dah terisi. Tukar yang berubah sahaja. Medan kosong tidak disimpan.
+          Baki bulan lepas dah terisi. Tukar yang berubah sahaja. Medan kosong bermaksud baki
+          bulan lepas dikekalkan.
         </p>
       </div>
 
@@ -75,15 +73,16 @@ export default function Update() {
             <div>{account.name}</div>
             <input
               type="number"
+              min="0"
               inputMode="decimal"
               value={valueOf(account)}
               onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
-              placeholder="0"
+              placeholder="baki bulan lepas"
             />
           </div>
         ))}
         <div className="inline" style={{ marginTop: 16 }}>
-          <button className="btn-primary" onClick={save}>
+          <button className="btn-primary" onClick={save} disabled={!month}>
             Simpan
           </button>
           {saved && <span className="muted">{saved}</span>}

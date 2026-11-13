@@ -4,6 +4,7 @@ import type { Account, Balance } from '../data/types'
 import {
   accountValue,
   categoryTotals,
+  firstMonth,
   latestMonth,
   monthOverMonth,
   networthAt,
@@ -71,6 +72,15 @@ describe('networth', () => {
   it('latestMonth is the newest month with any balance', () => {
     expect(latestMonth(data())).toBe('2026-10')
     expect(latestMonth(EMPTY_DATA)).toBeNull()
+  })
+
+  it('firstMonth is the oldest month with any balance', () => {
+    const d = data([kwsp], [
+      { accountId: 'a1', month: '2026-11', amount: 1000 },
+      { accountId: 'a1', month: '2026-09', amount: 800 },
+    ])
+    expect(firstMonth(d)).toBe('2026-09')
+    expect(firstMonth(EMPTY_DATA)).toBeNull()
   })
 
   it('categoryTotals groups by category', () => {

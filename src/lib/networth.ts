@@ -32,6 +32,14 @@ export function latestMonth(data: HartaData): string | null {
   return latest
 }
 
+export function firstMonth(data: HartaData): string | null {
+  let first: string | null = null
+  for (const b of data.balances) {
+    if (first === null || b.month < first) first = b.month
+  }
+  return first
+}
+
 export function monthOverMonth(data: HartaData, month: string): number | null {
   const previous = prevMonth(month)
   const hasHistory = data.balances.some((b) => b.month <= previous)

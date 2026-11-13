@@ -20,6 +20,23 @@ describe('backup', () => {
     expect(() => parseImport('not json')).toThrow()
   })
 
+  it('parseImport rejects a row with the wrong shape', () => {
+    const broken = {
+      ...EMPTY_DATA,
+      accounts: [{ id: 'a1', name: 'KWSP', category: 'nonsense' }],
+      balances: [{ accountId: 'a1', month: 'Nov', amount: 'lots' }],
+    }
+    expect(() => parseImport(JSON.stringify(broken))).toThrow()
+  })
+
+  it('parseImport rejects a balance that points at no account', () => {
+    const orphan = {
+      ...EMPTY_DATA,
+      balances: [{ accountId: 'missing', month: '2026-11', amount: 100 }],
+    }
+    expect(() => parseImport(JSON.stringify(orphan))).toThrow()
+  })
+
   it('shouldWarnBackup is true when never exported', () => {
     expect(shouldWarnBackup(null, new Date(2026, 10, 13))).toBe(true)
   })
