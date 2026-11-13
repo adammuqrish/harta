@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Button, Flex, Text, TextField } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import { firstMonth, latestMonth, networthAt, networthSeries } from '../lib/networth'
 import { formatMonth, monthRange } from '../lib/months'
@@ -21,10 +22,10 @@ export default function Plan() {
 
   if (month === null) {
     return (
-      <div className="card empty">
-        <p className="muted">Isi baki bulan ini dahulu.</p>
+      <Flex direction="column" align="center" gap="2" p="6">
+        <Text color="gray">Isi baki bulan ini dahulu.</Text>
         <Link to="/update">Isi Cepat</Link>
-      </div>
+      </Flex>
     )
   }
 
@@ -47,7 +48,6 @@ export default function Plan() {
 
   function saveSpend() {
     if (spendDraft === null) return
-    // a half-typed number must not silently become zero spending
     if (spendDraft.trim() !== '' && parseAmount(spendDraft) === null) {
       setSpendDraft(null)
       return
@@ -69,6 +69,9 @@ export default function Plan() {
     setGoalOpen(false)
   }
 
+  const fire = fireNumber(spend)
+  const fireMonths = monthsToTarget(worth, fire, growth)
+
   return (
     <>
       <h1>Rancang</h1>
@@ -77,70 +80,73 @@ export default function Plan() {
         <div className="micro">Semakan</div>
         {checkup(data, month, spend).map((finding) => (
           <div key={finding.id} style={{ marginTop: 10 }}>
-            <strong className={finding.level === 'warning' ? 'bad' : finding.level === 'ok' ? 'good' : ''}>
+            <Text weight="bold" color={finding.level === 'warning' ? 'red' : finding.level === 'ok' ? 'jade' : undefined}>
               {finding.title}
-            </strong>
-            <p className="muted" style={{ margin: '2px 0 0' }}>
+            </Text>
+            <Text as="p" size="2" color="gray" m="0">
               {finding.detail}
-            </p>
+            </Text>
           </div>
         ))}
-        <p className="muted" style={{ marginBottom: 0 }}>
+        <Text as="p" size="1" color="gray" mb="0">
           Pemerhatian dari nombor awak sendiri, bukan nasihat pelaburan.
-        </p>
+        </Text>
       </div>
 
       <div className="card">
         <div className="micro">Kalkulator zakat</div>
         {nisabValue === null ? (
-          <p className="muted">
+          <Text as="p" size="2" color="gray">
             Harga emas belum ada. <Link to="/settings">Ambil dalam Tetapan</Link>.
-          </p>
+          </Text>
         ) : (
           <>
             <div className="num" style={{ fontSize: '1.5rem' }}>
               {due === null || due === 0 ? 'Belum wajib' : formatRM(due)}
             </div>
             <div className="li">
-              <span className="name muted">Nisab (85g emas)</span>
+              <Text size="2" color="gray" style={{ flex: 1 }}>
+                Nisab (85g emas)
+              </Text>
               <span className="amt">{formatRM(nisabValue)}</span>
             </div>
             <div className="li">
-              <span className="name muted">Harta layak zakat</span>
+              <Text size="2" color="gray" style={{ flex: 1 }}>
+                Harta layak zakat
+              </Text>
               <span className="amt">{formatRM(base)}</span>
             </div>
             <div className="li">
-              <span className="name muted">Kadar</span>
+              <Text size="2" color="gray" style={{ flex: 1 }}>
+                Kadar
+              </Text>
               <span className="amt">2.5%</span>
             </div>
 
-            <div style={{ marginTop: 14 }}>
-              <div className="micro">Haul</div>
-              <label className="label" style={{ marginTop: 6 }}>
-                Tarikh mula haul
-                <input
-                  type="date"
-                  value={data.settings.haulStart ?? ''}
-                  onChange={(e) =>
-                    dispatch({
-                      type: 'updateSettings',
-                      patch: { haulStart: e.target.value === '' ? null : e.target.value },
-                    })
-                  }
-                />
-              </label>
-              {haul !== null && (
-                <p className={haul.eligible ? 'good' : 'muted'} style={{ marginBottom: 0 }}>
-                  {haul.eligible
-                    ? `Haul cukup: ${haul.days} hari, ${haul.monthsChecked} bulan semuanya atas nisab.`
-                    : `${haul.days} hari sejak mula. ${haul.days < 365 ? 'Haul belum cukup setahun.' : `${haul.failingMonths.length} bulan di bawah nisab.`}`}
-                </p>
-              )}
-            </div>
-
-            <p className="muted" style={{ marginBottom: 0 }}>
+            <Text as="label" size="1" color="gray" style={{ display: 'block', marginTop: 14 }}>
+              Tarikh mula haul
+              <TextField.Root
+                type="date"
+                value={data.settings.haulStart ?? ''}
+                onChange={(e) =>
+                  dispatch({
+                    type: 'updateSettings',
+                    patch: { haulStart: e.target.value === '' ? null : e.target.value },
+                  })
+                }
+                style={{ marginTop: 6 }}
+              />
+            </Text>
+            {haul !== null && (
+              <Text as="p" size="2" color={haul.eligible ? 'jade' : 'gray'} mb="0">
+                {haul.eligible
+                  ? `Haul cukup: ${haul.days} hari, ${haul.monthsChecked} bulan semuanya atas nisab.`
+                  : `${haul.days} hari sejak mula. ${haul.days < 365 ? 'Haul belum cukup setahun.' : `${haul.failingMonths.length} bulan di bawah nisab.`}`}
+              </Text>
+            )}
+            <Text as="p" size="1" color="gray" mb="0">
               Nisab guna harga emas hari ini untuk semua bulan. Anggaran, bukan fatwa.
-            </p>
+            </Text>
           </>
         )}
       </div>
@@ -150,85 +156,98 @@ export default function Plan() {
         <div className="num" style={{ fontSize: '1.5rem' }}>
           {months === null ? 'Isi belanja' : `${months.toFixed(1)} bulan`}
         </div>
-        <p className="muted" style={{ marginTop: 0 }}>
+        <Text as="p" size="2" color="gray" mt="0">
           Duit boleh cair {formatRM(liquid)} dibahagi belanja bulanan.
-        </p>
+        </Text>
 
-        <label className="label">
+        <Text as="label" size="1" color="gray" style={{ display: 'block' }}>
           Belanja bulanan
-          <input
+          <TextField.Root
             type="number"
             min="0"
-            inputMode="decimal"
             placeholder="0.00"
             value={spendDraft ?? (spend === 0 ? '' : String(spend))}
             onChange={(e) => setSpendDraft(e.target.value)}
             onBlur={saveSpend}
+            style={{ marginTop: 6 }}
           />
-        </label>
+        </Text>
 
         <div className="li" style={{ marginTop: 12 }}>
-          <span className="name muted">Bebas kewangan (25 kali belanja setahun)</span>
-          <span className="amt">{formatRM(fireNumber(spend))}</span>
+          <Text size="2" color="gray" style={{ flex: 1 }}>
+            Bebas kewangan (25 kali belanja setahun)
+          </Text>
+          <span className="amt">{formatRM(fire)}</span>
         </div>
         <div className="li">
-          <span className="name muted">Kekayaan sekarang</span>
+          <Text size="2" color="gray" style={{ flex: 1 }}>
+            Kekayaan sekarang
+          </Text>
           <span className="amt">{formatRM(worth)}</span>
         </div>
         {spend > 0 && (
-          <p className="muted" style={{ marginBottom: 0 }}>
-            {(() => {
-              const fireMonths = monthsToTarget(worth, fireNumber(spend), growth)
-              if (fireMonths === 0) return 'Dah lepas nombor bebas kewangan.'
-              if (fireMonths === null) return 'Takkan sampai pada kadar sekarang.'
-              return `Anggaran sampai ${formatMonth(projectedMonth(month, fireMonths))} (${fireMonths} bulan) pada purata ${formatRM(growth)} sebulan.`
-            })()}
-          </p>
+          <Text as="p" size="2" color="gray" mb="0">
+            {fireMonths === 0
+              ? 'Dah lepas nombor bebas kewangan.'
+              : fireMonths === null
+                ? 'Takkan sampai pada kadar sekarang.'
+                : `Anggaran sampai ${formatMonth(projectedMonth(month, fireMonths))} (${fireMonths} bulan) pada purata ${formatRM(growth)} sebulan.`}
+          </Text>
         )}
-        <p className="muted" style={{ marginBottom: 0 }}>
+        <Text as="p" size="1" color="gray" mb="0">
           Belanja kosong bermakna app tak boleh kira.
-        </p>
+        </Text>
       </div>
 
       <div className="card">
-        <div className="inline" style={{ justifyContent: 'space-between' }}>
+        <Flex justify="between" align="center">
           <div className="micro">Matlamat</div>
-          <button className="btn-ghost" onClick={() => setGoalOpen(!goalOpen)}>
+          <Button variant="ghost" size="1" onClick={() => setGoalOpen(!goalOpen)}>
             {goalOpen ? 'Tutup' : 'Tambah'}
-          </button>
-        </div>
+          </Button>
+        </Flex>
 
         {goalOpen && (
-          <div className="stack" style={{ marginTop: 12 }}>
-            <label className="label">
+          <Flex direction="column" gap="3" mt="3">
+            <Text as="label" size="1" color="gray">
               Nama
-              <input value={goalName} onChange={(e) => setGoalName(e.target.value)} placeholder="RM 100,000" />
-            </label>
-            <label className="label">
+              <TextField.Root
+                value={goalName}
+                onChange={(e) => setGoalName(e.target.value)}
+                placeholder="RM 100,000"
+                style={{ marginTop: 6 }}
+              />
+            </Text>
+            <Text as="label" size="1" color="gray">
               Sasaran (RM)
-              <input
+              <TextField.Root
                 type="number"
                 min="0"
-                inputMode="decimal"
                 value={goalTarget}
                 onChange={(e) => setGoalTarget(e.target.value)}
                 placeholder="100000"
+                style={{ marginTop: 6 }}
               />
-            </label>
-            <label className="label">
+            </Text>
+            <Text as="label" size="1" color="gray">
               Tarikh sasaran
-              <input type="date" value={goalDate} onChange={(e) => setGoalDate(e.target.value)} />
-            </label>
-            <button className="btn-primary" onClick={addGoal} disabled={!goalName.trim() || !goalDate}>
+              <TextField.Root
+                type="date"
+                value={goalDate}
+                onChange={(e) => setGoalDate(e.target.value)}
+                style={{ marginTop: 6 }}
+              />
+            </Text>
+            <Button onClick={addGoal} disabled={!goalName.trim() || !goalDate}>
               Simpan matlamat
-            </button>
-          </div>
+            </Button>
+          </Flex>
         )}
 
         {data.goals.length === 0 && !goalOpen && (
-          <p className="muted" style={{ marginBottom: 0 }}>
+          <Text as="p" size="2" color="gray" mb="0">
             Belum ada matlamat.
-          </p>
+          </Text>
         )}
 
         {data.goals.map((goal) => {
@@ -236,7 +255,9 @@ export default function Plan() {
           return (
             <div key={goal.id} style={{ marginTop: 14 }}>
               <div className="li" style={{ paddingTop: 0 }}>
-                <span className="name">{goal.name}</span>
+                <Text size="2" style={{ flex: 1 }}>
+                  {goal.name}
+                </Text>
                 <span className="amt">
                   {formatRM(worth)} / {formatRM(goal.target)}
                 </span>
@@ -244,16 +265,22 @@ export default function Plan() {
               <div className="progress">
                 <i style={{ width: `${Math.round(goalProgress(worth, goal.target) * 100)}%` }} />
               </div>
-              <p className="muted" style={{ marginTop: 6 }}>
-                {left === 0
-                  ? 'Dah sampai.'
-                  : left === null
-                    ? 'Takkan sampai pada kadar sekarang — kekayaan tak sedang naik.'
-                    : `Anggaran sampai ${formatMonth(projectedMonth(month, left))} (${left} bulan) pada purata ${formatRM(growth)} sebulan.`}{' '}
-                <button className="btn-ghost" onClick={() => dispatch({ type: 'removeGoal', id: goal.id })}>
+              <Flex align="center" gap="2" mt="2">
+                <Text size="2" color="gray" style={{ flex: 1 }}>
+                  {left === 0
+                    ? 'Dah sampai.'
+                    : left === null
+                      ? 'Takkan sampai pada kadar sekarang.'
+                      : `Anggaran sampai ${formatMonth(projectedMonth(month, left))} (${left} bulan) pada purata ${formatRM(growth)} sebulan.`}
+                </Text>
+                <Button
+                  variant="ghost"
+                  size="1"
+                  onClick={() => dispatch({ type: 'removeGoal', id: goal.id })}
+                >
                   Buang
-                </button>
-              </p>
+                </Button>
+              </Flex>
             </div>
           )
         })}

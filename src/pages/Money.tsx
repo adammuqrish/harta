@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { Button, Checkbox, Flex, Select, Text, TextField } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import type { Bill, Expense } from '../data/types'
 import { EXPENSE_CATEGORIES, RELIEFS } from '../data/labels'
@@ -20,6 +21,10 @@ const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
   EXPENSE_CATEGORIES.map((c) => [c.id, c.name]),
 )
 
+function reliefName(id: string): string {
+  return RELIEFS.find((r) => r.id === id)?.name ?? id
+}
+
 export default function Money() {
   const { data, dispatch } = useHarta()
   const [month, setMonth] = useState(monthOf(new Date()))
@@ -28,7 +33,7 @@ export default function Money() {
   const [category, setCategory] = useState('makan')
   const [note, setNote] = useState('')
   const [date, setDate] = useState(dateOf(new Date()))
-  const [relief, setRelief] = useState('')
+  const [relief, setRelief] = useState('none')
   const [billOpen, setBillOpen] = useState(false)
   const [billName, setBillName] = useState('')
   const [billAmount, setBillAmount] = useState('')
@@ -56,12 +61,12 @@ export default function Money() {
       amount: value,
       category,
       note: note.trim(),
-      relief: relief === '' ? null : relief,
+      relief: relief === 'none' ? null : relief,
     }
     dispatch({ type: 'addExpense', expense })
     setAmount('')
     setNote('')
-    setRelief('')
+    setRelief('none')
     setOpen(false)
   }
 
@@ -87,26 +92,18 @@ export default function Money() {
   function saveBudget(categoryId: string) {
     const edit = budgetEdits[categoryId]
     if (edit === undefined) return
-    // a half-typed number must not silently become a zero budget
-    if (edit.trim() !== '' && parseAmount(edit) === null) {
-      setBudgetEdits((current) => {
-        const next = { ...current }
-        delete next[categoryId]
-        return next
-      })
-      return
-    }
-    dispatch({ type: 'setBudget', month, category: categoryId, amount: parseAmount(edit) ?? 0 })
+    const value = parseAmount(edit)
     setBudgetEdits((current) => {
       const next = { ...current }
       delete next[categoryId]
       return next
     })
+    // a half-typed number must not silently become a zero budget
+    if (edit.trim() !== '' && value === null) return
+    dispatch({ type: 'setBudget', month, category: categoryId, amount: value ?? 0 })
   }
 
-  const paidIds = new Set(
-    data.billPayments.filter((p) => p.month === month).map((p) => p.billId),
-  )
+  const paidIds = new Set(data.billPayments.filter((p) => p.month === month).map((p) => p.billId))
 
   return (
     <>
@@ -115,89 +112,124 @@ export default function Money() {
       <div className="hero">
         <div className="micro">Boleh belanja lagi</div>
         <div className="num">{budgetTotal === 0 ? formatRM(0) : formatRM(left)}</div>
-        <div className="inline" style={{ marginTop: 8, gap: 10 }}>
-          <span className="muted">Belanja {formatMonth(month)}: {formatRM(spent)}</span>
-          {budgetTotal > 0 && <span className="muted">Bajet: {formatRM(budgetTotal)}</span>}
-        </div>
+        <Flex gap="3" mt="2">
+          <Text size="2" color="gray">
+            Belanja {formatMonth(month)}: {formatRM(spent)}
+          </Text>
+          {budgetTotal > 0 && (
+            <Text size="2" color="gray">
+              Bajet: {formatRM(budgetTotal)}
+            </Text>
+          )}
+        </Flex>
       </div>
 
-      <label className="label" style={{ marginBottom: 14 }}>
+      <Text as="label" size="1" color="gray" style={{ display: 'block', marginBottom: 14 }}>
         Bulan
-        <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
-      </label>
+        <TextField.Root
+          type="month"
+          value={month}
+          onChange={(e) => setMonth(e.target.value)}
+          style={{ marginTop: 6 }}
+        />
+      </Text>
 
-      <div className="inline" style={{ marginBottom: 12 }}>
-        <button className="btn-primary" onClick={() => setOpen(!open)}>
-          {open ? 'Tutup' : '+ Belanja'}
-        </button>
-      </div>
+      <Flex gap="2" mb="3">
+        <Button onClick={() => setOpen(!open)}>{open ? 'Tutup' : '+ Belanja'}</Button>
+      </Flex>
 
       {open && (
         <div className="card">
-          <div className="stack">
-            <label className="label">
+          <Flex direction="column" gap="3">
+            <Text as="label" size="1" color="gray">
               Jumlah (RM)
-              <input
+              <TextField.Root
                 type="number"
                 min="0"
-                inputMode="decimal"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
                 autoFocus
+                style={{ marginTop: 6 }}
               />
-            </label>
-            <label className="label">
+            </Text>
+
+            <Text as="label" size="1" color="gray">
               Kategori
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                {EXPENSE_CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="label">
+              <Select.Root value={category} onValueChange={setCategory}>
+                <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
+                <Select.Content>
+                  {EXPENSE_CATEGORIES.map((c) => (
+                    <Select.Item key={c.id} value={c.id}>
+                      {c.name}
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select.Root>
+            </Text>
+
+            <Text as="label" size="1" color="gray">
               Nota
-              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nasi lemak" />
-            </label>
-            <label className="label">
+              <TextField.Root
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Nasi lemak"
+                style={{ marginTop: 6 }}
+              />
+            </Text>
+
+            <Text as="label" size="1" color="gray">
               Tarikh
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </label>
-            <label className="label">
+              <TextField.Root
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                style={{ marginTop: 6 }}
+              />
+            </Text>
+
+            <Text as="label" size="1" color="gray">
               Pelepasan cukai (pilihan)
-              <select value={relief} onChange={(e) => setRelief(e.target.value)}>
-                <option value="">Tiada</option>
-                {RELIEFS.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button className="btn-primary" onClick={addExpense} disabled={parseAmount(amount) === null}>
+              <Select.Root value={relief} onValueChange={setRelief}>
+                <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
+                <Select.Content>
+                  <Select.Item value="none">Tiada</Select.Item>
+                  {RELIEFS.map((r) => (
+                    <Select.Item key={r.id} value={r.id}>
+                      {r.name}
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select.Root>
+            </Text>
+
+            <Button onClick={addExpense} disabled={parseAmount(amount) === null}>
               Simpan belanja
-            </button>
-          </div>
+            </Button>
+          </Flex>
         </div>
       )}
 
       <div className="section-title">Belanja {formatMonth(month)}</div>
-      {monthExpenses.length === 0 && <p className="muted">Belum ada belanja bulan ini.</p>}
+      {monthExpenses.length === 0 && (
+        <Text as="p" size="2" color="gray">
+          Belum ada belanja bulan ini.
+        </Text>
+      )}
       {monthExpenses.map((expense) => (
         <div className="li" key={expense.id}>
-          <span className="name">
+          <Text size="2" style={{ flex: 1 }}>
             {expense.note || CATEGORY_NAME[expense.category] || expense.category}
-            <span className="muted" style={{ fontSize: '0.72rem' }}>
+            <Text size="1" color="gray">
               {' '}
               · {expense.date.slice(8, 10)}/{expense.date.slice(5, 7)}
               {expense.relief ? ` · ${reliefName(expense.relief)}` : ''}
-            </span>
-          </span>
+            </Text>
+          </Text>
           <span className="amt">{formatRM(expense.amount)}</span>
-          <button
-            className="btn-ghost"
+          <Button
+            variant="ghost"
+            size="1"
             aria-label={`Buang belanja ${expense.note || CATEGORY_NAME[expense.category] || expense.category}`}
             onClick={() => {
               dispatch({ type: 'removeExpense', id: expense.id })
@@ -211,7 +243,7 @@ export default function Money() {
             }}
           >
             ×
-          </button>
+          </Button>
         </div>
       ))}
 
@@ -222,97 +254,111 @@ export default function Money() {
         const over = limit > 0 && used > limit
         return (
           <div className="li" key={c.id}>
-            <span className="name">{c.name}</span>
-            <span className={`muted ${over ? 'bad' : ''}`} style={{ fontSize: '0.72rem' }}>
+            <Text size="2" style={{ flex: 1 }}>
+              {c.name}
+            </Text>
+            <Text size="1" color={over ? 'red' : 'gray'}>
               {formatRM(used)}
               {limit > 0 ? ` / ${formatRM(limit)}` : ''}
-            </span>
-            <input
+            </Text>
+            <TextField.Root
               type="number"
               min="0"
-              inputMode="decimal"
               value={budgetFor(c.id)}
               onChange={(e) => setBudgetEdits({ ...budgetEdits, [c.id]: e.target.value })}
               onBlur={() => saveBudget(c.id)}
               placeholder="0.00"
+              style={{ width: 130, textAlign: 'right' }}
             />
           </div>
         )
       })}
 
-      <div className="inline" style={{ justifyContent: 'space-between', marginTop: 18 }}>
+      <Flex justify="between" align="center" mt="4">
         <div className="micro">Bil bulan ini</div>
-        <button className="btn-ghost" onClick={() => setBillOpen(!billOpen)}>
+        <Button variant="ghost" onClick={() => setBillOpen(!billOpen)}>
           {billOpen ? 'Tutup' : '+ Bil'}
-        </button>
-      </div>
+        </Button>
+      </Flex>
 
       {billOpen && (
-        <div className="card">
-          <div className="stack">
-            <label className="label">
+        <div className="card" style={{ marginTop: 12 }}>
+          <Flex direction="column" gap="3">
+            <Text as="label" size="1" color="gray">
               Nama bil
-              <input value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" />
-            </label>
-            <label className="label">
+              <TextField.Root
+                value={billName}
+                onChange={(e) => setBillName(e.target.value)}
+                placeholder="Internet"
+                style={{ marginTop: 6 }}
+              />
+            </Text>
+            <Text as="label" size="1" color="gray">
               Jumlah (RM)
-              <input
+              <TextField.Root
                 type="number"
                 min="0"
-                inputMode="decimal"
                 value={billAmount}
                 onChange={(e) => setBillAmount(e.target.value)}
                 placeholder="120.00"
+                style={{ marginTop: 6 }}
               />
-            </label>
-            <label className="label">
+            </Text>
+            <Text as="label" size="1" color="gray">
               Hari bayar
-              <input
+              <TextField.Root
                 type="number"
                 min="1"
                 max="31"
                 value={billDay}
                 onChange={(e) => setBillDay(e.target.value)}
+                style={{ marginTop: 6 }}
               />
-            </label>
-            <button className="btn-primary" onClick={addBill} disabled={!billName.trim()}>
+            </Text>
+            <Button onClick={addBill} disabled={!billName.trim()}>
               Simpan bil
-            </button>
-          </div>
+            </Button>
+          </Flex>
         </div>
       )}
 
-      {data.bills.length === 0 && !billOpen && <p className="muted">Belum ada bil tetap.</p>}
+      {data.bills.length === 0 && !billOpen && (
+        <Text as="p" size="2" color="gray">
+          Belum ada bil tetap.
+        </Text>
+      )}
       {data.bills.map((bill) => (
         <div className="li" key={bill.id}>
-          <label className="inline" style={{ gap: 10, flex: 1 }}>
-            <input
-              type="checkbox"
-              aria-label={`Tandakan ${bill.name} sudah dibayar`}
-              checked={paidIds.has(bill.id)}
-              onChange={() =>
-                dispatch({ type: 'toggleBillPaid', billId: bill.id, month })
-              }
-            />
-            <span className="name">
+          <Text as="label" size="2" style={{ flex: 1 }}>
+            <Flex gap="2" align="center">
+              <Checkbox
+                aria-label={`Tandakan ${bill.name} sudah dibayar`}
+                checked={paidIds.has(bill.id)}
+                onCheckedChange={() =>
+                  dispatch({ type: 'toggleBillPaid', billId: bill.id, month })
+                }
+              />
               {bill.name}
-              <span className="muted" style={{ fontSize: '0.72rem' }}> · hari {bill.dueDay}</span>
-            </span>
-          </label>
+              <Text size="1" color="gray">
+                · hari {bill.dueDay}
+              </Text>
+            </Flex>
+          </Text>
           <span className={`amt ${paidIds.has(bill.id) ? 'muted' : ''}`}>{formatRM(bill.amount)}</span>
-          <button
-            className="btn-ghost"
+          <Button
+            variant="ghost"
+            size="1"
             aria-label={`Buang bil ${bill.name}`}
             onClick={() => dispatch({ type: 'removeBill', id: bill.id })}
           >
             ×
-          </button>
+          </Button>
         </div>
       ))}
       {data.bills.length > 0 && (
-        <p className="muted">
+        <Text as="p" size="2" color="gray">
           Belum bayar: {formatRM(bills.unpaid)} daripada {formatRM(bills.total)}
-        </p>
+        </Text>
       )}
 
       <div className="section-title">Pelepasan cukai {month.slice(0, 4)}</div>
@@ -323,20 +369,18 @@ export default function Money() {
         </div>
         {reliefs.map((reliefRow) => (
           <div className="li" key={reliefRow.id}>
-            <span className="name muted">{reliefRow.name}</span>
+            <Text size="2" color="gray" style={{ flex: 1 }}>
+              {reliefRow.name}
+            </Text>
             <span className="amt">
               {formatRM(reliefRow.spent)} / {formatRM(reliefRow.cap)}
             </span>
           </div>
         ))}
-        <p className="muted" style={{ marginBottom: 0 }}>
+        <Text as="p" size="1" color="gray" mb="0">
           Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.
-        </p>
+        </Text>
       </div>
     </>
   )
-}
-
-function reliefName(id: string): string {
-  return RELIEFS.find((r) => r.id === id)?.name ?? id
 }

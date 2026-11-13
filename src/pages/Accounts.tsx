@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Button, Checkbox, Flex, Select, Text, TextField } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatMonth, monthOf } from '../lib/months'
@@ -100,83 +101,93 @@ export default function Accounts() {
 
   return (
     <>
-      <div className="inline" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+      <Flex justify="between" align="center" mb="2">
         <h1 style={{ margin: 0 }}>Akaun</h1>
-        <div className="inline">
-          <Link className="muted" to="/produk">
+        <Flex gap="3" align="center">
+          <Link to="/produk" className="muted">
             Produk
           </Link>
-          <button
-            className="btn-primary"
+          <Button
             onClick={() => {
               setForm(BLANK)
               setOpen(!open)
             }}
           >
             {open ? 'Tutup' : 'Tambah'}
-          </button>
-        </div>
-      </div>
+          </Button>
+        </Flex>
+      </Flex>
 
       {open && (
         <div className="card">
           <h2>{form.id === null ? 'Akaun baru' : 'Ubah akaun'}</h2>
-          <div className="stack">
-            <label className="label">
+          <Flex direction="column" gap="3">
+            <Text as="label" size="1" color="gray">
               Nama
-              <input
+              <TextField.Root
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Contoh: ASB"
                 autoFocus
+                style={{ marginTop: 6 }}
               />
-            </label>
-            <label className="label">
+            </Text>
+
+            <Text as="label" size="1" color="gray">
               Kategori
-              <select value={form.category} onChange={(e) => pickCategory(e.target.value as Category)}>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {CATEGORY_LABEL[c]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="inline">
-              <input
-                type="checkbox"
-                checked={form.liquid}
-                onChange={(e) => setForm({ ...form, liquid: e.target.checked })}
-              />
-              <span>Duit boleh cair</span>
-            </label>
-            <label className="inline">
-              <input
-                type="checkbox"
-                checked={form.zakat}
-                onChange={(e) => setForm({ ...form, zakat: e.target.checked })}
-              />
-              <span>Dikira dalam zakat</span>
-            </label>
-            <button className="btn-primary" onClick={submit} disabled={!form.name.trim()}>
+              <Select.Root value={form.category} onValueChange={(v) => pickCategory(v as Category)}>
+                <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
+                <Select.Content>
+                  {CATEGORIES.map((c) => (
+                    <Select.Item key={c} value={c}>
+                      {CATEGORY_LABEL[c]}
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select.Root>
+            </Text>
+
+            <Text as="label" size="2">
+              <Flex gap="2" align="center">
+                <Checkbox
+                  checked={form.liquid}
+                  onCheckedChange={(v) => setForm({ ...form, liquid: v === true })}
+                />
+                Duit boleh cair
+              </Flex>
+            </Text>
+
+            <Text as="label" size="2">
+              <Flex gap="2" align="center">
+                <Checkbox
+                  checked={form.zakat}
+                  onCheckedChange={(v) => setForm({ ...form, zakat: v === true })}
+                />
+                Dikira dalam zakat
+              </Flex>
+            </Text>
+
+            <Button onClick={submit} disabled={!form.name.trim()}>
               {form.id === null ? 'Tambah akaun' : 'Simpan'}
-            </button>
+            </Button>
+
             {form.id !== null && (
-              <div className="inline" style={{ justifyContent: 'space-between' }}>
-                <button className="btn-ghost" onClick={archiveEditing}>
+              <Flex justify="between">
+                <Button variant="ghost" color="red" onClick={archiveEditing}>
                   Arkib akaun ini
-                </button>
-                <button
-                  className="btn-ghost"
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => {
                     setForm(BLANK)
                     setOpen(false)
                   }}
                 >
                   Batal
-                </button>
-              </div>
+                </Button>
+              </Flex>
             )}
-          </div>
+          </Flex>
         </div>
       )}
 
@@ -187,14 +198,12 @@ export default function Accounts() {
           <div key={category}>
             <div className="section-title">{CATEGORY_LABEL[category]}</div>
             {accounts.map((account) => (
-              <div key={account.id}>
-                <div className="li">
-                  <span className={`dot ${account.category}`} />
-                  <button className="rowbtn" onClick={() => edit(account)}>
-                    <span className="name">{account.name}</span>
-                    <span className="amt">{formatRM(accountValue(data, account, month))}</span>
-                  </button>
-                </div>
+              <div className="li" key={account.id}>
+                <span className={`dot ${account.category}`} />
+                <button className="rowbtn" onClick={() => edit(account)}>
+                  <span className="name">{account.name}</span>
+                  <span className="amt">{formatRM(accountValue(data, account, month))}</span>
+                </button>
               </div>
             ))}
           </div>
@@ -202,29 +211,31 @@ export default function Accounts() {
       })}
 
       {active.length === 0 && (
-        <div className="card empty muted">Belum ada akaun. Tekan Tambah.</div>
+        <Text as="p" color="gray" align="center">
+          Belum ada akaun. Tekan Tambah.
+        </Text>
       )}
 
       <details className="card">
         <summary className="muted">Cara tahu nombor yang betul</summary>
-        <div className="stack" style={{ marginTop: 10 }}>
-          <p className="muted" style={{ margin: 0 }}>
+        <Flex direction="column" gap="2" mt="3">
+          <Text as="p" size="2" color="gray" m="0">
             <strong>KWSP</strong> — buka i-Akaun, tab Simpanan. Ambil jumlah simpanan pekerja dan
             majikan, bukan hanya caruman bulan ini.
-          </p>
-          <p className="muted" style={{ margin: 0 }}>
+          </Text>
+          <Text as="p" size="2" color="gray" m="0">
             <strong>ASNB / ASB</strong> — buka myASNB, ambil Jumlah Pelaburan (bukan keuntungan
             tahun itu).
-          </p>
-          <p className="muted" style={{ margin: 0 }}>
+          </Text>
+          <Text as="p" size="2" color="gray" m="0">
             <strong>Tunai dan e-dompet</strong> — baki dalam app bank, Versa, ShopeePay Money+, TNG
             GO+ pada hari yang sama setiap bulan.
-          </p>
-          <p className="muted" style={{ margin: 0 }}>
+          </Text>
+          <Text as="p" size="2" color="gray" m="0">
             <strong>Hutang</strong> — baki pinjaman yang tinggal, bukan jumlah asal. Ambil dari
             penyata bulanan.
-          </p>
-        </div>
+          </Text>
+        </Flex>
       </details>
 
       {archived.length > 0 && (
@@ -232,18 +243,19 @@ export default function Accounts() {
           <div className="section-title">Diarkib</div>
           {archived.map((account) => (
             <div className="li" key={account.id}>
-              <span className="dot" style={{ background: 'var(--muted)' }} />
-              <span className="name muted">
+              <span className="dot" style={{ background: 'var(--gray-8)' }} />
+              <Text size="2" color="gray" style={{ flex: 1 }}>
                 {account.name} · {account.archivedAt}
-              </span>
-              <button
-                className="btn-ghost"
+              </Text>
+              <Button
+                variant="ghost"
+                size="1"
                 onClick={() =>
                   dispatch({ type: 'updateAccount', account: { ...account, archivedAt: null } })
                 }
               >
                 Buka semula
-              </button>
+              </Button>
             </div>
           ))}
         </>

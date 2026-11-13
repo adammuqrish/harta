@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button, Flex, Text } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import { downloadJson, downloadText, parseImport } from '../lib/backup'
 import { fetchGold, isStale } from '../lib/gold'
@@ -61,63 +62,77 @@ export default function Settings() {
       <div className="card">
         <div className="micro">Harga emas</div>
         {goldPerGram === null ? (
-          <p className="muted">Belum ada harga emas.</p>
+          <Text as="p" size="2" color="gray">
+            Belum ada harga emas.
+          </Text>
         ) : (
           <>
             <div className="num" style={{ fontSize: '1.5rem' }}>
               RM {goldPerGram.toFixed(2)}
-              <span className="muted" style={{ fontSize: '0.8rem', fontWeight: 400 }}>
+              <Text size="1" color="gray" weight="regular">
                 {' '}
                 / gram
-              </span>
+              </Text>
             </div>
-            <p className="muted">
+            <Text as="p" size="2" color="gray">
               {goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}
               {isStale(goldFetchedAt, new Date()) ? ' · dah lama, elok ambil semula' : ''}
-            </p>
+            </Text>
           </>
         )}
-        <button className="btn-ghost" onClick={refreshGold} disabled={busy}>
+        <Button variant="soft" onClick={refreshGold} disabled={busy}>
           {busy ? 'Mengambil...' : 'Ambil semula'}
-        </button>
-        {goldError && <p className="bad">{goldError}</p>}
+        </Button>
+        {goldError && (
+          <Text as="p" size="2" color="red">
+            {goldError}
+          </Text>
+        )}
       </div>
 
       <div className="card">
         <div className="micro">Sandaran</div>
-        <p className="muted">
+        <Text as="p" size="2" color="gray">
           Data disimpan dalam MySQL. Sandaran database guna <code>mysqldump</code>, atau muat turun
           fail <code>json</code> di sini.
-        </p>
-        <div className="inline">
-          <button className="btn-primary" onClick={exportData}>
-            Eksport JSON
-          </button>
-          <button className="btn-ghost" style={{ border: '1px solid var(--line)' }} onClick={exportCsv}>
+        </Text>
+        <Flex gap="2" wrap="wrap">
+          <Button onClick={exportData}>Eksport JSON</Button>
+          <Button variant="soft" onClick={exportCsv}>
             Eksport CSV
-          </button>
-          <label className="btn-ghost" style={{ cursor: 'pointer', border: '1px solid var(--line)' }}>
-            Import fail
-            <input
-              type="file"
-              accept=".json,application/json"
-              style={{ display: 'none' }}
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                if (file) void importData(file)
-                e.target.value = ''
-              }}
-            />
-          </label>
-        </div>
-        {notice && <p className="good">{notice}</p>}
-        {error && <p className="bad">{error}</p>}
-        <p className="muted">
+          </Button>
+          <Button variant="soft" asChild>
+            <label style={{ cursor: 'pointer' }}>
+              Import fail
+              <input
+                type="file"
+                accept=".json,application/json"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (file) void importData(file)
+                  e.target.value = ''
+                }}
+              />
+            </label>
+          </Button>
+        </Flex>
+        {notice && (
+          <Text as="p" size="2" color="jade">
+            {notice}
+          </Text>
+        )}
+        {error && (
+          <Text as="p" size="2" color="red">
+            {error}
+          </Text>
+        )}
+        <Text as="p" size="1" color="gray" mb="0">
           Eksport terakhir:{' '}
           {data.settings.lastExportAt
             ? new Date(data.settings.lastExportAt).toLocaleString('ms-MY')
             : 'belum pernah'}
-        </p>
+        </Text>
       </div>
     </>
   )

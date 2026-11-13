@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Button, Flex, Text, TextField } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import type { Account, HartaData } from '../data/types'
 import { parseAmount } from '../lib/amounts'
@@ -47,53 +48,63 @@ export default function Update() {
 
   if (active.length === 0) {
     return (
-      <div className="card empty">
-        <p className="muted">Tambah akaun dahulu.</p>
+      <Flex direction="column" align="center" gap="2" p="6">
+        <Text color="gray">Tambah akaun dahulu.</Text>
         <Link to="/accounts">Pergi ke Akaun</Link>
-      </div>
+      </Flex>
     )
   }
 
   return (
     <>
       <h1>Isi Cepat</h1>
-      <label className="label" style={{ marginBottom: 14 }}>
+
+      <Text as="label" size="1" color="gray" style={{ display: 'block', marginBottom: 14 }}>
         Bulan
-        <input type="month" value={month} onChange={(e) => changeMonth(e.target.value)} />
-      </label>
+        <TextField.Root
+          type="month"
+          value={month}
+          onChange={(e) => changeMonth(e.target.value)}
+          style={{ marginTop: 6 }}
+        />
+      </Text>
 
       <div className="card" style={{ padding: '6px 16px' }}>
         {active.map((account) => (
           <div className="li" key={account.id}>
             <span className={`dot ${account.category}`} />
             <span className="name">{account.name}</span>
-            <span className="muted" style={{ fontSize: '0.72rem', minWidth: 62 }}>
+            <Text size="1" color="gray" style={{ minWidth: 62 }}>
               {accountValue(data, account, prevMonth(month)) > 0
                 ? formatRM(accountValue(data, account, prevMonth(month)))
                 : ''}
-            </span>
-            <input
+            </Text>
+            <TextField.Root
               type="number"
               min="0"
-              inputMode="decimal"
               value={valueOf(account)}
               onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
               placeholder="0.00"
+              style={{ width: 140, textAlign: 'right' }}
             />
           </div>
         ))}
       </div>
 
-      <div className="inline">
-        <button className="btn-primary" onClick={save} disabled={!month}>
+      <Flex align="center" gap="3" mt="3">
+        <Button onClick={save} disabled={!month}>
           Simpan
-        </button>
-        {saved && <span className="muted">{saved}</span>}
-      </div>
+        </Button>
+        {saved && (
+          <Text size="2" color="gray">
+            {saved}
+          </Text>
+        )}
+      </Flex>
 
-      <p className="muted" style={{ marginTop: 12 }}>
+      <Text as="p" size="2" color="gray" mt="3">
         Nombor kecil di kiri ialah baki bulan lepas. Medan kosong bermaksud baki itu dikekalkan.
-      </p>
+      </Text>
     </>
   )
 }
