@@ -22,20 +22,18 @@ export interface Goal {
   targetDate: string
 }
 
-export interface Expense {
+export type TransactionKind = 'income' | 'expense' | 'transfer'
+
+export interface Transaction {
   id: string
   date: string
+  kind: TransactionKind
   amount: number
-  category: string
+  accountId: string | null
+  toAccountId: string | null
+  category: string | null
   note: string
   relief: string | null
-}
-
-export interface Income {
-  id: string
-  date: string
-  source: string
-  amount: number
 }
 
 export interface Budget {
@@ -70,8 +68,7 @@ export interface HartaData {
   accounts: Account[]
   balances: Balance[]
   goals: Goal[]
-  expenses: Expense[]
-  incomes: Income[]
+  transactions: Transaction[]
   budgets: Budget[]
   bills: Bill[]
   billPayments: BillPayment[]
@@ -89,8 +86,7 @@ export const EMPTY_DATA: HartaData = {
   accounts: [],
   balances: [],
   goals: [],
-  expenses: [],
-  incomes: [],
+  transactions: [],
   budgets: [],
   bills: [],
   billPayments: [],

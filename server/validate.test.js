@@ -59,12 +59,24 @@ describe('validatePayload', () => {
     expect(validatePayload(bad)).toContain('Sasaran')
   })
 
-  it('rejects an expense with a bad date', () => {
+  it('rejects a transaction with a bad date', () => {
     const bad = {
       ...valid,
-      expenses: [{ id: 'e1', date: '13/11/2026', amount: 12, category: 'makan', note: '', relief: null }],
+      transactions: [
+        {
+          id: 't1',
+          date: '13/11/2026',
+          kind: 'expense',
+          amount: 12,
+          accountId: null,
+          toAccountId: null,
+          category: 'makan',
+          note: '',
+          relief: null,
+        },
+      ],
     }
-    expect(validatePayload(bad)).toContain('Tarikh belanja')
+    expect(validatePayload(bad)).toContain('Tarikh transaksi')
   })
 
   it('rejects a bill payment pointing at no bill', () => {

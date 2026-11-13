@@ -1,14 +1,10 @@
 import type { Account, Category, HartaData } from '../data/types'
 import { prevMonth } from './months'
+import { accountBalanceAt, monthEnd } from './ledger'
 
 export function accountValue(data: HartaData, account: Account, month: string): number {
   if (account.archivedAt !== null && month >= account.archivedAt) return 0
-  let best: { month: string; amount: number } | null = null
-  for (const b of data.balances) {
-    if (b.accountId !== account.id || b.month > month) continue
-    if (best === null || b.month > best.month) best = b
-  }
-  return best === null ? 0 : best.amount
+  return accountBalanceAt(data.balances, data.transactions, account.id, monthEnd(month))
 }
 
 export function networthAt(data: HartaData, month: string): number {

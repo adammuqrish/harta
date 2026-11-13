@@ -1,4 +1,4 @@
-import type { Account, Bill, Expense, Goal, HartaData, Income, Settings } from './types'
+import type { Account, Bill, Goal, HartaData, Settings, Transaction } from './types'
 
 export type Action =
   | { type: 'setBalance'; accountId: string; month: string; amount: number }
@@ -8,10 +8,8 @@ export type Action =
   | { type: 'updateSettings'; patch: Partial<Settings> }
   | { type: 'addGoal'; goal: Goal }
   | { type: 'removeGoal'; id: string }
-  | { type: 'addExpense'; expense: Expense }
-  | { type: 'removeExpense'; id: string }
-  | { type: 'addIncome'; income: Income }
-  | { type: 'removeIncome'; id: string }
+  | { type: 'addTransaction'; transaction: Transaction }
+  | { type: 'removeTransaction'; id: string }
   | { type: 'setBudget'; month: string; category: string; amount: number }
   | { type: 'addBill'; bill: Bill }
   | { type: 'removeBill'; id: string }
@@ -52,14 +50,10 @@ export function reduceHarta(data: HartaData, action: Action): HartaData {
       return { ...data, goals: [...data.goals, action.goal] }
     case 'removeGoal':
       return { ...data, goals: data.goals.filter((g) => g.id !== action.id) }
-    case 'addExpense':
-      return { ...data, expenses: [...data.expenses, action.expense] }
-    case 'removeExpense':
-      return { ...data, expenses: data.expenses.filter((e) => e.id !== action.id) }
-    case 'addIncome':
-      return { ...data, incomes: [...data.incomes, action.income] }
-    case 'removeIncome':
-      return { ...data, incomes: data.incomes.filter((i) => i.id !== action.id) }
+    case 'addTransaction':
+      return { ...data, transactions: [...data.transactions, action.transaction] }
+    case 'removeTransaction':
+      return { ...data, transactions: data.transactions.filter((t) => t.id !== action.id) }
     case 'setBudget': {
       const budgets = data.budgets.filter(
         (b) => !(b.month === action.month && b.category === action.category),

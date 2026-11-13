@@ -1,10 +1,11 @@
-import type { Bill, BillPayment, Budget, Expense, Income } from '../data/types'
+import type { Bill, BillPayment, Budget, Transaction } from '../data/types'
 import { RELIEFS } from '../data/labels'
 
-export function incomeInMonth(incomes: Income[], month: string): number {
+export function incomeInMonth(transactions: Transaction[], month: string): number {
   let total = 0
-  for (const income of incomes) {
-    if (income.date.startsWith(month)) total += income.amount
+  for (const transaction of transactions) {
+    if (transaction.kind !== 'income') continue
+    if (transaction.date.startsWith(month)) total += transaction.amount
   }
   return total
 }
@@ -14,19 +15,22 @@ export function savingsRate(income: number, spent: number): number | null {
   return income > 0 ? (income - spent) / income : null
 }
 
-export function spentInMonth(expenses: Expense[], month: string): number {
+export function spentInMonth(transactions: Transaction[], month: string): number {
   let total = 0
-  for (const expense of expenses) {
-    if (expense.date.startsWith(month)) total += expense.amount
+  for (const transaction of transactions) {
+    if (transaction.kind !== 'expense') continue
+    if (transaction.date.startsWith(month)) total += transaction.amount
   }
   return total
 }
 
-export function spentByCategory(expenses: Expense[], month: string): Record<string, number> {
+export function spentByCategory(transactions: Transaction[], month: string): Record<string, number> {
   const totals: Record<string, number> = {}
-  for (const expense of expenses) {
-    if (!expense.date.startsWith(month)) continue
-    totals[expense.category] = (totals[expense.category] ?? 0) + expense.amount
+  for (const transaction of transactions) {
+    if (transaction.kind !== 'expense') continue
+    if (!transaction.date.startsWith(month)) continue
+    const category = transaction.category ?? 'lain'
+    totals[category] = (totals[category] ?? 0) + transaction.amount
   }
   return totals
 }
@@ -52,8 +56,8 @@ export function carriedBudgets(budgets: Budget[], month: string): Budget[] {
   return [...latest.values()].map((b) => ({ month, category: b.category, amount: b.amount }))
 }
 
-export function budgetLeft(budgets: Budget[], expenses: Expense[], month: string): number {
-  return monthlyBudgetTotal(budgets, month) - spentInMonth(expenses, month)
+export function budgetLeft(budgets: Budget[], transactions: Transaction[], month: string): number {
+  return monthlyBudgetTotal(budgets, month) - spentInMonth(transactions, month)
 }
 
 export function billTotals(
@@ -78,11 +82,12 @@ export interface ReliefTotal {
   cap: number
 }
 
-export function reliefTotals(expenses: Expense[], year: string): ReliefTotal[] {
+export function reliefTotals(transactions: Transaction[], year: string): ReliefTotal[] {
   const spent: Record<string, number> = {}
-  for (const expense of expenses) {
-    if (expense.relief === null || !expense.date.startsWith(year)) continue
-    spent[expense.relief] = (spent[expense.relief] ?? 0) + expense.amount
+  for (const transaction of transactions) {
+    if (transaction.kind !== 'expense') continue
+    if (transaction.relief === null || !transaction.date.startsWith(year)) continue
+    spent[transaction.relief] = (spent[transaction.relief] ?? 0) + transaction.amount
   }
   return RELIEFS.map((relief) => ({
     id: relief.id,

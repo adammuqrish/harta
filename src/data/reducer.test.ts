@@ -1,9 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_DATA } from './types'
-import type { Account } from './types'
+import type { Account, Transaction } from './types'
 import { reduceHarta } from './reducer'
 
 const acc: Account = { id: 'a1', name: 'KWSP', category: 'retirement', liquid: false, zakat: true, archivedAt: null }
+
+const expense: Transaction = {
+  id: 't1',
+  date: '2026-11-13',
+  kind: 'expense',
+  amount: 12.5,
+  accountId: 'a1',
+  toAccountId: null,
+  category: 'makan',
+  note: 'Nasi',
+  relief: null,
+}
 
 describe('reduceHarta', () => {
   it('setBalance inserts a new row', () => {
@@ -72,21 +84,10 @@ describe('reduceHarta', () => {
     expect(reduceHarta(start, { type: 'removeGoal', id: 'g1' }).goals).toHaveLength(0)
   })
 
-  it('addExpense appends an expense', () => {    const out = reduceHarta(EMPTY_DATA, {
-      type: 'addExpense',
-      expense: { id: 'e1', date: '2026-11-13', amount: 12.5, category: 'makan', note: 'Nasi', relief: null },
-    })
-    expect(out.expenses).toHaveLength(1)
-  })
-
-  it('removeExpense drops it by id', () => {
-    const start = {
-      ...EMPTY_DATA,
-      expenses: [
-        { id: 'e1', date: '2026-11-13', amount: 12.5, category: 'makan', note: 'Nasi', relief: null },
-      ],
-    }
-    expect(reduceHarta(start, { type: 'removeExpense', id: 'e1' }).expenses).toHaveLength(0)
+  it('addTransaction appends and removeTransaction drops it', () => {
+    const added = reduceHarta(EMPTY_DATA, { type: 'addTransaction', transaction: expense })
+    expect(added.transactions).toHaveLength(1)
+    expect(reduceHarta(added, { type: 'removeTransaction', id: 't1' }).transactions).toHaveLength(0)
   })
 
   it('setBudget replaces the amount for the same month and category', () => {
@@ -95,7 +96,8 @@ describe('reduceHarta', () => {
     expect(out.budgets).toEqual([{ month: '2026-11', category: 'makan', amount: 500 }])
   })
 
-  it('addBill appends and removeBill drops it', () => {    const withBill = reduceHarta(EMPTY_DATA, {
+  it('addBill appends and removeBill drops it', () => {
+    const withBill = reduceHarta(EMPTY_DATA, {
       type: 'addBill',
       bill: { id: 'b1', name: 'Internet', amount: 120, dueDay: 5 },
     })
@@ -108,14 +110,5 @@ describe('reduceHarta', () => {
     expect(paid.billPayments).toEqual([{ billId: 'b1', month: '2026-11' }])
     const unpaid = reduceHarta(paid, { type: 'toggleBillPaid', billId: 'b1', month: '2026-11' })
     expect(unpaid.billPayments).toHaveLength(0)
-  })
-
-  it('addIncome appends and removeIncome drops it', () => {
-    const added = reduceHarta(EMPTY_DATA, {
-      type: 'addIncome',
-      income: { id: 'i1', date: '2026-11-01', source: 'Gaji', amount: 3500 },
-    })
-    expect(added.incomes).toHaveLength(1)
-    expect(reduceHarta(added, { type: 'removeIncome', id: 'i1' }).incomes).toHaveLength(0)
   })
 })

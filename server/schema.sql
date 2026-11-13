@@ -31,6 +31,19 @@ create table if not exists expenses (
   index idx_expenses_month (spent_on)
 ) engine = innodb;
 
+create table if not exists transactions (
+  id            varchar(40)   not null primary key,
+  occurred_on   date          not null,
+  kind          enum('income','expense','transfer') not null,
+  amount        decimal(15,2) not null,
+  account_id    varchar(40)   null,
+  to_account_id varchar(40)   null,
+  category      varchar(40)   null,
+  note          varchar(200)  not null default '',
+  relief        varchar(40)   null,
+  index idx_transactions_date (occurred_on)
+) engine = innodb;
+
 create table if not exists incomes (
   id        varchar(40)   not null primary key,
   earned_on date          not null,

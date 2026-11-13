@@ -1,12 +1,38 @@
 import { describe, expect, it } from 'vitest'
-import type { Bill, BillPayment, Budget, Expense } from '../data/types'
-import { billTotals, budgetLeft, carriedBudgets, reliefTotals, spentByCategory, spentInMonth } from './budget'
+import type { Bill, BillPayment, Budget, Transaction, TransactionKind } from '../data/types'
+import {
+  billTotals,
+  budgetLeft,
+  carriedBudgets,
+  incomeInMonth,
+  reliefTotals,
+  savingsRate,
+  spentByCategory,
+  spentInMonth,
+} from './budget'
 
-const expenses: Expense[] = [
-  { id: 'e1', date: '2026-11-02', amount: 12, category: 'makan', note: 'Nasi lemak', relief: null },
-  { id: 'e2', date: '2026-11-03', amount: 50, category: 'transport', note: 'Tol', relief: null },
-  { id: 'e3', date: '2026-10-30', amount: 999, category: 'makan', note: 'Bulan lepas', relief: null },
-  { id: 'e4', date: '2026-11-10', amount: 300, category: 'gaya', note: 'Kasut', relief: 'lifestyle' },
+function t(
+  id: string,
+  date: string,
+  kind: TransactionKind,
+  amount: number,
+  category: string | null = null,
+  relief: string | null = null,
+): Transaction {
+  return { id, date, kind, amount, accountId: 'a1', toAccountId: null, category, note: '', relief }
+}
+
+const expenses: Transaction[] = [
+  t('e1', '2026-11-02', 'expense', 12, 'makan'),
+  t('e2', '2026-11-03', 'expense', 50, 'transport'),
+  t('e3', '2026-10-30', 'expense', 999, 'makan'),
+  t('e4', '2026-11-10', 'expense', 300, 'gaya', 'lifestyle'),
+]
+
+const incomes: Transaction[] = [
+  t('i1', '2026-11-01', 'income', 3500),
+  t('i2', '2026-11-15', 'income', 39.48),
+  t('i3', '2026-10-01', 'income', 3500),
 ]
 
 const budgets: Budget[] = [
@@ -21,9 +47,31 @@ const bills: Bill[] = [
 
 const payments: BillPayment[] = [{ billId: 'b1', month: '2026-11' }]
 
+describe('income', () => {
+  it('adds only the months asked for', () => {
+    expect(incomeInMonth(incomes, '2026-11')).toBe(3539.48)
+  })
+
+  it('counts nothing for a month with no income', () => {
+    expect(incomeInMonth(incomes, '2026-12')).toBe(0)
+  })
+
+  it('reports the share of income kept', () => {
+    expect(savingsRate(1000, 400)).toBe(0.6)
+  })
+
+  it('reports a negative rate when spending passes income', () => {
+    expect(savingsRate(1000, 1200)).toBe(-0.2)
+  })
+
+  it('says nothing when there is no income', () => {
+    expect(savingsRate(0, 400)).toBeNull()
+  })
+})
+
 describe('budget', () => {
-  it('adds only this month', () => {
-    expect(spentInMonth(expenses, '2026-11')).toBe(362)
+  it('adds only this month, and only expenses', () => {
+    expect(spentInMonth([...expenses, ...incomes], '2026-11')).toBe(362)
   })
 
   it('groups spending by category', () => {
@@ -44,8 +92,7 @@ describe('budget', () => {
   })
 
   it('carries last month budget into a new month', () => {
-    const carried = carriedBudgets(budgets, '2026-12')
-    expect(carried).toEqual([
+    expect(carriedBudgets(budgets, '2026-12')).toEqual([
       { month: '2026-12', category: 'makan', amount: 500 },
       { month: '2026-12', category: 'transport', amount: 200 },
     ])
@@ -57,8 +104,7 @@ describe('budget', () => {
 
   it('a month with its own budget overrides the carried one', () => {
     const withNew = [...budgets, { month: '2026-12', category: 'makan', amount: 300 }]
-    const carried = carriedBudgets(withNew, '2026-12')
-    expect(carried).toEqual([
+    expect(carriedBudgets(withNew, '2026-12')).toEqual([
       { month: '2026-12', category: 'makan', amount: 300 },
       { month: '2026-12', category: 'transport', amount: 200 },
     ])
@@ -75,9 +121,7 @@ describe('budget', () => {
   })
 
   it('caps the counted relief', () => {
-    const big: Expense[] = [
-      { id: 'x', date: '2026-03-01', amount: 9000, category: 'gaya', note: '', relief: 'lifestyle' },
-    ]
+    const big: Transaction[] = [t('x', '2026-03-01', 'expense', 9000, 'gaya', 'lifestyle')]
     const lifestyle = reliefTotals(big, '2026').find((r) => r.id === 'lifestyle')
     expect(lifestyle?.spent).toBe(2500)
   })

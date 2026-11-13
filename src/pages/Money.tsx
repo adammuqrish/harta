@@ -8,16 +8,17 @@ import {
   Flex,
   Heading,
   Separator,
+  Select,
   Text,
   TextField,
-  Select,
 } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
-import type { Bill, Expense } from '../data/types'
+import type { Bill, Transaction, TransactionKind } from '../data/types'
 import { EXPENSE_CATEGORIES, RELIEFS } from '../data/labels'
 import { dateOf, formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
+import { accountFlow } from '../lib/ledger'
 import {
   billTotals,
   budgetLeft,
@@ -34,15 +35,20 @@ const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
   EXPENSE_CATEGORIES.map((c) => [c.id, c.name]),
 )
 
-function reliefName(id: string): string {
-  return RELIEFS.find((r) => r.id === id)?.name ?? id
+const KIND_LABEL: Record<TransactionKind, string> = {
+  income: 'Masuk',
+  expense: 'Keluar',
+  transfer: 'Pindah',
 }
 
 export default function Money() {
   const { data, dispatch } = useHarta()
   const [month, setMonth] = useState(monthOf(new Date()))
   const [open, setOpen] = useState(false)
+  const [kind, setKind] = useState<TransactionKind>('expense')
   const [amount, setAmount] = useState('')
+  const [accountId, setAccountId] = useState('')
+  const [toAccountId, setToAccountId] = useState('')
   const [category, setCategory] = useState('makan')
   const [note, setNote] = useState('')
   const [date, setDate] = useState(dateOf(new Date()))
@@ -52,57 +58,46 @@ export default function Money() {
   const [billAmount, setBillAmount] = useState('')
   const [billDay, setBillDay] = useState('1')
   const [budgetEdits, setBudgetEdits] = useState<Record<string, string>>({})
-  const [incomeOpen, setIncomeOpen] = useState(false)
-  const [incomeSource, setIncomeSource] = useState('')
-  const [incomeAmount, setIncomeAmount] = useState('')
-  const [incomeDate, setIncomeDate] = useState(dateOf(new Date()))
 
-  const monthExpenses = data.expenses
-    .filter((e) => e.date.startsWith(month))
+  const spendable = data.accounts.filter((a) => a.archivedAt === null && a.category !== 'debt')
+  const nameOf = (id: string | null) =>
+    id === null ? 'Tanpa akaun' : (data.accounts.find((a) => a.id === id)?.name ?? 'Tanpa akaun')
+
+  const monthTransactions = data.transactions
+    .filter((t) => t.date.startsWith(month))
     .sort((a, b) => (a.date < b.date ? 1 : -1))
-  const spent = spentInMonth(data.expenses, month)
-  const byCategory = spentByCategory(data.expenses, month)
+  const spent = spentInMonth(data.transactions, month)
+  const income = incomeInMonth(data.transactions, month)
+  const rate = savingsRate(income, spent)
+  const byCategory = spentByCategory(data.transactions, month)
   const effectiveBudgets = carriedBudgets(data.budgets, month)
   const budgetTotal = monthlyBudgetTotal(effectiveBudgets, month)
-  const left = budgetLeft(effectiveBudgets, data.expenses, month)
+  const left = budgetLeft(effectiveBudgets, data.transactions, month)
   const bills = billTotals(data.bills, data.billPayments, month)
-  const reliefs = reliefTotals(data.expenses, month.slice(0, 4))
+  const reliefs = reliefTotals(data.transactions, month.slice(0, 4))
   const reliefTotal = reliefs.reduce((sum, r) => sum + r.spent, 0)
-  const monthIncomes = data.incomes
-    .filter((i) => i.date.startsWith(month))
-    .sort((a, b) => (a.date < b.date ? 1 : -1))
-  const incomeTotal = incomeInMonth(data.incomes, month)
-  const rate = savingsRate(incomeTotal, spent)
+  const accountsWithFlow = spendable
+    .map((account) => ({ account, flow: accountFlow(data.transactions, account.id, month) }))
+    .filter((row) => row.flow.masuk > 0 || row.flow.keluar > 0)
 
-  function addIncome() {
-    const value = parseAmount(incomeAmount)
-    if (!incomeSource.trim() || value === null || !/^\d{4}-\d{2}-\d{2}$/.test(incomeDate)) return
-    dispatch({
-      type: 'addIncome',
-      income: {
-        id: crypto.randomUUID(),
-        date: incomeDate,
-        source: incomeSource.trim(),
-        amount: value,
-      },
-    })
-    setIncomeSource('')
-    setIncomeAmount('')
-    setIncomeOpen(false)
-  }
-
-  function addExpense() {
+  function saveTransaction() {
     const value = parseAmount(amount)
     if (value === null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return
-    const expense: Expense = {
+    if (kind !== 'income' && accountId === '') return
+    if (kind === 'transfer' && (toAccountId === '' || toAccountId === accountId)) return
+
+    const transaction: Transaction = {
       id: crypto.randomUUID(),
       date,
+      kind,
       amount: value,
-      category,
+      accountId: accountId === '' ? null : accountId,
+      toAccountId: kind === 'transfer' ? toAccountId : null,
+      category: kind === 'expense' ? category : null,
       note: note.trim(),
-      relief: relief === 'none' ? null : relief,
+      relief: kind === 'expense' && relief !== 'none' ? relief : null,
     }
-    dispatch({ type: 'addExpense', expense })
+    dispatch({ type: 'addTransaction', transaction })
     setAmount('')
     setNote('')
     setRelief('none')
@@ -137,12 +132,15 @@ export default function Money() {
       delete next[categoryId]
       return next
     })
-    // a half-typed number must not silently become a zero budget
     if (edit.trim() !== '' && value === null) return
     dispatch({ type: 'setBudget', month, category: categoryId, amount: value ?? 0 })
   }
 
   const paidIds = new Set(data.billPayments.filter((p) => p.month === month).map((p) => p.billId))
+  const disabled =
+    parseAmount(amount) === null ||
+    (kind !== 'income' && accountId === '') ||
+    (kind === 'transfer' && (toAccountId === '' || toAccountId === accountId))
 
   return (
     <>
@@ -181,81 +179,184 @@ export default function Money() {
 
       <Flex justify="between" align="center" mb="2">
         <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-          Pendapatan {formatMonth(month)}
+          Transaksi {formatMonth(month)}
         </Text>
-        <Button variant="ghost" size="1" onClick={() => setIncomeOpen(!incomeOpen)}>
-          {incomeOpen ? 'Tutup' : '+ Pendapatan'}
+        <Button variant="ghost" size="1" onClick={() => setOpen(!open)}>
+          {open ? 'Tutup' : '+ Transaksi'}
         </Button>
       </Flex>
 
-      {incomeOpen && (
+      {open && (
         <Card mb="3">
           <Flex direction="column" gap="3">
             <Text as="label" size="1" color="gray">
-              Sumber
-              <TextField.Root
-                value={incomeSource}
-                onChange={(e) => setIncomeSource(e.target.value)}
-                placeholder="Gaji"
-                style={{ marginTop: 6 }}
-              />
+              Jenis
+              <Select.Root value={kind} onValueChange={(v) => setKind(v as TransactionKind)}>
+                <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
+                <Select.Content>
+                  <Select.Item value="income">Masuk (pendapatan)</Select.Item>
+                  <Select.Item value="expense">Keluar (belanja)</Select.Item>
+                  <Select.Item value="transfer">Pindah antara akaun</Select.Item>
+                </Select.Content>
+              </Select.Root>
             </Text>
+
+            <Text as="label" size="1" color="gray">
+              {kind === 'transfer' ? 'Dari akaun' : kind === 'income' ? 'Masuk ke akaun' : 'Keluar dari akaun'}
+              <Select.Root value={accountId} onValueChange={setAccountId}>
+                <Select.Trigger
+                  style={{ marginTop: 6, width: '100%' }}
+                  placeholder={kind === 'income' ? 'Pilih akaun (pilihan)' : 'Pilih akaun'}
+                />
+                <Select.Content>
+                  {spendable.map((account) => (
+                    <Select.Item key={account.id} value={account.id}>
+                      {account.name}
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select.Root>
+            </Text>
+
+            {kind === 'transfer' && (
+              <Text as="label" size="1" color="gray">
+                Ke akaun
+                <Select.Root value={toAccountId} onValueChange={setToAccountId}>
+                  <Select.Trigger style={{ marginTop: 6, width: '100%' }} placeholder="Pilih akaun tujuan" />
+                  <Select.Content>
+                    {spendable
+                      .filter((account) => account.id !== accountId)
+                      .map((account) => (
+                        <Select.Item key={account.id} value={account.id}>
+                          {account.name}
+                        </Select.Item>
+                      ))}
+                  </Select.Content>
+                </Select.Root>
+              </Text>
+            )}
+
             <Text as="label" size="1" color="gray">
               Jumlah (RM)
               <TextField.Root
                 type="number"
                 min="0"
-                value={incomeAmount}
-                onChange={(e) => setIncomeAmount(e.target.value)}
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
                 style={{ marginTop: 6 }}
               />
             </Text>
+
             <Text as="label" size="1" color="gray">
               Tarikh
               <TextField.Root
                 type="date"
-                value={incomeDate}
-                onChange={(e) => setIncomeDate(e.target.value)}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
                 style={{ marginTop: 6 }}
               />
             </Text>
-            <Button onClick={addIncome} disabled={!incomeSource.trim() || parseAmount(incomeAmount) === null}>
-              Simpan pendapatan
+
+            {kind === 'expense' && (
+              <>
+                <Text as="label" size="1" color="gray">
+                  Kategori
+                  <Select.Root value={category} onValueChange={setCategory}>
+                    <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
+                    <Select.Content>
+                      {EXPENSE_CATEGORIES.map((c) => (
+                        <Select.Item key={c.id} value={c.id}>
+                          {c.name}
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Root>
+                </Text>
+                <Text as="label" size="1" color="gray">
+                  Pelepasan cukai (pilihan)
+                  <Select.Root value={relief} onValueChange={setRelief}>
+                    <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
+                    <Select.Content>
+                      <Select.Item value="none">Tiada</Select.Item>
+                      {RELIEFS.map((r) => (
+                        <Select.Item key={r.id} value={r.id}>
+                          {r.name}
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Root>
+                </Text>
+              </>
+            )}
+
+            <Text as="label" size="1" color="gray">
+              Nota
+              <TextField.Root
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder={kind === 'income' ? 'Elaun' : kind === 'transfer' ? 'Pindah ke GO+' : 'Nasi lemak'}
+                style={{ marginTop: 6 }}
+              />
+            </Text>
+
+            <Button onClick={saveTransaction} disabled={disabled}>
+              Simpan transaksi
             </Button>
           </Flex>
         </Card>
       )}
 
       <Card mb="3">
-        {monthIncomes.length === 0 && (
+        {monthTransactions.length === 0 && (
           <Text as="p" size="2" color="gray" m="0">
-            Belum ada pendapatan bulan ini.
+            Belum ada transaksi bulan ini.
           </Text>
         )}
-        {monthIncomes.map((income, index) => (
-          <div key={income.id}>
+        {monthTransactions.map((transaction, index) => (
+          <div key={transaction.id}>
             {index > 0 && <Separator size="4" />}
             <Flex justify="between" align="center" gap="3" py="2">
               <Flex direction="column" style={{ flex: 1 }}>
-                <Text size="2">{income.source}</Text>
+                <Flex gap="2" align="center">
+                  <Badge
+                    color={transaction.kind === 'income' ? 'jade' : transaction.kind === 'expense' ? 'amber' : 'blue'}
+                    variant="soft"
+                    size="1"
+                  >
+                    {KIND_LABEL[transaction.kind]}
+                  </Badge>
+                  <Text size="2">
+                    {transaction.note ||
+                      (transaction.category ? CATEGORY_NAME[transaction.category] : '') ||
+                      KIND_LABEL[transaction.kind]}
+                  </Text>
+                </Flex>
                 <Text size="1" color="gray">
-                  {income.date.slice(8, 10)}/{income.date.slice(5, 7)}
+                  {transaction.date.slice(8, 10)}/{transaction.date.slice(5, 7)} ·{' '}
+                  {transaction.kind === 'transfer'
+                    ? `${nameOf(transaction.accountId)} → ${nameOf(transaction.toAccountId)}`
+                    : nameOf(transaction.accountId)}
                 </Text>
               </Flex>
-              <Text size="2" className="amt">
-                {formatRM(income.amount)}
+              <Text
+                size="2"
+                className="amt"
+                color={transaction.kind === 'income' ? 'jade' : undefined}
+              >
+                {transaction.kind === 'expense' ? '−' : transaction.kind === 'income' ? '+' : ''}
+                {formatRM(transaction.amount)}
               </Text>
               <Button
                 variant="ghost"
                 size="1"
-                aria-label={`Buang pendapatan ${income.source}`}
+                aria-label={`Buang transaksi ${transaction.note || KIND_LABEL[transaction.kind]}`}
                 onClick={() => {
-                  dispatch({ type: 'removeIncome', id: income.id })
-                  toast('Pendapatan dibuang', {
+                  dispatch({ type: 'removeTransaction', id: transaction.id })
+                  toast('Transaksi dibuang', {
                     action: {
                       label: 'Batal',
-                      onClick: () => dispatch({ type: 'addIncome', income }),
+                      onClick: () => dispatch({ type: 'addTransaction', transaction }),
                     },
                     duration: 6000,
                   })
@@ -272,8 +373,8 @@ export default function Money() {
           <Text size="2" color="gray">
             Jumlah masuk
           </Text>
-          <Text size="2" className="amt">
-            {formatRM(incomeTotal)}
+          <Text size="2" className="amt" color="jade">
+            {formatRM(income)}
           </Text>
         </Flex>
         <Flex justify="between" py="1">
@@ -288,8 +389,8 @@ export default function Money() {
           <Text size="2" weight="bold">
             Tinggal
           </Text>
-          <Text size="2" weight="bold" className="amt" color={incomeTotal - spent < 0 ? 'red' : 'jade'}>
-            {formatRM(incomeTotal - spent)}
+          <Text size="2" weight="bold" className="amt" color={income - spent < 0 ? 'red' : 'jade'}>
+            {formatRM(income - spent)}
           </Text>
         </Flex>
         {rate !== null && (
@@ -299,137 +400,33 @@ export default function Money() {
         )}
       </Card>
 
-      <Flex gap="2" mb="3">
-        <Button onClick={() => setOpen(!open)}>{open ? 'Tutup' : '+ Belanja'}</Button>
-      </Flex>
-
-      {open && (
-        <Card mb="3">
-          <Flex direction="column" gap="3">
-            <Text as="label" size="1" color="gray">
-              Jumlah (RM)
-              <TextField.Root
-                type="number"
-                min="0"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.00"
-                autoFocus
-                style={{ marginTop: 6 }}
-              />
-            </Text>
-
-            <Text as="label" size="1" color="gray">
-              Kategori
-              <Select.Root value={category} onValueChange={setCategory}>
-                <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
-                <Select.Content>
-                  {EXPENSE_CATEGORIES.map((c) => (
-                    <Select.Item key={c.id} value={c.id}>
-                      {c.name}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select.Root>
-            </Text>
-
-            <Text as="label" size="1" color="gray">
-              Nota
-              <TextField.Root
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Nasi lemak"
-                style={{ marginTop: 6 }}
-              />
-            </Text>
-
-            <Text as="label" size="1" color="gray">
-              Tarikh
-              <TextField.Root
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                style={{ marginTop: 6 }}
-              />
-            </Text>
-
-            <Text as="label" size="1" color="gray">
-              Pelepasan cukai (pilihan)
-              <Select.Root value={relief} onValueChange={setRelief}>
-                <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
-                <Select.Content>
-                  <Select.Item value="none">Tiada</Select.Item>
-                  {RELIEFS.map((r) => (
-                    <Select.Item key={r.id} value={r.id}>
-                      {r.name}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select.Root>
-            </Text>
-
-            <Button onClick={addExpense} disabled={parseAmount(amount) === null}>
-              Simpan belanja
-            </Button>
-          </Flex>
-        </Card>
-      )}
-
-      <Text
-        as="p"
-        size="1"
-        color="gray"
-        weight="medium"
-        mt="4"
-        mb="1"
-        style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
-      >
-        Belanja {formatMonth(month)}
-      </Text>
-      {monthExpenses.length === 0 && (
-        <Text as="p" size="2" color="gray">
-          Belum ada belanja bulan ini.
-        </Text>
-      )}
-      {monthExpenses.length > 0 && (
-        <Card size="1">
-          {monthExpenses.map((expense, index) => (
-            <div key={expense.id}>
-              {index > 0 && <Separator size="4" />}
-              <Flex justify="between" align="center" gap="3" py="2">
-                <Flex direction="column" style={{ flex: 1 }}>
-                  <Text size="2">
-                    {expense.note || CATEGORY_NAME[expense.category] || expense.category}
-                  </Text>
+      {accountsWithFlow.length > 0 && (
+        <>
+          <Text
+            as="p"
+            size="1"
+            color="gray"
+            weight="medium"
+            mt="4"
+            mb="1"
+            style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
+          >
+            Aliran per akaun
+          </Text>
+          <Card mb="3">
+            {accountsWithFlow.map(({ account, flow }, index) => (
+              <div key={account.id}>
+                {index > 0 && <Separator size="4" />}
+                <Flex justify="between" py="1">
+                  <Text size="2">{account.name}</Text>
                   <Text size="1" color="gray">
-                    {expense.date.slice(8, 10)}/{expense.date.slice(5, 7)}
-                    {expense.relief ? ` · ${reliefName(expense.relief)}` : ''}
+                    masuk {formatRM(flow.masuk)} · keluar {formatRM(flow.keluar)}
                   </Text>
                 </Flex>
-                <Text size="2" className="amt">
-                  {formatRM(expense.amount)}
-                </Text>
-                <Button
-                  variant="ghost"
-                  size="1"
-                  aria-label={`Buang belanja ${expense.note || CATEGORY_NAME[expense.category] || expense.category}`}
-                  onClick={() => {
-                    dispatch({ type: 'removeExpense', id: expense.id })
-                    toast('Belanja dibuang', {
-                      action: {
-                        label: 'Batal',
-                        onClick: () => dispatch({ type: 'addExpense', expense }),
-                      },
-                      duration: 6000,
-                    })
-                  }}
-                >
-                  ×
-                </Button>
-              </Flex>
-            </div>
-          ))}
-        </Card>
+              </div>
+            ))}
+          </Card>
+        </>
       )}
 
       <Text
@@ -594,9 +591,6 @@ export default function Money() {
         <Text as="p" size="1" color="gray" mb="0">
           Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.
         </Text>
-        <Badge color="gray" variant="soft" mt="2">
-          Panduan sahaja
-        </Badge>
       </Card>
     </>
   )

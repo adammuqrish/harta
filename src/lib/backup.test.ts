@@ -42,7 +42,7 @@ describe('backup', () => {
     const parsed = parseImport(JSON.stringify(old))
     expect(parsed.settings.goldPerGram).toBeNull()
     expect(parsed.settings.monthlySpend).toBe(0)
-    expect(parsed.expenses).toEqual([])
+    expect(parsed.transactions).toEqual([])
   })
 
   it('shouldWarnBackup is true when never exported', () => {
