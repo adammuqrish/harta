@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useHarta } from '../data/store'
 import { downloadJson, parseImport } from '../lib/backup'
+import { fetchGold, isStale } from '../lib/gold'
 
 export default function Settings() {
   const { data, dispatch } = useHarta()
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [goldError, setGoldError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
   function exportData() {
     downloadJson(data)
@@ -26,8 +29,42 @@ export default function Settings() {
     }
   }
 
+  async function refreshGold() {
+    setBusy(true)
+    try {
+      const { goldPerGram, fetchedAt } = await fetchGold()
+      dispatch({ type: 'updateSettings', patch: { goldPerGram, goldFetchedAt: fetchedAt } })
+      setGoldError(null)
+    } catch (e) {
+      setGoldError(e instanceof Error ? e.message : 'Harga emas tak dapat diambil.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const { goldPerGram, goldFetchedAt } = data.settings
+
   return (
     <div className="stack">
+      <div className="card">
+        <h2>Harga emas</h2>
+        {goldPerGram === null ? (
+          <p className="muted">Belum ada harga emas.</p>
+        ) : (
+          <>
+            <div className="big amount">RM {goldPerGram.toFixed(2)} / gram</div>
+            <p className="muted">
+              Diambil {goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}
+              {isStale(goldFetchedAt, new Date()) ? ' · dah lama, elok ambil semula' : ''}
+            </p>
+          </>
+        )}
+        <button className="btn-primary" onClick={refreshGold} disabled={busy}>
+          {busy ? 'Mengambil...' : 'Ambil harga emas'}
+        </button>
+        {goldError && <p className="bad">{goldError}</p>}
+      </div>
+
       <div className="card">
         <h2>Sandaran</h2>
         <p className="muted">
