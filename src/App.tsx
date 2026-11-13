@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { Box, Button, Callout, Flex, Text } from '@radix-ui/themes'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import Update from './pages/Update'
@@ -19,23 +20,27 @@ export default function App() {
 
   if (status === 'loading') {
     return (
-      <div className="wrap">
-        <p className="muted">Memuatkan data...</p>
-      </div>
+      <Box className="page">
+        <Text color="gray">Memuatkan data...</Text>
+      </Box>
     )
   }
 
   if (status === 'error') {
     return (
-      <div className="wrap">
-        <div className="banner">
-          <strong>Tak dapat sambung ke database.</strong>
-          <p>Pastikan MySQL dan API hidup, kemudian cuba lagi.</p>
-          <button className="btn-primary" onClick={reload}>
-            Cuba lagi
-          </button>
-        </div>
-      </div>
+      <Box className="page">
+        <Callout.Root color="red">
+          <Callout.Text>
+            <Text weight="bold">Tak dapat sambung ke database.</Text>
+            <Text as="p" size="2">
+              Pastikan MySQL dan API hidup, kemudian cuba lagi.
+            </Text>
+            <Flex mt="2">
+              <Button onClick={reload}>Cuba lagi</Button>
+            </Flex>
+          </Callout.Text>
+        </Callout.Root>
+      </Box>
     )
   }
 

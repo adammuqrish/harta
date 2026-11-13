@@ -1,10 +1,18 @@
 import { useState } from 'react'
-import { Button, Flex, Text } from '@radix-ui/themes'
+import { Button, Card, Flex, Heading, Text } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import { downloadJson, downloadText, parseImport } from '../lib/backup'
 import { fetchGold, isStale } from '../lib/gold'
 import { balancesCsv } from '../lib/csv'
 import { dateOf } from '../lib/months'
+
+function Label({ children }: { children: string }) {
+  return (
+    <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
+      {children}
+    </Text>
+  )
+}
 
 export default function Settings() {
   const { data, dispatch } = useHarta()
@@ -57,23 +65,25 @@ export default function Settings() {
 
   return (
     <>
-      <h1>Tetapan</h1>
+      <Heading as="h1" size="5" mb="3">
+        Tetapan
+      </Heading>
 
-      <div className="card">
-        <div className="micro">Harga emas</div>
+      <Card mb="3">
+        <Label>Harga emas</Label>
         {goldPerGram === null ? (
           <Text as="p" size="2" color="gray">
             Belum ada harga emas.
           </Text>
         ) : (
           <>
-            <div className="num" style={{ fontSize: '1.5rem' }}>
+            <Heading size="5" className="num" mt="1">
               RM {goldPerGram.toFixed(2)}
               <Text size="1" color="gray" weight="regular">
                 {' '}
                 / gram
               </Text>
-            </div>
+            </Heading>
             <Text as="p" size="2" color="gray">
               {goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}
               {isStale(goldFetchedAt, new Date()) ? ' · dah lama, elok ambil semula' : ''}
@@ -88,10 +98,10 @@ export default function Settings() {
             {goldError}
           </Text>
         )}
-      </div>
+      </Card>
 
-      <div className="card">
-        <div className="micro">Sandaran</div>
+      <Card>
+        <Label>Sandaran</Label>
         <Text as="p" size="2" color="gray">
           Data disimpan dalam MySQL. Sandaran database guna <code>mysqldump</code>, atau muat turun
           fail <code>json</code> di sini.
@@ -133,7 +143,7 @@ export default function Settings() {
             ? new Date(data.settings.lastExportAt).toLocaleString('ms-MY')
             : 'belum pernah'}
         </Text>
-      </div>
+      </Card>
     </>
   )
 }

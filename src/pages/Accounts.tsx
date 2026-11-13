@@ -1,6 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, Checkbox, Flex, Select, Text, TextField } from '@radix-ui/themes'
+import {
+  Button,
+  Card,
+  Checkbox,
+  Flex,
+  Heading,
+  Link as RadixLink,
+  Select,
+  Separator,
+  Table,
+  Text,
+  TextField,
+} from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatMonth, monthOf } from '../lib/months'
@@ -8,6 +20,7 @@ import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import type { Account, Category } from '../data/types'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
+import Dot from '../components/Dot'
 
 interface Form {
   id: string | null
@@ -101,12 +114,14 @@ export default function Accounts() {
 
   return (
     <>
-      <Flex justify="between" align="center" mb="2">
-        <h1 style={{ margin: 0 }}>Akaun</h1>
+      <Flex justify="between" align="center" mb="3">
+        <Heading as="h1" size="5" m="0">
+          Akaun
+        </Heading>
         <Flex gap="3" align="center">
-          <Link to="/produk" className="muted">
-            Produk
-          </Link>
+          <RadixLink asChild size="2">
+            <Link to="/produk">Produk</Link>
+          </RadixLink>
           <Button
             onClick={() => {
               setForm(BLANK)
@@ -119,8 +134,10 @@ export default function Accounts() {
       </Flex>
 
       {open && (
-        <div className="card">
-          <h2>{form.id === null ? 'Akaun baru' : 'Ubah akaun'}</h2>
+        <Card mb="3">
+          <Heading as="h2" size="3" mb="3">
+            {form.id === null ? 'Akaun baru' : 'Ubah akaun'}
+          </Heading>
           <Flex direction="column" gap="3">
             <Text as="label" size="1" color="gray">
               Nama
@@ -188,7 +205,7 @@ export default function Accounts() {
               </Flex>
             )}
           </Flex>
-        </div>
+        </Card>
       )}
 
       {CATEGORIES.map((category) => {
@@ -196,16 +213,36 @@ export default function Accounts() {
         if (accounts.length === 0) return null
         return (
           <div key={category}>
-            <div className="section-title">{CATEGORY_LABEL[category]}</div>
-            {accounts.map((account) => (
-              <div className="li" key={account.id}>
-                <span className={`dot ${account.category}`} />
-                <button className="rowbtn" onClick={() => edit(account)}>
-                  <span className="name">{account.name}</span>
-                  <span className="amt">{formatRM(accountValue(data, account, month))}</span>
-                </button>
-              </div>
-            ))}
+            <Text
+              as="p"
+              size="1"
+              color="gray"
+              weight="medium"
+              mt="4"
+              mb="1"
+              style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
+            >
+              {CATEGORY_LABEL[category]}
+            </Text>
+            <Table.Root size="1" variant="ghost">
+              <Table.Body>
+                {accounts.map((account) => (
+                  <Table.Row key={account.id} style={{ cursor: 'pointer' }} onClick={() => edit(account)}>
+                    <Table.Cell>
+                      <Flex gap="2" align="center">
+                        <Dot category={account.category} />
+                        <Text size="2">{account.name}</Text>
+                      </Flex>
+                    </Table.Cell>
+                    <Table.Cell justify="end">
+                      <Text size="2" className="amt">
+                        {formatRM(accountValue(data, account, month))}
+                      </Text>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
           </div>
         )
       })}
@@ -216,20 +253,26 @@ export default function Accounts() {
         </Text>
       )}
 
-      <details className="card">
-        <summary className="muted">Cara tahu nombor yang betul</summary>
-        <Flex direction="column" gap="2" mt="3">
+      <Separator size="4" my="4" />
+
+      <details>
+        <summary>
+          <Text size="2" color="gray">
+            Cara tahu nombor yang betul
+          </Text>
+        </summary>
+        <Flex direction="column" gap="2" mt="2">
           <Text as="p" size="2" color="gray" m="0">
             <strong>KWSP</strong> — buka i-Akaun, tab Simpanan. Ambil jumlah simpanan pekerja dan
             majikan, bukan hanya caruman bulan ini.
           </Text>
           <Text as="p" size="2" color="gray" m="0">
-            <strong>ASNB / ASB</strong> — buka myASNB, ambil Jumlah Pelaburan (bukan keuntungan
-            tahun itu).
+            <strong>ASNB / ASB</strong> — buka myASNB, ambil Jumlah Pelaburan (bukan keuntungan tahun
+            itu).
           </Text>
           <Text as="p" size="2" color="gray" m="0">
-            <strong>Tunai dan e-dompet</strong> — baki dalam app bank, Versa, ShopeePay Money+, TNG
-            GO+ pada hari yang sama setiap bulan.
+            <strong>Tunai dan e-dompet</strong> — baki dalam app bank, Versa, ShopeePay Money+, TNG GO+
+            pada hari yang sama setiap bulan.
           </Text>
           <Text as="p" size="2" color="gray" m="0">
             <strong>Hutang</strong> — baki pinjaman yang tinggal, bukan jumlah asal. Ambil dari
@@ -240,13 +283,25 @@ export default function Accounts() {
 
       {archived.length > 0 && (
         <>
-          <div className="section-title">Diarkib</div>
+          <Text
+            as="p"
+            size="1"
+            color="gray"
+            weight="medium"
+            mt="4"
+            mb="1"
+            style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
+          >
+            Diarkib
+          </Text>
           {archived.map((account) => (
-            <div className="li" key={account.id}>
-              <span className="dot" style={{ background: 'var(--gray-8)' }} />
-              <Text size="2" color="gray" style={{ flex: 1 }}>
-                {account.name} · {account.archivedAt}
-              </Text>
+            <Flex key={account.id} justify="between" align="center" py="2">
+              <Flex gap="2" align="center">
+                <Dot category="archived" />
+                <Text size="2" color="gray">
+                  {account.name} · {account.archivedAt}
+                </Text>
+              </Flex>
               <Button
                 variant="ghost"
                 size="1"
@@ -256,7 +311,7 @@ export default function Accounts() {
               >
                 Buka semula
               </Button>
-            </div>
+            </Flex>
           ))}
         </>
       )}

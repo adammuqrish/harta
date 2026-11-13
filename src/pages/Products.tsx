@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Badge, Button, Card, Flex, Heading, Link as RadixLink, Text } from '@radix-ui/themes'
 import { KIND_LABEL, PLATFORMS, PRODUCTS } from '../data/products'
 import { API_BASE, useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
@@ -54,63 +55,84 @@ export default function Products() {
 
   return (
     <>
-      <div className="inline" style={{ justifyContent: 'space-between' }}>
-        <h1 style={{ margin: 0 }}>Produk</h1>
-        <button className="btn-ghost" onClick={refresh} disabled={refreshing}>
+      <Flex justify="between" align="center" mb="2">
+        <Heading as="h1" size="5" m="0">
+          Produk
+        </Heading>
+        <Button variant="soft" size="1" onClick={refresh} disabled={refreshing}>
           {refreshing ? 'Mengambil...' : 'Ambil harga'}
-        </button>
-      </div>
+        </Button>
+      </Flex>
 
-      <p className="muted">
+      <Text as="p" size="2" color="gray">
         Apa yang setiap platform awak jual, setakat 13 November 2026. Senarai berubah; app mereka
         ialah sumber terakhir.
-      </p>
+      </Text>
 
       {PLATFORMS.map((platform) => (
         <div key={platform}>
-          <div className="section-title">{platform}</div>
+          <Text
+            as="p"
+            size="1"
+            color="gray"
+            weight="medium"
+            mt="4"
+            mb="1"
+            style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
+          >
+            {platform}
+          </Text>
           {PRODUCTS.filter((product) => product.platform === platform).map((product) => {
             const account = product.accountId
               ? data.accounts.find((a) => a.id === product.accountId)
               : undefined
-            const price = product.fundCode
-              ? prices.find((p) => p.code === product.fundCode)
-              : undefined
+            const price = product.fundCode ? prices.find((p) => p.code === product.fundCode) : undefined
             const stale = price !== undefined && daysSince(price.date) > 4
 
             return (
-              <div className="card" key={product.id}>
-                <div className="inline" style={{ justifyContent: 'space-between' }}>
-                  <strong>{product.name}</strong>
-                  <span className="micro">{KIND_LABEL[product.kind]}</span>
-                </div>
-                <div className="muted">{product.manager}</div>
-                <div className="muted">
+              <Card key={product.id} mb="2">
+                <Flex justify="between" align="baseline" gap="2">
+                  <Text size="3" weight="bold">
+                    {product.name}
+                  </Text>
+                  <Badge color="gray" variant="soft">
+                    {KIND_LABEL[product.kind]}
+                  </Badge>
+                </Flex>
+                <Text as="p" size="2" color="gray" m="0">
+                  {product.manager}
+                </Text>
+                <Text as="p" size="2" color="gray" m="0">
                   Risiko {product.risk} · {product.shariah ? 'Patuh syariah' : 'Konvensional'}
                   {product.min !== null ? ` · dari RM${product.min}` : ''}
-                </div>
+                </Text>
                 {account !== undefined && month !== null && (
-                  <div className="good">Awak pegang: {formatRM(accountValue(data, account, month))}</div>
+                  <Text as="p" size="2" color="jade" m="0">
+                    Awak pegang: {formatRM(accountValue(data, account, month))}
+                  </Text>
                 )}
 
                 {price !== undefined && (
-                  <div className={stale ? 'bad' : 'amt'}>
+                  <Text as="p" size="2" color={stale ? 'red' : undefined} m="0" className="amt">
                     {price.yieldPct !== null
                       ? `Hasil ${price.yieldPct.toFixed(2)}% setahun`
                       : `NAV ${price.nav.toFixed(4)}`}
                     {price.changePct !== null ? ` · ${price.changePct.toFixed(4)}% sehari` : ''}
-                    <span className="muted"> · harga {price.date}</span>
+                    <Text size="1" color="gray">
+                      {' '}
+                      · harga {price.date}
+                    </Text>
                     {stale ? ' · dah lama, mungkin laman sumber berubah' : ''}
-                  </div>
+                  </Text>
                 )}
 
-                <p className="muted" style={{ marginBottom: 6 }}>
+                <Text as="p" size="2" color="gray">
                   {product.note}
-                </p>
-                <a href={product.source} target="_blank" rel="noreferrer">
+                </Text>
+                <RadixLink href={product.source} target="_blank" rel="noreferrer" size="2">
                   Sumber rasmi
-                </a>
-              </div>
+                </RadixLink>
+              </Card>
             )
           })}
         </div>

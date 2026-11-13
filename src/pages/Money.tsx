@@ -1,6 +1,18 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Button, Checkbox, Flex, Select, Text, TextField } from '@radix-ui/themes'
+import {
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Flex,
+  Heading,
+  Separator,
+  Table,
+  Text,
+  TextField,
+  Select,
+} from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import type { Bill, Expense } from '../data/types'
 import { EXPENSE_CATEGORIES, RELIEFS } from '../data/labels'
@@ -107,12 +119,18 @@ export default function Money() {
 
   return (
     <>
-      <h1>Duit</h1>
+      <Heading as="h1" size="5" mb="3">
+        Duit
+      </Heading>
 
-      <div className="hero">
-        <div className="micro">Boleh belanja lagi</div>
-        <div className="num">{budgetTotal === 0 ? formatRM(0) : formatRM(left)}</div>
-        <Flex gap="3" mt="2">
+      <Card className="hero">
+        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
+          Boleh belanja lagi
+        </Text>
+        <Heading size="7" className="num" mt="1">
+          {budgetTotal === 0 ? formatRM(0) : formatRM(left)}
+        </Heading>
+        <Flex gap="3" mt="2" wrap="wrap">
           <Text size="2" color="gray">
             Belanja {formatMonth(month)}: {formatRM(spent)}
           </Text>
@@ -122,9 +140,9 @@ export default function Money() {
             </Text>
           )}
         </Flex>
-      </div>
+      </Card>
 
-      <Text as="label" size="1" color="gray" style={{ display: 'block', marginBottom: 14 }}>
+      <Text as="label" size="1" color="gray" style={{ display: 'block', margin: '14px 0' }}>
         Bulan
         <TextField.Root
           type="month"
@@ -139,7 +157,7 @@ export default function Money() {
       </Flex>
 
       {open && (
-        <div className="card">
+        <Card mb="3">
           <Flex direction="column" gap="3">
             <Text as="label" size="1" color="gray">
               Jumlah (RM)
@@ -207,82 +225,120 @@ export default function Money() {
               Simpan belanja
             </Button>
           </Flex>
-        </div>
+        </Card>
       )}
 
-      <div className="section-title">Belanja {formatMonth(month)}</div>
+      <Text
+        as="p"
+        size="1"
+        color="gray"
+        weight="medium"
+        mt="4"
+        mb="1"
+        style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
+      >
+        Belanja {formatMonth(month)}
+      </Text>
       {monthExpenses.length === 0 && (
         <Text as="p" size="2" color="gray">
           Belum ada belanja bulan ini.
         </Text>
       )}
-      {monthExpenses.map((expense) => (
-        <div className="li" key={expense.id}>
-          <Text size="2" style={{ flex: 1 }}>
-            {expense.note || CATEGORY_NAME[expense.category] || expense.category}
-            <Text size="1" color="gray">
-              {' '}
-              · {expense.date.slice(8, 10)}/{expense.date.slice(5, 7)}
-              {expense.relief ? ` · ${reliefName(expense.relief)}` : ''}
-            </Text>
-          </Text>
-          <span className="amt">{formatRM(expense.amount)}</span>
-          <Button
-            variant="ghost"
-            size="1"
-            aria-label={`Buang belanja ${expense.note || CATEGORY_NAME[expense.category] || expense.category}`}
-            onClick={() => {
-              dispatch({ type: 'removeExpense', id: expense.id })
-              toast('Belanja dibuang', {
-                action: {
-                  label: 'Batal',
-                  onClick: () => dispatch({ type: 'addExpense', expense }),
-                },
-                duration: 6000,
-              })
-            }}
-          >
-            ×
-          </Button>
-        </div>
-      ))}
+      {monthExpenses.length > 0 && (
+        <Table.Root size="1" variant="ghost">
+          <Table.Body>
+            {monthExpenses.map((expense) => (
+              <Table.Row key={expense.id}>
+                <Table.Cell>
+                  <Text size="2">{expense.note || CATEGORY_NAME[expense.category] || expense.category}</Text>
+                  <Text as="div" size="1" color="gray">
+                    {expense.date.slice(8, 10)}/{expense.date.slice(5, 7)}
+                    {expense.relief ? ` · ${reliefName(expense.relief)}` : ''}
+                  </Text>
+                </Table.Cell>
+                <Table.Cell justify="end">
+                  <Text size="2" className="amt">
+                    {formatRM(expense.amount)}
+                  </Text>
+                </Table.Cell>
+                <Table.Cell width="24px">
+                  <Button
+                    variant="ghost"
+                    size="1"
+                    aria-label={`Buang belanja ${expense.note || CATEGORY_NAME[expense.category] || expense.category}`}
+                    onClick={() => {
+                      dispatch({ type: 'removeExpense', id: expense.id })
+                      toast('Belanja dibuang', {
+                        action: {
+                          label: 'Batal',
+                          onClick: () => dispatch({ type: 'addExpense', expense }),
+                        },
+                        duration: 6000,
+                      })
+                    }}
+                  >
+                    ×
+                  </Button>
+                </Table.Cell>
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table.Root>
+      )}
 
-      <div className="section-title">Bajet bulan ini</div>
-      {EXPENSE_CATEGORIES.map((c) => {
-        const limit = effectiveBudgets.find((b) => b.category === c.id)?.amount ?? 0
-        const used = byCategory[c.id] ?? 0
-        const over = limit > 0 && used > limit
-        return (
-          <div className="li" key={c.id}>
-            <Text size="2" style={{ flex: 1 }}>
-              {c.name}
-            </Text>
-            <Text size="1" color={over ? 'red' : 'gray'}>
-              {formatRM(used)}
-              {limit > 0 ? ` / ${formatRM(limit)}` : ''}
-            </Text>
-            <TextField.Root
-              type="number"
-              min="0"
-              value={budgetFor(c.id)}
-              onChange={(e) => setBudgetEdits({ ...budgetEdits, [c.id]: e.target.value })}
-              onBlur={() => saveBudget(c.id)}
-              placeholder="0.00"
-              style={{ width: 130, textAlign: 'right' }}
-            />
-          </div>
-        )
-      })}
+      <Text
+        as="p"
+        size="1"
+        color="gray"
+        weight="medium"
+        mt="4"
+        mb="1"
+        style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
+      >
+        Bajet bulan ini
+      </Text>
+      <Card>
+        {EXPENSE_CATEGORIES.map((c, index) => {
+          const limit = effectiveBudgets.find((b) => b.category === c.id)?.amount ?? 0
+          const used = byCategory[c.id] ?? 0
+          const over = limit > 0 && used > limit
+          return (
+            <div key={c.id}>
+              {index > 0 && <Separator size="4" />}
+              <Flex justify="between" align="center" gap="3" py="2">
+                <Text size="2" style={{ flex: 1 }}>
+                  {c.name}
+                </Text>
+                <Text size="1" color={over ? 'red' : 'gray'}>
+                  {formatRM(used)}
+                  {limit > 0 ? ` / ${formatRM(limit)}` : ''}
+                </Text>
+                <TextField.Root
+                  type="number"
+                  min="0"
+                  value={budgetFor(c.id)}
+                  onChange={(e) => setBudgetEdits({ ...budgetEdits, [c.id]: e.target.value })}
+                  onBlur={() => saveBudget(c.id)}
+                  placeholder="0.00"
+                  style={{ width: 130, textAlign: 'right' }}
+                />
+              </Flex>
+            </div>
+          )
+        })}
+      </Card>
 
-      <Flex justify="between" align="center" mt="4">
-        <div className="micro">Bil bulan ini</div>
-        <Button variant="ghost" onClick={() => setBillOpen(!billOpen)}>
+      <Flex justify="between" align="center" mt="4" mb="2">
+        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          Bil bulan ini
+        </Text>
+        <Button variant="ghost" size="1" onClick={() => setBillOpen(!billOpen)}>
           {billOpen ? 'Tutup' : '+ Bil'}
         </Button>
       </Flex>
 
       {billOpen && (
-        <div className="card" style={{ marginTop: 12 }}>
+        <Card mb="3">
           <Flex direction="column" gap="3">
             <Text as="label" size="1" color="gray">
               Nama bil
@@ -319,7 +375,7 @@ export default function Money() {
               Simpan bil
             </Button>
           </Flex>
-        </div>
+        </Card>
       )}
 
       {data.bills.length === 0 && !billOpen && (
@@ -328,15 +384,13 @@ export default function Money() {
         </Text>
       )}
       {data.bills.map((bill) => (
-        <div className="li" key={bill.id}>
+        <Flex key={bill.id} justify="between" align="center" gap="3" py="2">
           <Text as="label" size="2" style={{ flex: 1 }}>
             <Flex gap="2" align="center">
               <Checkbox
                 aria-label={`Tandakan ${bill.name} sudah dibayar`}
                 checked={paidIds.has(bill.id)}
-                onCheckedChange={() =>
-                  dispatch({ type: 'toggleBillPaid', billId: bill.id, month })
-                }
+                onCheckedChange={() => dispatch({ type: 'toggleBillPaid', billId: bill.id, month })}
               />
               {bill.name}
               <Text size="1" color="gray">
@@ -344,7 +398,9 @@ export default function Money() {
               </Text>
             </Flex>
           </Text>
-          <span className={`amt ${paidIds.has(bill.id) ? 'muted' : ''}`}>{formatRM(bill.amount)}</span>
+          <Text size="2" className="amt" color={paidIds.has(bill.id) ? 'gray' : undefined}>
+            {formatRM(bill.amount)}
+          </Text>
           <Button
             variant="ghost"
             size="1"
@@ -353,7 +409,7 @@ export default function Money() {
           >
             ×
           </Button>
-        </div>
+        </Flex>
       ))}
       {data.bills.length > 0 && (
         <Text as="p" size="2" color="gray">
@@ -361,26 +417,41 @@ export default function Money() {
         </Text>
       )}
 
-      <div className="section-title">Pelepasan cukai {month.slice(0, 4)}</div>
-      <div className="card">
-        <div className="micro">Jumlah terkumpul</div>
-        <div className="num" style={{ fontSize: '1.4rem' }}>
+      <Text
+        as="p"
+        size="1"
+        color="gray"
+        weight="medium"
+        mt="4"
+        mb="1"
+        style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
+      >
+        Pelepasan cukai {month.slice(0, 4)}
+      </Text>
+      <Card>
+        <Text size="1" color="gray" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
+          Jumlah terkumpul
+        </Text>
+        <Heading size="5" className="num" mt="1">
           {formatRM(reliefTotal)}
-        </div>
+        </Heading>
         {reliefs.map((reliefRow) => (
-          <div className="li" key={reliefRow.id}>
-            <Text size="2" color="gray" style={{ flex: 1 }}>
+          <Flex key={reliefRow.id} justify="between" py="1">
+            <Text size="2" color="gray">
               {reliefRow.name}
             </Text>
-            <span className="amt">
+            <Text size="2" className="amt">
               {formatRM(reliefRow.spent)} / {formatRM(reliefRow.cap)}
-            </span>
-          </div>
+            </Text>
+          </Flex>
         ))}
         <Text as="p" size="1" color="gray" mb="0">
           Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.
         </Text>
-      </div>
+        <Badge color="gray" variant="soft" mt="2">
+          Panduan sahaja
+        </Badge>
+      </Card>
     </>
   )
 }

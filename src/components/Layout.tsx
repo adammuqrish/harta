@@ -1,10 +1,21 @@
 import { useEffect } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Box, Callout, Flex, TabNav, Text } from '@radix-ui/themes'
 import { fetchGold, isStale } from '../lib/gold'
 import { useHarta } from '../data/store'
 
+const TABS = [
+  { to: '/', label: 'Utama' },
+  { to: '/update', label: 'Isi' },
+  { to: '/duit', label: 'Duit' },
+  { to: '/accounts', label: 'Akaun' },
+  { to: '/rancang', label: 'Rancang' },
+  { to: '/settings', label: 'Tetapan' },
+]
+
 export default function Layout() {
   const { data, dispatch, saveError } = useHarta()
+  const { pathname } = useLocation()
 
   useEffect(() => {
     if (!isStale(data.settings.goldFetchedAt, new Date())) return
@@ -17,29 +28,33 @@ export default function Layout() {
   }, [])
 
   return (
-    <div className="app">
-      <div className="topbar">
-        <span className="logo">Harta</span>
-        <span className="avatar">AD</span>
-      </div>
+    <Box className="page">
+      <Flex justify="between" align="center" mb="4">
+        <Text size="4" weight="bold">
+          Harta
+        </Text>
+        <Text size="1" color="gray">
+          AD
+        </Text>
+      </Flex>
 
       {saveError && (
-        <div className="banner">
-          Data terakhir tak dapat disimpan ke database. Pastikan MySQL dan API masih hidup.
-        </div>
+        <Callout.Root color="amber" mb="3">
+          <Callout.Text>
+            Data terakhir tak dapat disimpan ke database. Pastikan MySQL dan API masih hidup.
+          </Callout.Text>
+        </Callout.Root>
       )}
 
       <Outlet />
 
-      <nav className="tabs">
-        <NavLink to="/" end>
-          Utama
-        </NavLink>
-        <NavLink to="/update">Isi</NavLink>
-        <NavLink to="/duit">Duit</NavLink>
-        <NavLink to="/accounts">Akaun</NavLink>        <NavLink to="/rancang">Rancang</NavLink>
-        <NavLink to="/settings">Tetapan</NavLink>
-      </nav>
-    </div>
+      <TabNav.Root className="bottom-nav" size="1" justify="center">
+        {TABS.map((tab) => (
+          <TabNav.Link key={tab.to} asChild active={pathname === tab.to}>
+            <Link to={tab.to}>{tab.label}</Link>
+          </TabNav.Link>
+        ))}
+      </TabNav.Root>
+    </Box>
   )
 }

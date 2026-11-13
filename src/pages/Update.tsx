@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, Flex, Text, TextField } from '@radix-ui/themes'
+import { Button, Card, Flex, Heading, Separator, Text, TextField } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import type { Account, HartaData } from '../data/types'
 import { parseAmount } from '../lib/amounts'
 import { accountValue } from '../lib/networth'
 import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
+import Dot from '../components/Dot'
 
 function prefill(data: HartaData, account: Account, month: string): string {
   const exact = data.balances.find((b) => b.accountId === account.id && b.month === month)
@@ -57,7 +58,9 @@ export default function Update() {
 
   return (
     <>
-      <h1>Isi Cepat</h1>
+      <Heading as="h1" size="5" mb="3">
+        Isi Cepat
+      </Heading>
 
       <Text as="label" size="1" color="gray" style={{ display: 'block', marginBottom: 14 }}>
         Bulan
@@ -69,27 +72,32 @@ export default function Update() {
         />
       </Text>
 
-      <div className="card" style={{ padding: '6px 16px' }}>
-        {active.map((account) => (
-          <div className="li" key={account.id}>
-            <span className={`dot ${account.category}`} />
-            <span className="name">{account.name}</span>
-            <Text size="1" color="gray" style={{ minWidth: 62 }}>
-              {accountValue(data, account, prevMonth(month)) > 0
-                ? formatRM(accountValue(data, account, prevMonth(month)))
-                : ''}
-            </Text>
-            <TextField.Root
-              type="number"
-              min="0"
-              value={valueOf(account)}
-              onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
-              placeholder="0.00"
-              style={{ width: 140, textAlign: 'right' }}
-            />
+      <Card>
+        {active.map((account, index) => (
+          <div key={account.id}>
+            {index > 0 && <Separator size="4" />}
+            <Flex justify="between" align="center" gap="3" py="2">
+              <Flex gap="2" align="center" style={{ flex: 1 }}>
+                <Dot category={account.category} />
+                <Text size="2">{account.name}</Text>
+              </Flex>
+              <Text size="1" color="gray" style={{ minWidth: 62, textAlign: 'right' }}>
+                {accountValue(data, account, prevMonth(month)) > 0
+                  ? formatRM(accountValue(data, account, prevMonth(month)))
+                  : ''}
+              </Text>
+              <TextField.Root
+                type="number"
+                min="0"
+                value={valueOf(account)}
+                onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
+                placeholder="0.00"
+                style={{ width: 140, textAlign: 'right' }}
+              />
+            </Flex>
           </div>
         ))}
-      </div>
+      </Card>
 
       <Flex align="center" gap="3" mt="3">
         <Button onClick={save} disabled={!month}>
@@ -103,7 +111,7 @@ export default function Update() {
       </Flex>
 
       <Text as="p" size="2" color="gray" mt="3">
-        Nombor kecil di kiri ialah baki bulan lepas. Medan kosong bermaksud baki itu dikekalkan.
+        Nombor kecil di tengah ialah baki bulan lepas. Medan kosong bermaksud baki itu dikekalkan.
       </Text>
     </>
   )

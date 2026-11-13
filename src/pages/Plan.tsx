@@ -1,6 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, Flex, Text, TextField } from '@radix-ui/themes'
+import {
+  Badge,
+  Button,
+  Card,
+  Flex,
+  Heading,
+  Link as RadixLink,
+  Progress,
+  Separator,
+  Text,
+  TextField,
+} from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import { firstMonth, latestMonth, networthAt, networthSeries } from '../lib/networth'
 import { formatMonth, monthRange } from '../lib/months'
@@ -10,6 +21,19 @@ import { monthlyGrowth, monthsToTarget, goalProgress, projectedMonth } from '../
 import { fireNumber, liquidTotal, runwayMonths } from '../lib/runway'
 import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import { checkup } from '../lib/checkup'
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <Flex justify="between" py="1">
+      <Text size="2" color="gray">
+        {label}
+      </Text>
+      <Text size="2" className="amt">
+        {value}
+      </Text>
+    </Flex>
+  )
+}
 
 export default function Plan() {
   const { data, dispatch } = useHarta()
@@ -74,54 +98,53 @@ export default function Plan() {
 
   return (
     <>
-      <h1>Rancang</h1>
+      <Heading as="h1" size="5" mb="3">
+        Rancang
+      </Heading>
 
-      <div className="card">
-        <div className="micro">Semakan</div>
+      <Card mb="3">
+        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
+          Semakan
+        </Text>
         {checkup(data, month, spend).map((finding) => (
-          <div key={finding.id} style={{ marginTop: 10 }}>
-            <Text weight="bold" color={finding.level === 'warning' ? 'red' : finding.level === 'ok' ? 'jade' : undefined}>
+          <Flex key={finding.id} direction="column" mt="2">
+            <Text
+              size="2"
+              weight="bold"
+              color={finding.level === 'warning' ? 'red' : finding.level === 'ok' ? 'jade' : undefined}
+            >
               {finding.title}
             </Text>
-            <Text as="p" size="2" color="gray" m="0">
+            <Text size="2" color="gray">
               {finding.detail}
             </Text>
-          </div>
+          </Flex>
         ))}
         <Text as="p" size="1" color="gray" mb="0">
           Pemerhatian dari nombor awak sendiri, bukan nasihat pelaburan.
         </Text>
-      </div>
+      </Card>
 
-      <div className="card">
-        <div className="micro">Kalkulator zakat</div>
+      <Card mb="3">
+        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
+          Kalkulator zakat
+        </Text>
         {nisabValue === null ? (
           <Text as="p" size="2" color="gray">
-            Harga emas belum ada. <Link to="/settings">Ambil dalam Tetapan</Link>.
+            Harga emas belum ada.{' '}
+            <RadixLink asChild>
+              <Link to="/settings">Ambil dalam Tetapan</Link>
+            </RadixLink>
+            .
           </Text>
         ) : (
           <>
-            <div className="num" style={{ fontSize: '1.5rem' }}>
+            <Heading size="5" className="num" mt="1">
               {due === null || due === 0 ? 'Belum wajib' : formatRM(due)}
-            </div>
-            <div className="li">
-              <Text size="2" color="gray" style={{ flex: 1 }}>
-                Nisab (85g emas)
-              </Text>
-              <span className="amt">{formatRM(nisabValue)}</span>
-            </div>
-            <div className="li">
-              <Text size="2" color="gray" style={{ flex: 1 }}>
-                Harta layak zakat
-              </Text>
-              <span className="amt">{formatRM(base)}</span>
-            </div>
-            <div className="li">
-              <Text size="2" color="gray" style={{ flex: 1 }}>
-                Kadar
-              </Text>
-              <span className="amt">2.5%</span>
-            </div>
+            </Heading>
+            <Row label="Nisab (85g emas)" value={formatRM(nisabValue)} />
+            <Row label="Harta layak zakat" value={formatRM(base)} />
+            <Row label="Kadar" value="2.5%" />
 
             <Text as="label" size="1" color="gray" style={{ display: 'block', marginTop: 14 }}>
               Tarikh mula haul
@@ -149,13 +172,15 @@ export default function Plan() {
             </Text>
           </>
         )}
-      </div>
+      </Card>
 
-      <div className="card">
-        <div className="micro">Berapa lama duit tahan</div>
-        <div className="num" style={{ fontSize: '1.5rem' }}>
+      <Card mb="3">
+        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
+          Berapa lama duit tahan
+        </Text>
+        <Heading size="5" className="num" mt="1">
           {months === null ? 'Isi belanja' : `${months.toFixed(1)} bulan`}
-        </div>
+        </Heading>
         <Text as="p" size="2" color="gray" mt="0">
           Duit boleh cair {formatRM(liquid)} dibahagi belanja bulanan.
         </Text>
@@ -173,18 +198,9 @@ export default function Plan() {
           />
         </Text>
 
-        <div className="li" style={{ marginTop: 12 }}>
-          <Text size="2" color="gray" style={{ flex: 1 }}>
-            Bebas kewangan (25 kali belanja setahun)
-          </Text>
-          <span className="amt">{formatRM(fire)}</span>
-        </div>
-        <div className="li">
-          <Text size="2" color="gray" style={{ flex: 1 }}>
-            Kekayaan sekarang
-          </Text>
-          <span className="amt">{formatRM(worth)}</span>
-        </div>
+        <Separator size="4" my="2" />
+        <Row label="Bebas kewangan (25 kali belanja setahun)" value={formatRM(fire)} />
+        <Row label="Kekayaan sekarang" value={formatRM(worth)} />
         {spend > 0 && (
           <Text as="p" size="2" color="gray" mb="0">
             {fireMonths === 0
@@ -197,11 +213,13 @@ export default function Plan() {
         <Text as="p" size="1" color="gray" mb="0">
           Belanja kosong bermakna app tak boleh kira.
         </Text>
-      </div>
+      </Card>
 
-      <div className="card">
+      <Card>
         <Flex justify="between" align="center">
-          <div className="micro">Matlamat</div>
+          <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
+            Matlamat
+          </Text>
           <Button variant="ghost" size="1" onClick={() => setGoalOpen(!goalOpen)}>
             {goalOpen ? 'Tutup' : 'Tambah'}
           </Button>
@@ -253,20 +271,16 @@ export default function Plan() {
         {data.goals.map((goal) => {
           const left = monthsToTarget(worth, goal.target, growth)
           return (
-            <div key={goal.id} style={{ marginTop: 14 }}>
-              <div className="li" style={{ paddingTop: 0 }}>
-                <Text size="2" style={{ flex: 1 }}>
-                  {goal.name}
-                </Text>
-                <span className="amt">
+            <Flex key={goal.id} direction="column" gap="2" mt="3">
+              <Flex justify="between">
+                <Text size="2">{goal.name}</Text>
+                <Text size="2" className="amt">
                   {formatRM(worth)} / {formatRM(goal.target)}
-                </span>
-              </div>
-              <div className="progress">
-                <i style={{ width: `${Math.round(goalProgress(worth, goal.target) * 100)}%` }} />
-              </div>
-              <Flex align="center" gap="2" mt="2">
-                <Text size="2" color="gray" style={{ flex: 1 }}>
+                </Text>
+              </Flex>
+              <Progress value={Math.round(goalProgress(worth, goal.target) * 100)} />
+              <Flex justify="between" align="center" gap="2">
+                <Text size="2" color="gray">
                   {left === 0
                     ? 'Dah sampai.'
                     : left === null
@@ -281,10 +295,16 @@ export default function Plan() {
                   Buang
                 </Button>
               </Flex>
-            </div>
+            </Flex>
           )
         })}
-      </div>
+      </Card>
+
+      <Flex justify="center" mt="4">
+        <Badge color="gray" variant="soft">
+          Bukan nasihat pelaburan
+        </Badge>
+      </Flex>
     </>
   )
 }
