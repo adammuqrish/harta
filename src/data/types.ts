@@ -31,6 +31,13 @@ export interface Expense {
   relief: string | null
 }
 
+export interface Income {
+  id: string
+  date: string
+  source: string
+  amount: number
+}
+
 export interface Budget {
   month: string
   category: string
@@ -64,6 +71,7 @@ export interface HartaData {
   balances: Balance[]
   goals: Goal[]
   expenses: Expense[]
+  incomes: Income[]
   budgets: Budget[]
   bills: Bill[]
   billPayments: BillPayment[]
@@ -82,6 +90,7 @@ export const EMPTY_DATA: HartaData = {
   balances: [],
   goals: [],
   expenses: [],
+  incomes: [],
   budgets: [],
   bills: [],
   billPayments: [],

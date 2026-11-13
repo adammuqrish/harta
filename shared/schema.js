@@ -49,8 +49,17 @@ const expenseSchema = z.object(
   { error: 'Belanja mesti objek.' },
 )
 
-const budgetSchema = z.object(
+const incomeSchema = z.object(
   {
+    id: z.string({ error: 'Pendapatan perlu id.' }).min(1, 'Pendapatan perlu id.'),
+    date: z.string({ error: 'Tarikh pendapatan tak sah.' }).regex(DATE, 'Tarikh pendapatan tak sah.'),
+    source: z.string({ error: 'Sumber pendapatan diperlukan.' }).min(1, 'Sumber pendapatan diperlukan.'),
+    amount: z.number({ error: 'Jumlah pendapatan mesti nombor.' }).finite('Jumlah pendapatan mesti nombor.'),
+  },
+  { error: 'Pendapatan mesti objek.' },
+)
+
+const budgetSchema = z.object(  {
     month: z.string({ error: 'Bulan bajet tak sah.' }).regex(MONTH, 'Bulan bajet tak sah.'),
     category: z.string({ error: 'Kategori bajet diperlukan.' }).min(1, 'Kategori bajet diperlukan.'),
     amount: z.number({ error: 'Jumlah bajet mesti nombor.' }).finite('Jumlah bajet mesti nombor.'),
@@ -87,6 +96,7 @@ export const hartaSchema = z
     balances: z.array(balanceSchema, { error: 'Senarai baki diperlukan.' }),
     goals: z.array(goalSchema, { error: 'Senarai matlamat tak sah.' }).optional(),
     expenses: z.array(expenseSchema, { error: 'Senarai belanja tak sah.' }).optional(),
+    incomes: z.array(incomeSchema, { error: 'Senarai pendapatan tak sah.' }).optional(),
     budgets: z.array(budgetSchema, { error: 'Senarai bajet tak sah.' }).optional(),
     bills: z.array(billSchema, { error: 'Senarai bil tak sah.' }).optional(),
     billPayments: z.array(paymentSchema, { error: 'Senarai bayaran bil tak sah.' }).optional(),
@@ -131,6 +141,15 @@ export const hartaSchema = z
         return
       }
       expenseIds.add(expense.id)
+    }
+
+    const incomeIds = new Set()
+    for (const income of data.incomes ?? []) {
+      if (incomeIds.has(income.id)) {
+        ctx.addIssue({ code: 'custom', message: 'Id pendapatan berulang.' })
+        return
+      }
+      incomeIds.add(income.id)
     }
 
     const budgetKeys = new Set()

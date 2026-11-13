@@ -1,4 +1,4 @@
-import type { Account, Bill, Expense, Goal, HartaData, Settings } from './types'
+import type { Account, Bill, Expense, Goal, HartaData, Income, Settings } from './types'
 
 export type Action =
   | { type: 'setBalance'; accountId: string; month: string; amount: number }
@@ -10,6 +10,8 @@ export type Action =
   | { type: 'removeGoal'; id: string }
   | { type: 'addExpense'; expense: Expense }
   | { type: 'removeExpense'; id: string }
+  | { type: 'addIncome'; income: Income }
+  | { type: 'removeIncome'; id: string }
   | { type: 'setBudget'; month: string; category: string; amount: number }
   | { type: 'addBill'; bill: Bill }
   | { type: 'removeBill'; id: string }
@@ -54,6 +56,10 @@ export function reduceHarta(data: HartaData, action: Action): HartaData {
       return { ...data, expenses: [...data.expenses, action.expense] }
     case 'removeExpense':
       return { ...data, expenses: data.expenses.filter((e) => e.id !== action.id) }
+    case 'addIncome':
+      return { ...data, incomes: [...data.incomes, action.income] }
+    case 'removeIncome':
+      return { ...data, incomes: data.incomes.filter((i) => i.id !== action.id) }
     case 'setBudget': {
       const budgets = data.budgets.filter(
         (b) => !(b.month === action.month && b.category === action.category),

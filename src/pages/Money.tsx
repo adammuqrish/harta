@@ -22,8 +22,10 @@ import {
   billTotals,
   budgetLeft,
   carriedBudgets,
+  incomeInMonth,
   monthlyBudgetTotal,
   reliefTotals,
+  savingsRate,
   spentByCategory,
   spentInMonth,
 } from '../lib/budget'
@@ -50,6 +52,10 @@ export default function Money() {
   const [billAmount, setBillAmount] = useState('')
   const [billDay, setBillDay] = useState('1')
   const [budgetEdits, setBudgetEdits] = useState<Record<string, string>>({})
+  const [incomeOpen, setIncomeOpen] = useState(false)
+  const [incomeSource, setIncomeSource] = useState('')
+  const [incomeAmount, setIncomeAmount] = useState('')
+  const [incomeDate, setIncomeDate] = useState(dateOf(new Date()))
 
   const monthExpenses = data.expenses
     .filter((e) => e.date.startsWith(month))
@@ -62,6 +68,28 @@ export default function Money() {
   const bills = billTotals(data.bills, data.billPayments, month)
   const reliefs = reliefTotals(data.expenses, month.slice(0, 4))
   const reliefTotal = reliefs.reduce((sum, r) => sum + r.spent, 0)
+  const monthIncomes = data.incomes
+    .filter((i) => i.date.startsWith(month))
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+  const incomeTotal = incomeInMonth(data.incomes, month)
+  const rate = savingsRate(incomeTotal, spent)
+
+  function addIncome() {
+    const value = parseAmount(incomeAmount)
+    if (!incomeSource.trim() || value === null || !/^\d{4}-\d{2}-\d{2}$/.test(incomeDate)) return
+    dispatch({
+      type: 'addIncome',
+      income: {
+        id: crypto.randomUUID(),
+        date: incomeDate,
+        source: incomeSource.trim(),
+        amount: value,
+      },
+    })
+    setIncomeSource('')
+    setIncomeAmount('')
+    setIncomeOpen(false)
+  }
 
   function addExpense() {
     const value = parseAmount(amount)
@@ -150,6 +178,126 @@ export default function Money() {
           style={{ marginTop: 6 }}
         />
       </Text>
+
+      <Flex justify="between" align="center" mb="2">
+        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          Pendapatan {formatMonth(month)}
+        </Text>
+        <Button variant="ghost" size="1" onClick={() => setIncomeOpen(!incomeOpen)}>
+          {incomeOpen ? 'Tutup' : '+ Pendapatan'}
+        </Button>
+      </Flex>
+
+      {incomeOpen && (
+        <Card mb="3">
+          <Flex direction="column" gap="3">
+            <Text as="label" size="1" color="gray">
+              Sumber
+              <TextField.Root
+                value={incomeSource}
+                onChange={(e) => setIncomeSource(e.target.value)}
+                placeholder="Gaji"
+                style={{ marginTop: 6 }}
+              />
+            </Text>
+            <Text as="label" size="1" color="gray">
+              Jumlah (RM)
+              <TextField.Root
+                type="number"
+                min="0"
+                value={incomeAmount}
+                onChange={(e) => setIncomeAmount(e.target.value)}
+                placeholder="0.00"
+                style={{ marginTop: 6 }}
+              />
+            </Text>
+            <Text as="label" size="1" color="gray">
+              Tarikh
+              <TextField.Root
+                type="date"
+                value={incomeDate}
+                onChange={(e) => setIncomeDate(e.target.value)}
+                style={{ marginTop: 6 }}
+              />
+            </Text>
+            <Button onClick={addIncome} disabled={!incomeSource.trim() || parseAmount(incomeAmount) === null}>
+              Simpan pendapatan
+            </Button>
+          </Flex>
+        </Card>
+      )}
+
+      <Card mb="3">
+        {monthIncomes.length === 0 && (
+          <Text as="p" size="2" color="gray" m="0">
+            Belum ada pendapatan bulan ini.
+          </Text>
+        )}
+        {monthIncomes.map((income, index) => (
+          <div key={income.id}>
+            {index > 0 && <Separator size="4" />}
+            <Flex justify="between" align="center" gap="3" py="2">
+              <Flex direction="column" style={{ flex: 1 }}>
+                <Text size="2">{income.source}</Text>
+                <Text size="1" color="gray">
+                  {income.date.slice(8, 10)}/{income.date.slice(5, 7)}
+                </Text>
+              </Flex>
+              <Text size="2" className="amt">
+                {formatRM(income.amount)}
+              </Text>
+              <Button
+                variant="ghost"
+                size="1"
+                aria-label={`Buang pendapatan ${income.source}`}
+                onClick={() => {
+                  dispatch({ type: 'removeIncome', id: income.id })
+                  toast('Pendapatan dibuang', {
+                    action: {
+                      label: 'Batal',
+                      onClick: () => dispatch({ type: 'addIncome', income }),
+                    },
+                    duration: 6000,
+                  })
+                }}
+              >
+                ×
+              </Button>
+            </Flex>
+          </div>
+        ))}
+
+        <Separator size="4" my="2" />
+        <Flex justify="between" py="1">
+          <Text size="2" color="gray">
+            Jumlah masuk
+          </Text>
+          <Text size="2" className="amt">
+            {formatRM(incomeTotal)}
+          </Text>
+        </Flex>
+        <Flex justify="between" py="1">
+          <Text size="2" color="gray">
+            Belanja
+          </Text>
+          <Text size="2" className="amt">
+            {formatRM(spent)}
+          </Text>
+        </Flex>
+        <Flex justify="between" py="1">
+          <Text size="2" weight="bold">
+            Tinggal
+          </Text>
+          <Text size="2" weight="bold" className="amt" color={incomeTotal - spent < 0 ? 'red' : 'jade'}>
+            {formatRM(incomeTotal - spent)}
+          </Text>
+        </Flex>
+        {rate !== null && (
+          <Badge color={rate < 0 ? 'red' : 'jade'} variant="soft" mt="1">
+            Kadar simpanan {(rate * 100).toFixed(1)}%
+          </Badge>
+        )}
+      </Card>
 
       <Flex gap="2" mb="3">
         <Button onClick={() => setOpen(!open)}>{open ? 'Tutup' : '+ Belanja'}</Button>

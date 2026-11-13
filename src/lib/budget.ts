@@ -1,5 +1,18 @@
-import type { Bill, BillPayment, Budget, Expense } from '../data/types'
+import type { Bill, BillPayment, Budget, Expense, Income } from '../data/types'
 import { RELIEFS } from '../data/labels'
+
+export function incomeInMonth(incomes: Income[], month: string): number {
+  let total = 0
+  for (const income of incomes) {
+    if (income.date.startsWith(month)) total += income.amount
+  }
+  return total
+}
+
+// The share of income kept. Null means there is no income to compare against.
+export function savingsRate(income: number, spent: number): number | null {
+  return income > 0 ? (income - spent) / income : null
+}
 
 export function spentInMonth(expenses: Expense[], month: string): number {
   let total = 0

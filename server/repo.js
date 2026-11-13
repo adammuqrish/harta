@@ -26,6 +26,9 @@ export async function readData() {
     'select id, spent_on, amount, category, note, relief from expenses order by spent_on desc, id',
   )
   const [budgets] = await pool.query('select `month`, category, amount from budgets')
+  const [incomes] = await pool.query(
+    'select id, earned_on, source, amount from incomes order by earned_on desc, id',
+  )
   const [bills] = await pool.query('select id, name, amount, due_day from bills order by due_day, name')
   const [payments] = await pool.query('select bill_id, `month` from bill_payments order by `month`')
   const s = settingsRows[0] ?? {}
@@ -67,6 +70,12 @@ export async function readData() {
       relief: e.relief,
     })),
     budgets: budgets.map((b) => ({ month: b.month, category: b.category, amount: b.amount })),
+    incomes: incomes.map((i) => ({
+      id: i.id,
+      date: toDate(i.earned_on),
+      source: i.source,
+      amount: i.amount,
+    })),
     bills: bills.map((b) => ({ id: b.id, name: b.name, amount: b.amount, dueDay: b.due_day })),
     billPayments: payments.map((p) => ({ billId: p.bill_id, month: p.month })),
   }
@@ -84,6 +93,7 @@ export async function writeData(data) {
     await connection.query('delete from bills')
     await connection.query('delete from budgets')
     await connection.query('delete from expenses')
+    await connection.query('delete from incomes')
     await connection.query('delete from balances')
     await connection.query('delete from goals')
     await connection.query('delete from accounts')
@@ -110,8 +120,12 @@ export async function writeData(data) {
         [data.expenses.map((e) => [e.id, e.date, e.amount, e.category, e.note ?? '', e.relief ?? null])],
       )
     }
-    if ((data.budgets ?? []).length > 0) {
-      await connection.query('insert into budgets (`month`, category, amount) values ?', [
+    if ((data.incomes ?? []).length > 0) {
+      await connection.query('insert into incomes (id, earned_on, source, amount) values ?', [
+        data.incomes.map((i) => [i.id, i.date, i.source, i.amount]),
+      ])
+    }
+    if ((data.budgets ?? []).length > 0) {      await connection.query('insert into budgets (`month`, category, amount) values ?', [
         data.budgets.map((b) => [b.month, b.category, b.amount]),
       ])
     }

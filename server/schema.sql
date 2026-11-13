@@ -31,6 +31,14 @@ create table if not exists expenses (
   index idx_expenses_month (spent_on)
 ) engine = innodb;
 
+create table if not exists incomes (
+  id        varchar(40)   not null primary key,
+  earned_on date          not null,
+  source    varchar(80)   not null,
+  amount    decimal(15,2) not null,
+  index idx_incomes_month (earned_on)
+) engine = innodb;
+
 create table if not exists budgets (
   `month`  char(7)       not null,
   category varchar(40)   not null,
