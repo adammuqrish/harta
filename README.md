@@ -58,6 +58,7 @@ Tiga kalkulator, semuanya guna nombor yang sama:
 | `balances` | Satu baris setiap (akaun, bulan). `decimal(15,2)`, jadi sen tepat |
 | `goals` | Matlamat: nama, sasaran, tarikh sasaran |
 | `settings` | Satu baris: harga emas, belanja bulanan, tarikh haul, eksport terakhir |
+| `fund_prices` | NAV terkini dua dana, diambil dari laman pengurus dana |
 
 Tanya soalan sendiri bila-bila:
 
@@ -90,6 +91,15 @@ Meliputi kiraan wang (networth, bawa baki ke hadapan, akaun diarkib, format RM),
 ## Harga emas
 
 Diambil dari `api.gold-api.com` (USD per auns) dan `open.er-api.com` (kadar MYR), kemudian ditukar ke RM per gram. Tanpa internet, app guna harga terakhir yang tersimpan dalam database.
+
+## Harga dana
+
+API mengambil NAV sekali masa hidup dan setiap 6 jam:
+
+- **Eastspring Islamic E-Duit Fund** (asas ShopeePay Money+) dari halaman NAV Eastspring.
+- **Principal e-Cash Fund** (asas TNG GO+) dari halaman dana Principal. NAV dana ini tetap RM1.0000, jadi angka berguna ialah hasil tahunan.
+
+Halaman itu boleh berubah bila-bila masa. Kalau tarikh harga lebih 4 hari, app tandakan merah. Butang **Ambil harga** pada halaman Produk memaksa ambil semula.
 
 ## Bina untuk produksi
 
