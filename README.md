@@ -86,7 +86,23 @@ Atau guna butang **Tetapan → Eksport data** dalam app, yang hasilkan fail `jso
 npm test
 ```
 
-Meliputi kiraan wang (networth, bawa baki ke hadapan, akaun diarkib, format RM), dan semakan data di API.
+Meliputi kiraan wang (networth, bawa baki ke hadapan, akaun diarkib, format RM), semakan data di API, dan parser harga dana.
+
+## Pustaka
+
+Sengaja guna pustaka, bukan tulis sendiri:
+
+| Kerja | Pustaka |
+|---|---|
+| Tarikh dan bulan | `dayjs` + locale `ms` |
+| CSV | `papaparse` |
+| Semakan data (klien dan pelayan) | `zod`, satu skema dalam `shared/schema.js` |
+| Baca HTML harga dana | `cheerio` |
+| Graf | `recharts` |
+| Toast "Batal" | `sonner` |
+| State | `zustand` |
+
+Yang masih tulisan sendiri: gaya CSS dan logik wang dalam `src/lib/`. Logik wang diuji, dan CSS ialah reka bentuk app itu sendiri.
 
 ## Harga emas
 
