@@ -45,41 +45,50 @@ export default function Settings() {
   const { goldPerGram, goldFetchedAt } = data.settings
 
   return (
-    <div className="stack">
+    <>
+      <h1>Tetapan</h1>
+
       <div className="card">
-        <h2>Harga emas</h2>
+        <div className="micro">Harga emas</div>
         {goldPerGram === null ? (
           <p className="muted">Belum ada harga emas.</p>
         ) : (
           <>
-            <div className="big amount">RM {goldPerGram.toFixed(2)} / gram</div>
+            <div className="num" style={{ fontSize: '1.5rem' }}>
+              RM {goldPerGram.toFixed(2)}
+              <span className="muted" style={{ fontSize: '0.8rem', fontWeight: 400 }}>
+                {' '}
+                / gram
+              </span>
+            </div>
             <p className="muted">
-              Diambil {goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}
+              {goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}
               {isStale(goldFetchedAt, new Date()) ? ' · dah lama, elok ambil semula' : ''}
             </p>
           </>
         )}
-        <button className="btn-primary" onClick={refreshGold} disabled={busy}>
-          {busy ? 'Mengambil...' : 'Ambil harga emas'}
+        <button className="btn-ghost" onClick={refreshGold} disabled={busy}>
+          {busy ? 'Mengambil...' : 'Ambil semula'}
         </button>
         {goldError && <p className="bad">{goldError}</p>}
       </div>
 
       <div className="card">
-        <h2>Sandaran</h2>
+        <div className="micro">Sandaran</div>
         <p className="muted">
-          Data disimpan dalam browser ini sahaja. Eksport sebulan sekali dan simpan fail itu di
-          tempat lain.
+          Data disimpan dalam MySQL. Sandaran database guna <code>mysqldump</code>, atau muat turun
+          fail <code>json</code> di sini.
         </p>
         <div className="inline">
           <button className="btn-primary" onClick={exportData}>
-            Eksport data
+            Eksport
           </button>
-          <label className="inline">
-            <span className="muted">Import data</span>
+          <label className="btn-ghost" style={{ cursor: 'pointer', border: '1px solid var(--line)' }}>
+            Import fail
             <input
               type="file"
               accept=".json,application/json"
+              style={{ display: 'none' }}
               onChange={(e) => {
                 const file = e.target.files?.[0]
                 if (file) void importData(file)
@@ -97,6 +106,6 @@ export default function Settings() {
             : 'belum pernah'}
         </p>
       </div>
-    </div>
+    </>
   )
 }

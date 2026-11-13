@@ -5,6 +5,7 @@ import type { Account, HartaData } from '../data/types'
 import { parseAmount } from '../lib/amounts'
 import { accountValue } from '../lib/networth'
 import { formatMonth, monthOf, prevMonth } from '../lib/months'
+import { formatRM } from '../lib/money'
 
 function prefill(data: HartaData, account: Account, month: string): string {
   const exact = data.balances.find((b) => b.accountId === account.id && b.month === month)
@@ -46,7 +47,7 @@ export default function Update() {
 
   if (active.length === 0) {
     return (
-      <div className="card">
+      <div className="card empty">
         <p className="muted">Tambah akaun dahulu.</p>
         <Link to="/accounts">Pergi ke Akaun</Link>
       </div>
@@ -54,40 +55,45 @@ export default function Update() {
   }
 
   return (
-    <div className="stack">
-      <div className="card">
-        <h2>Isi Cepat</h2>
-        <label className="label">
-          Bulan
-          <input type="month" value={month} onChange={(e) => changeMonth(e.target.value)} />
-        </label>
-        <p className="muted">
-          Baki bulan lepas dah terisi. Tukar yang berubah sahaja. Medan kosong bermaksud baki
-          bulan lepas dikekalkan.
-        </p>
-      </div>
+    <>
+      <h1>Isi Cepat</h1>
+      <label className="label" style={{ marginBottom: 14 }}>
+        Bulan
+        <input type="month" value={month} onChange={(e) => changeMonth(e.target.value)} />
+      </label>
 
-      <div className="card">
+      <div className="card" style={{ padding: '6px 16px' }}>
         {active.map((account) => (
-          <div className="row" key={account.id}>
-            <div>{account.name}</div>
+          <div className="li" key={account.id}>
+            <span className={`dot ${account.category}`} />
+            <span className="name">{account.name}</span>
+            <span className="muted" style={{ fontSize: '0.72rem', minWidth: 62 }}>
+              {accountValue(data, account, prevMonth(month)) > 0
+                ? formatRM(accountValue(data, account, prevMonth(month)))
+                : ''}
+            </span>
             <input
               type="number"
               min="0"
               inputMode="decimal"
               value={valueOf(account)}
               onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
-              placeholder="baki bulan lepas"
+              placeholder="0.00"
             />
           </div>
         ))}
-        <div className="inline" style={{ marginTop: 16 }}>
-          <button className="btn-primary" onClick={save} disabled={!month}>
-            Simpan
-          </button>
-          {saved && <span className="muted">{saved}</span>}
-        </div>
       </div>
-    </div>
+
+      <div className="inline">
+        <button className="btn-primary" onClick={save} disabled={!month}>
+          Simpan
+        </button>
+        {saved && <span className="muted">{saved}</span>}
+      </div>
+
+      <p className="muted" style={{ marginTop: 12 }}>
+        Nombor kecil di kiri ialah baki bulan lepas. Medan kosong bermaksud baki itu dikekalkan.
+      </p>
+    </>
   )
 }

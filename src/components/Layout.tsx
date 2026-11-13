@@ -17,23 +17,28 @@ export default function Layout() {
   }, [])
 
   return (
-    <div className="wrap">
-      <nav>
-        <span className="brand">Harta</span>
+    <div className="app">
+      <div className="topbar">
+        <span className="logo">Harta</span>
+        <span className="avatar">AD</span>
+      </div>
+
+      {saveError && (
+        <div className="banner">
+          Data terakhir tak dapat disimpan ke database. Pastikan MySQL dan API masih hidup.
+        </div>
+      )}
+
+      <Outlet />
+
+      <nav className="tabs">
         <NavLink to="/" end>
-          Papan Pemuka
+          Utama
         </NavLink>
-        <NavLink to="/update">Isi Cepat</NavLink>
+        <NavLink to="/update">Isi</NavLink>
         <NavLink to="/accounts">Akaun</NavLink>
         <NavLink to="/settings">Tetapan</NavLink>
       </nav>
-      {saveError && (
-        <div className="banner">
-          Data terakhir tak dapat disimpan ke database. Jangan tutup app. Kalau berterusan, pastikan
-          MySQL dan API masih hidup.
-        </div>
-      )}
-      <Outlet />
     </div>
   )
 }

@@ -2,11 +2,12 @@ import { formatMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 
 const W = 640
-const H = 220
-const PAD = 28
+const H = 72
+const PAD = 6
 
 export default function NetworthChart({ months, values }: { months: string[]; values: number[] }) {
-  if (months.length === 0) return null
+  // one month has no shape to draw; a lone point would render as a full-width triangle
+  if (months.length < 2) return null
 
   const max = Math.max(...values)
   const min = Math.min(...values)
@@ -18,32 +19,28 @@ export default function NetworthChart({ months, values }: { months: string[]; va
   const y = (value: number) =>
     flat ? H / 2 : H - PAD - ((value - min) / span) * (H - PAD * 2)
 
+  const points = values.map((v, i) => `${x(i)},${y(v)}`).join(' ')
+  const area = `${points} ${W - PAD},${H} ${PAD},${H}`
+
   return (
-    <div className="card">
-      <h2>12 bulan</h2>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Graf jumlah kekayaan">
-        <line x1={PAD} y1={y(max)} x2={W - PAD} y2={y(max)} stroke="var(--line)" />
-        <line x1={PAD} y1={y(min)} x2={W - PAD} y2={y(min)} stroke="var(--line)" />
-        <text x={PAD} y={y(max) - 6} fill="var(--muted)" fontSize="11">
-          {formatRM(max)}
-        </text>
-        <text x={PAD} y={y(min) + 16} fill="var(--muted)" fontSize="11">
-          {formatRM(min)}
-        </text>
-        <polyline
-          points={values.map((v, i) => `${x(i)},${y(v)}`).join(' ')}
-          fill="none"
-          stroke="var(--accent)"
-          strokeWidth="2"
-        />
-        {values.map((v, i) => (
-          <circle key={months[i]} cx={x(i)} cy={y(v)} r="3" fill="var(--accent)">
-            <title>
-              {formatMonth(months[i])}: {formatRM(v)}
-            </title>
-          </circle>
-        ))}
-      </svg>
-    </div>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      width="100%"
+      height="72"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label="Graf jumlah kekayaan"
+      style={{ marginTop: 12, display: 'block' }}
+    >
+      <polygon points={area} fill="rgba(110,231,168,0.10)" />
+      <polyline points={points} fill="none" stroke="var(--accent)" strokeWidth="2" />
+      {values.map((v, i) => (
+        <circle key={months[i]} cx={x(i)} cy={y(v)} r="3" fill="var(--accent)">
+          <title>
+            {formatMonth(months[i])}: {formatRM(v)}
+          </title>
+        </circle>
+      ))}
+    </svg>
   )
 }

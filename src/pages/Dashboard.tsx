@@ -3,6 +3,7 @@ import { useHarta } from '../data/store'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 import {
   accountValue,
+  categoryTotals,
   firstMonth,
   latestMonth,
   monthOverMonth,
@@ -20,10 +21,10 @@ export default function Dashboard() {
 
   if (month === null) {
     return (
-      <div className="card">
+      <div className="card empty">
         <h1>Belum ada data</h1>
         <p className="muted">Tambah akaun, kemudian isi baki bulan ini.</p>
-        <div className="inline">
+        <div className="inline" style={{ justifyContent: 'center' }}>
           <Link to="/accounts">Tambah akaun</Link>
           <Link to="/update">Isi Cepat</Link>
         </div>
@@ -32,47 +33,59 @@ export default function Dashboard() {
   }
 
   const change = monthOverMonth(data, month)
+  const totals = categoryTotals(data, month)
   const first = firstMonth(data) ?? month
   const months = lastNMonths(month, 12).filter((m) => m >= first)
   const shown = data.accounts.filter((a) => a.archivedAt === null || month < a.archivedAt)
 
   return (
-    <div className="stack">
+    <>
       <BackupBanner />
-      <div className="card">
-        <h1>Jumlah kekayaan</h1>
-        <div className="big amount">{formatRM(networthAt(data, month))}</div>
-        <div className="muted">Data {formatMonth(month)}</div>
-        {change !== null && (
-          <div className={change >= 0 ? 'good' : 'bad'}>
-            {change >= 0 ? '+' : ''}
-            {formatRM(change)} berbanding bulan lepas
-          </div>
+
+      <div className="hero">
+        <div className="micro">Jumlah kekayaan</div>
+        <div className="num">{formatRM(networthAt(data, month))}</div>
+        <div className="inline" style={{ marginTop: 8, gap: 10 }}>
+          <span className="muted">Data {formatMonth(month)}</span>
+          {change !== null && (
+            <span className={`pill ${change >= 0 ? 'up' : 'down'}`} style={{ marginTop: 0 }}>
+              {change >= 0 ? '▲' : '▼'} {formatRM(change)} bulan ini
+            </span>
+          )}
+        </div>
+        <NetworthChart months={months} values={networthSeries(data, months)} />
+        {months.length < 2 && (
+          <p className="muted" style={{ margin: '10px 0 0' }}>
+            Graf akan muncul selepas dua bulan data.
+          </p>
         )}
       </div>
 
-      <NetworthChart months={months} values={networthSeries(data, months)} />
-
-      <div className="card">
-        <h2>Akaun</h2>
-        {CATEGORIES.map((category) => {
-          const accounts = shown.filter((a) => a.category === category)
-          if (accounts.length === 0) return null
-          return (
-            <div key={category}>
-              <div className="muted" style={{ marginTop: 12 }}>
-                {CATEGORY_LABEL[category]}
-              </div>
-              {accounts.map((account) => (
-                <div className="row" key={account.id}>
-                  <div>{account.name}</div>
-                  <span className="amount">{formatRM(accountValue(data, account, month))}</span>
-                </div>
-              ))}
-            </div>
-          )
-        })}
+      <div className="tiles">
+        {CATEGORIES.map((category) => (
+          <Link className="tile" to="/accounts" key={category}>
+            <span>{CATEGORY_LABEL[category]}</span>
+            <b>{formatRM(totals[category])}</b>
+          </Link>
+        ))}
       </div>
-    </div>
+
+      {CATEGORIES.map((category) => {
+        const accounts = shown.filter((a) => a.category === category)
+        if (accounts.length === 0) return null
+        return (
+          <div key={category}>
+            <div className="section-title">{CATEGORY_LABEL[category]}</div>
+            {accounts.map((account) => (
+              <div className="li" key={account.id}>
+                <span className={`dot ${account.category}`} />
+                <span className="name">{account.name}</span>
+                <span className="amt">{formatRM(accountValue(data, account, month))}</span>
+              </div>
+            ))}
+          </div>
+        )
+      })}
+    </>
   )
 }
