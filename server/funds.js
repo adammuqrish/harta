@@ -1,3 +1,4 @@
+import { load } from 'cheerio'
 import { pool } from './db.js'
 
 const EASTSPRING_URL = 'https://www.eastspring.com/my/funds/nav'
@@ -6,43 +7,59 @@ const PRINCIPAL_URL = 'https://www.principal.com.my/en/ecfa'
 const EASTSPRING_CODE = 'E83R'
 const PRINCIPAL_CODE = 'PCA'
 
-function flatten(html) {
-  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+function cellsOf($, row) {
+  return $(row)
+    .find('td, th')
+    .map((_, cell) => $(cell).text().replace(/\s+/g, ' ').trim())
+    .get()
 }
 
 export function parseEastspring(html, code) {
-  const marker = html.indexOf(`>${code}<`)
-  const start = marker >= 0 ? marker : html.indexOf(code)
-  if (start < 0) return null
+  const $ = load(html)
+  let result = null
 
-  const window = flatten(html.slice(start, start + 3000))
-  const nav = window.match(/(\d+\.\d{4})\s+(\d{4})\/(\d{2})\/(\d{2})/)
-  if (!nav) return null
+  $('tr').each((_, row) => {
+    if (result !== null) return
+    const cells = cellsOf($, row)
+    if (!cells.includes(code)) return
 
-  const change = window.match(/([+-])\s*([\d.]+)%/)
-  return {
-    nav: Number(nav[1]),
-    date: `${nav[2]}-${nav[3]}-${nav[4]}`,
-    changePct: change ? Number(change[2]) * (change[1] === '-' ? -1 : 1) : null,
-  }
+    const text = cells.join(' ')
+    const nav = text.match(/(\d+\.\d{4})\s+(\d{4})\/(\d{2})\/(\d{2})/)
+    if (nav === null) return
+
+    const change = text.match(/([+-])\s*([\d.]+)%/)
+    result = {
+      nav: Number(nav[1]),
+      date: `${nav[2]}-${nav[3]}-${nav[4]}`,
+      changePct: change === null ? null : Number(change[2]) * (change[1] === '-' ? -1 : 1),
+    }
+  })
+
+  return result
 }
 
 export function parsePrincipal(html) {
-  const text = flatten(html)
-  const navSection = text.split('Fund Change Percent')[1]
-  if (navSection === undefined) return null
+  const $ = load(html)
+  let nav = null
+  let yieldPct = null
 
-  const row = navSection.match(/(\d{2})-(\d{2})-(\d{4})\s+([\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*%/)
-  if (row === null) return null
+  $('tr').each((_, row) => {
+    const cells = cellsOf($, row)
+    if (cells.length < 4) return
+    if (!/^\d{2}-\d{2}-\d{4}$/.test(cells[0])) return
 
-  const yieldSection = text.split('Annualised Yield (%)')[1] ?? ''
-  const yieldRow = yieldSection.match(/(\d{2})-(\d{2})-(\d{4})\s+([\d.]+)\s+([\d.]+)/)
+    if (nav === null && cells.length === 4 && cells[3].includes('%')) {
+      nav = { value: Number(cells[1]), date: cells[0] }
+      return
+    }
+    if (yieldPct === null && cells.length === 5 && /^\d+\.\d+$/.test(cells[1])) {
+      yieldPct = Number(cells[2])
+    }
+  })
 
-  return {
-    nav: Number(row[4]),
-    date: `${row[3]}-${row[2]}-${row[1]}`,
-    yieldPct: yieldRow ? Number(yieldRow[5]) : null,
-  }
+  if (nav === null) return null
+  const [day, month, year] = nav.date.split('-')
+  return { nav: nav.value, date: `${year}-${month}-${day}`, yieldPct }
 }
 
 async function fetchText(url) {
@@ -71,8 +88,7 @@ export async function refreshFundPrices() {
   const found = []
 
   try {
-    const html = await fetchText(EASTSPRING_URL)
-    const row = parseEastspring(html, EASTSPRING_CODE)
+    const row = parseEastspring(await fetchText(EASTSPRING_URL), EASTSPRING_CODE)
     if (row !== null) {
       found.push({ code: EASTSPRING_CODE, name: 'Eastspring Islamic E-Duit Fund', ...row })
     }
@@ -81,8 +97,7 @@ export async function refreshFundPrices() {
   }
 
   try {
-    const html = await fetchText(PRINCIPAL_URL)
-    const row = parsePrincipal(html)
+    const row = parsePrincipal(await fetchText(PRINCIPAL_URL))
     if (row !== null) {
       found.push({ code: PRINCIPAL_CODE, name: 'Principal e-Cash Fund (Class A)', ...row })
     }

@@ -1,48 +1,34 @@
-const MONTH_NAMES = [
-  'Januari',
-  'Februari',
-  'Mac',
-  'April',
-  'Mei',
-  'Jun',
-  'Julai',
-  'Ogos',
-  'September',
-  'Oktober',
-  'November',
-  'Disember',
-]
+import dayjs from 'dayjs'
+import 'dayjs/locale/ms'
+
+dayjs.locale('ms')
+
+function monthStart(month: string): dayjs.Dayjs {
+  return dayjs(`${month}-01`)
+}
 
 export function monthOf(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  return dayjs(d).format('YYYY-MM')
 }
 
 export function dateOf(d: Date): string {
-  return `${monthOf(d)}-${String(d.getDate()).padStart(2, '0')}`
+  return dayjs(d).format('YYYY-MM-DD')
 }
 
 export function prevMonth(month: string): string {
-  const [year, m] = month.split('-').map(Number)
-  return m === 1 ? `${year - 1}-12` : `${year}-${String(m - 1).padStart(2, '0')}`
-}
-
-export function lastNMonths(end: string, n: number): string[] {
-  const months = [end]
-  while (months.length < n) months.unshift(prevMonth(months[0]))
-  return months
-}
-
-export function formatMonth(month: string): string {
-  const [year, m] = month.split('-').map(Number)
-  return `${MONTH_NAMES[m - 1]} ${year}`
+  return monthStart(month).subtract(1, 'month').format('YYYY-MM')
 }
 
 export function addMonths(month: string, count: number): string {
-  const [year, m] = month.split('-').map(Number)
-  const total = year * 12 + (m - 1) + count
-  const targetYear = Math.floor(total / 12)
-  const targetMonth = ((total % 12) + 12) % 12
-  return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}`
+  return monthStart(month).add(count, 'month').format('YYYY-MM')
+}
+
+export function lastNMonths(end: string, n: number): string[] {
+  return Array.from({ length: n }, (_, i) =>
+    monthStart(end)
+      .subtract(n - 1 - i, 'month')
+      .format('YYYY-MM'),
+  )
 }
 
 export function monthRange(start: string, end: string): string[] {
@@ -53,4 +39,8 @@ export function monthRange(start: string, end: string): string[] {
     cursor = addMonths(cursor, 1)
   }
   return months
+}
+
+export function formatMonth(month: string): string {
+  return monthStart(month).format('MMMM YYYY')
 }

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
@@ -11,6 +12,10 @@ import { useHarta } from './data/store'
 
 export default function App() {
   const { status, reload } = useHarta()
+
+  useEffect(() => {
+    void useHarta.getState().reload()
+  }, [])
 
   if (status === 'loading') {
     return (

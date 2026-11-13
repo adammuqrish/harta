@@ -1,36 +1,44 @@
 {
-    "name":  "harta",
-    "private":  true,
-    "version":  "0.0.0",
-    "type":  "module",
-    "scripts":  {
-                    "dev":  "vite",
-                    "build":  "tsc -b \u0026\u0026 vite build",
-                    "lint":  "oxlint",
-                    "preview":  "vite preview",
-                    "test":  "vitest run",
-                    "test:watch":  "vitest",
-                    "api":  "node --env-file=.env server/index.js",
-                    "seed":  "node --env-file=.env server/seed.js",
-                    "start":  "concurrently -n api,web -c cyan,magenta \"npm:api\" \"npm:dev\""
-                },
-    "dependencies":  {
-                         "cors":  "^2.8.6",
-                         "express":  "^5.3.0",
-                         "mysql2":  "^3.24.6",
-                         "react":  "^19.3.1",
-                         "react-dom":  "^19.3.1",
-                         "react-router-dom":  "^7.18.5"
-                     },
-    "devDependencies":  {
-                            "@types/node":  "^24.19.2",
-                            "@types/react":  "^19.3.0",
-                            "@types/react-dom":  "^19.3.0",
-                            "@vitejs/plugin-react":  "^6.1.2",
-                            "concurrently":  "^10.0.7",
-                            "oxlint":  "^1.90.0",
-                            "typescript":  "~7.0.2",
-                            "vite":  "^8.3.6",
-                            "vitest":  "^5.1.0"
-                        }
+    "name": "harta",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "tsc -b && vite build",
+        "lint": "oxlint",
+        "preview": "vite preview",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "api": "node --env-file=.env server/index.js",
+        "seed": "node --env-file=.env server/seed.js",
+        "start": "concurrently -n api,web -c cyan,magenta \"npm:api\" \"npm:dev\""
+    },
+    "dependencies": {
+        "cheerio": "^1.2.0",
+        "cors": "^2.8.6",
+        "dayjs": "^1.11.23",
+        "express": "^5.3.0",
+        "mysql2": "^3.24.6",
+        "papaparse": "^5.7.1",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "react-router-dom": "^7.18.5",
+        "recharts": "^3.10.1",
+        "sonner": "^2.0.8",
+        "zod": "^4.6.7",
+        "zustand": "^5.1.0"
+    },
+    "devDependencies": {
+        "@types/node": "^24.19.2",
+        "@types/papaparse": "^5.5.2",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.1.2",
+        "concurrently": "^10.0.7",
+        "oxlint": "^1.90.0",
+        "typescript": "~7.0.2",
+        "vite": "^8.3.6",
+        "vitest": "^5.1.0"
+    }
 }

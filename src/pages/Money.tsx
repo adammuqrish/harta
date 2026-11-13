@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { toast } from 'sonner'
 import { useHarta } from '../data/store'
 import type { Bill, Expense } from '../data/types'
 import { EXPENSE_CATEGORIES, RELIEFS } from '../data/labels'
@@ -33,13 +34,6 @@ export default function Money() {
   const [billAmount, setBillAmount] = useState('')
   const [billDay, setBillDay] = useState('1')
   const [budgetEdits, setBudgetEdits] = useState<Record<string, string>>({})
-  const [lastDeleted, setLastDeleted] = useState<Expense | null>(null)
-
-  useEffect(() => {
-    if (lastDeleted === null) return
-    const timer = setTimeout(() => setLastDeleted(null), 6000)
-    return () => clearTimeout(timer)
-  }, [lastDeleted])
 
   const monthExpenses = data.expenses
     .filter((e) => e.date.startsWith(month))
@@ -189,21 +183,6 @@ export default function Money() {
         </div>
       )}
 
-      {lastDeleted && (
-        <div className="banner">
-          Belanja dibuang.{' '}
-          <button
-            className="btn-ghost"
-            onClick={() => {
-              dispatch({ type: 'addExpense', expense: lastDeleted })
-              setLastDeleted(null)
-            }}
-          >
-            Batal
-          </button>
-        </div>
-      )}
-
       <div className="section-title">Belanja {formatMonth(month)}</div>
       {monthExpenses.length === 0 && <p className="muted">Belum ada belanja bulan ini.</p>}
       {monthExpenses.map((expense) => (
@@ -221,8 +200,14 @@ export default function Money() {
             className="btn-ghost"
             aria-label={`Buang belanja ${expense.note || CATEGORY_NAME[expense.category] || expense.category}`}
             onClick={() => {
-              setLastDeleted(expense)
               dispatch({ type: 'removeExpense', id: expense.id })
+              toast('Belanja dibuang', {
+                action: {
+                  label: 'Batal',
+                  onClick: () => dispatch({ type: 'addExpense', expense }),
+                },
+                duration: 6000,
+              })
             }}
           >
             ×

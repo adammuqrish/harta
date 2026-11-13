@@ -1,46 +1,44 @@
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 
-const W = 640
-const H = 72
-const PAD = 6
-
 export default function NetworthChart({ months, values }: { months: string[]; values: number[] }) {
-  // one month has no shape to draw; a lone point would render as a full-width triangle
+  // one month has no shape to draw
   if (months.length < 2) return null
 
-  const max = Math.max(...values)
-  const min = Math.min(...values)
-  const span = max - min
-  const flat = span === 0
-
-  const x = (i: number) =>
-    months.length === 1 ? W / 2 : PAD + (i * (W - PAD * 2)) / (months.length - 1)
-  const y = (value: number) =>
-    flat ? H / 2 : H - PAD - ((value - min) / span) * (H - PAD * 2)
-
-  const points = values.map((v, i) => `${x(i)},${y(v)}`).join(' ')
-  const area = `${points} ${W - PAD},${H} ${PAD},${H}`
+  const data = months.map((month, index) => ({ month, value: values[index] }))
 
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      height="72"
-      preserveAspectRatio="none"
-      role="img"
-      aria-label="Graf jumlah kekayaan"
-      style={{ marginTop: 12, display: 'block' }}
-    >
-      <polygon points={area} fill="rgba(110,231,168,0.10)" />
-      <polyline points={points} fill="none" stroke="var(--accent)" strokeWidth="2" />
-      {values.map((v, i) => (
-        <circle key={months[i]} cx={x(i)} cy={y(v)} r="3" fill="var(--accent)">
-          <title>
-            {formatMonth(months[i])}: {formatRM(v)}
-          </title>
-        </circle>
-      ))}
-    </svg>
+    <div style={{ height: 90, marginTop: 12 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 6, right: 0, bottom: 0, left: 0 }}>
+          <defs>
+            <linearGradient id="networth-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <XAxis dataKey="month" hide />
+          <YAxis hide domain={['dataMin', 'dataMax']} />
+          <Tooltip
+            contentStyle={{
+              background: 'var(--card)',
+              border: '1px solid var(--line)',
+              borderRadius: 10,
+              fontSize: 12,
+            }}
+            labelFormatter={(label) => formatMonth(String(label))}
+            formatter={(value) => [formatRM(Number(value)), 'Kekayaan']}
+          />
+          <Area
+            type="monotone"
+            dataKey="value"
+            stroke="var(--accent)"
+            strokeWidth={2}
+            fill="url(#networth-fill)"
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
   )
 }

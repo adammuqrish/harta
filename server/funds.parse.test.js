@@ -2,47 +2,47 @@ import { describe, expect, it } from 'vitest'
 import { parseEastspring, parsePrincipal } from './funds.js'
 
 const eastspringHtml = `
-  <td>E83R</td>
-  <td>Eastspring Investments Islamic E-Duit Fund</td>
-  <td>Islamic money market</td>
-  <td>1.0352 2026/11/12</td>
-  <td>0.0001 + 0.0097%</td>
-  <td>E26R</td>
-  <td>Eastspring Investments Islamic Income Fund</td>
-  <td>Islamic money market</td>
-  <td>0.5850 2026/11/12</td>
-  <td>0.0001 + 0.0171%</td>
+  <table><tbody>
+    <tr>
+      <td>E83R</td>
+      <td>Eastspring Investments Islamic E-Duit Fund</td>
+      <td>Islamic money market</td>
+      <td>1.0352 2026/11/12</td>
+      <td>0.0001 + 0.0097%</td>
+    </tr>
+    <tr>
+      <td>E26R</td>
+      <td>Eastspring Investments Islamic Income Fund</td>
+      <td>Islamic money market</td>
+      <td>0.5850 2026/11/12</td>
+      <td>0.0001 + 0.0171%</td>
+    </tr>
+  </tbody></table>
 `
 
 const principalHtml = `
-  Date
-  NAV
-  Fund change
-  Fund Change Percent
-  12-11-2026
-  1.0000
-  0.0000
-  0.00 %
-  11-11-2026
-  1.0000
-  0.0000
-  0.00 %
-  Period
-  Gross (Sen/ Unit)
-  Annualised Yield (%)
-  Net Asset Value Before (RM)
-  Net Asset Value After (RM)
-  12-11-2026
-  0.0086
-  3.18
-  1.0000
-  1.0000
+  <table>
+    <thead><tr><th>Date</th><th>NAV</th><th>Fund change</th><th>Fund Change Percent</th></tr></thead>
+    <tbody>
+      <tr><td>12-11-2026</td><td>1.0000</td><td>0.0000</td><td>0.00 %</td></tr>
+      <tr><td>11-11-2026</td><td>1.0000</td><td>0.0000</td><td>0.00 %</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Period</th><th>Gross (Sen/ Unit)</th><th>Annualised Yield (%)</th></tr></thead>
+    <tbody>
+      <tr><td>12-11-2026</td><td>0.0086</td><td>3.18</td><td>1.0000</td><td>1.0000</td></tr>
+    </tbody>
+  </table>
 `
 
 describe('parseEastspring', () => {
   it('reads the NAV row for the fund code', () => {
-    const row = parseEastspring(eastspringHtml, 'E83R')
-    expect(row).toEqual({ nav: 1.0352, date: '2026-11-12', changePct: 0.0097 })
+    expect(parseEastspring(eastspringHtml, 'E83R')).toEqual({
+      nav: 1.0352,
+      date: '2026-11-12',
+      changePct: 0.0097,
+    })
   })
 
   it('picks the right fund when two codes share a page', () => {
