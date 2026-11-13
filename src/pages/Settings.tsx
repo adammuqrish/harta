@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Button, Card, Flex, Heading, Text } from '@radix-ui/themes'
+import { AlertDialog, Button, Card, Flex, Heading, Text } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
+import type { HartaData } from '../data/types'
 import { downloadJson, downloadText, parseImport } from '../lib/backup'
 import { fetchGold, isStale } from '../lib/gold'
 import { balancesCsv } from '../lib/csv'
@@ -20,6 +21,7 @@ export default function Settings() {
   const [notice, setNotice] = useState<string | null>(null)
   const [goldError, setGoldError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<HartaData | null>(null)
 
   function exportData() {
     downloadJson(data)
@@ -36,16 +38,21 @@ export default function Settings() {
 
   async function importData(file: File) {
     try {
-      const imported = parseImport(await file.text())
-      if (!confirm('Ganti semua data sekarang dengan kandungan fail ini?')) return
-      // keep a copy of what is about to be replaced
-      downloadJson(data)
-      dispatch({ type: 'replaceAll', data: imported })
-      setNotice('Data diganti daripada fail sandaran.')
+      setPending(parseImport(await file.text()))
       setError(null)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Fail tidak dapat dibaca.')
     }
+  }
+
+  function applyImport() {
+    if (pending === null) return
+    // keep a copy of what is about to be replaced
+    downloadJson(data)
+    dispatch({ type: 'replaceAll', data: pending })
+    setPending(null)
+    setNotice('Data diganti daripada fail sandaran.')
+    setError(null)
   }
 
   async function refreshGold() {
@@ -144,6 +151,28 @@ export default function Settings() {
             : 'belum pernah'}
         </Text>
       </Card>
+
+      <AlertDialog.Root open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
+        <AlertDialog.Content maxWidth="440px">
+          <AlertDialog.Title>Ganti semua data?</AlertDialog.Title>
+          <AlertDialog.Description size="2">
+            Kandungan fail sandaran akan menggantikan semua akaun, baki, belanja dan tetapan
+            sekarang. Salinan data sekarang dimuat turun dahulu.
+          </AlertDialog.Description>
+          <Flex gap="3" mt="4" justify="end">
+            <AlertDialog.Cancel>
+              <Button variant="soft" color="gray">
+                Batal
+              </Button>
+            </AlertDialog.Cancel>
+            <AlertDialog.Action>
+              <Button color="red" onClick={applyImport}>
+                Ganti data
+              </Button>
+            </AlertDialog.Action>
+          </Flex>
+        </AlertDialog.Content>
+      </AlertDialog.Root>
     </>
   )
 }

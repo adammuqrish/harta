@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Box, Callout, Flex, TabNav, Text } from '@radix-ui/themes'
+import { Badge, Box, Callout, Flex, TabNav, Text } from '@radix-ui/themes'
 import { fetchGold, isStale } from '../lib/gold'
 import { useHarta } from '../data/store'
 
@@ -14,7 +14,7 @@ const TABS = [
 ]
 
 export default function Layout() {
-  const { data, dispatch, saveError } = useHarta()
+  const { data, dispatch, saveError, lastSavedAt } = useHarta()
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -33,9 +33,16 @@ export default function Layout() {
         <Text size="4" weight="bold">
           Harta
         </Text>
-        <Text size="1" color="gray">
-          AD
-        </Text>
+        <Flex gap="3" align="center">
+          {lastSavedAt !== null && !saveError && (
+            <Badge color="jade" variant="soft" size="1">
+              Disimpan
+            </Badge>
+          )}
+          <Text size="1" color="gray">
+            AD
+          </Text>
+        </Flex>
       </Flex>
 
       {saveError && (

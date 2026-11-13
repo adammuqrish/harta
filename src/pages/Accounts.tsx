@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  AlertDialog,
   Button,
   Card,
   Checkbox,
@@ -35,6 +36,7 @@ export default function Accounts() {
   const { data, dispatch } = useHarta()
   const [form, setForm] = useState<Form>(BLANK)
   const [open, setOpen] = useState(false)
+  const [openingBalance, setOpeningBalance] = useState('')
   const month = latestMonth(data) ?? monthOf(new Date())
 
   const active = data.accounts.filter((a) => a.archivedAt === null)
@@ -42,17 +44,6 @@ export default function Accounts() {
 
   function pickCategory(category: Category) {
     setForm({ ...form, category, liquid: category === 'cash', zakat: category !== 'debt' })
-  }
-
-  function backfill(account: Account) {
-    const anchor = latestMonth(data)
-    if (anchor === null) return
-    const answer = prompt(
-      `Baki ${account.name} pada ${formatMonth(anchor)}?\nKosongkan kalau akaun ini betul-betul baru bulan ini.`,
-    )
-    const amount = answer === null ? null : parseAmount(answer)
-    if (amount === null) return
-    dispatch({ type: 'setBalance', accountId: account.id, month: anchor, amount })
   }
 
   function submit() {
@@ -68,7 +59,11 @@ export default function Accounts() {
         archivedAt: null,
       }
       dispatch({ type: 'addAccount', account })
-      backfill(account)
+      const anchor = latestMonth(data)
+      const opening = parseAmount(openingBalance)
+      if (anchor !== null && opening !== null) {
+        dispatch({ type: 'setBalance', accountId: account.id, month: anchor, amount: opening })
+      }
     } else {
       const existing = data.accounts.find((a) => a.id === form.id)
       if (!existing) return
@@ -99,7 +94,6 @@ export default function Accounts() {
   }
 
   function archive(account: Account) {
-    if (!confirm(`Arkibkan ${account.name}? Baki lama kekal dalam sejarah.`)) return
     dispatch({ type: 'archiveAccount', id: account.id, month: monthOf(new Date()) })
   }
 
@@ -108,6 +102,7 @@ export default function Accounts() {
     if (!account) return
     archive(account)
     setForm(BLANK)
+    setOpeningBalance('')
     setOpen(false)
   }
 
@@ -183,15 +178,51 @@ export default function Accounts() {
               </Flex>
             </Text>
 
+            {form.id === null && latestMonth(data) !== null && (
+              <Text as="label" size="1" color="gray">
+                Baki pada {formatMonth(latestMonth(data) ?? month)} (kosongkan kalau akaun ini betul-betul baru)
+                <TextField.Root
+                  type="number"
+                  min="0"
+                  value={openingBalance}
+                  onChange={(e) => setOpeningBalance(e.target.value)}
+                  placeholder="0.00"
+                  style={{ marginTop: 6 }}
+                />
+              </Text>
+            )}
+
             <Button onClick={submit} disabled={!form.name.trim()}>
               {form.id === null ? 'Tambah akaun' : 'Simpan'}
             </Button>
 
             {form.id !== null && (
               <Flex justify="between">
-                <Button variant="ghost" color="red" onClick={archiveEditing}>
-                  Arkib akaun ini
-                </Button>
+                <AlertDialog.Root>
+                  <AlertDialog.Trigger>
+                    <Button variant="ghost" color="red">
+                      Arkib akaun ini
+                    </Button>
+                  </AlertDialog.Trigger>
+                  <AlertDialog.Content maxWidth="420px">
+                    <AlertDialog.Title>Arkib {form.name}?</AlertDialog.Title>
+                    <AlertDialog.Description size="2">
+                      Baki lama kekal dalam sejarah. Akaun ini tak lagi dikira dari bulan ini.
+                    </AlertDialog.Description>
+                    <Flex gap="3" mt="4" justify="end">
+                      <AlertDialog.Cancel>
+                        <Button variant="soft" color="gray">
+                          Batal
+                        </Button>
+                      </AlertDialog.Cancel>
+                      <AlertDialog.Action>
+                        <Button color="red" onClick={archiveEditing}>
+                          Arkib
+                        </Button>
+                      </AlertDialog.Action>
+                    </Flex>
+                  </AlertDialog.Content>
+                </AlertDialog.Root>
                 <Button
                   variant="ghost"
                   onClick={() => {
@@ -227,12 +258,17 @@ export default function Accounts() {
               {accounts.map((account, index) => (
                 <div key={account.id}>
                   {index > 0 && <Separator size="4" />}
-                  <Flex
-                    justify="between"
-                    align="center"
-                    py="2"
-                    style={{ cursor: 'pointer' }}
+                  <Button
+                    variant="ghost"
+                    color="gray"
                     onClick={() => edit(account)}
+                    style={{
+                      width: '100%',
+                      justifyContent: 'space-between',
+                      height: 'auto',
+                      padding: '8px 0',
+                      color: 'var(--gray-12)',
+                    }}
                   >
                     <Flex gap="2" align="center">
                       <Dot category={account.category} />
@@ -241,7 +277,7 @@ export default function Accounts() {
                     <Text size="2" className="amt">
                       {formatRM(accountValue(data, account, month))}
                     </Text>
-                  </Flex>
+                  </Button>
                 </div>
               ))}
             </Card>

@@ -11,6 +11,7 @@ interface HartaStore {
   data: HartaData
   status: Status
   saveError: boolean
+  lastSavedAt: number | null
   dispatch: (action: Action) => void
   reload: () => Promise<void>
 }
@@ -26,6 +27,7 @@ async function pushData(keepalive = false) {
       keepalive,
     })
     useHarta.setState({ saveError: !response.ok })
+    if (response.ok) useHarta.setState({ lastSavedAt: Date.now() })
   } catch {
     useHarta.setState({ saveError: true })
   }
@@ -53,6 +55,7 @@ export const useHarta = create<HartaStore>((set) => ({
   data: EMPTY_DATA,
   status: 'loading',
   saveError: false,
+  lastSavedAt: null,
 
   dispatch: (action) => {
     set((state) => ({ data: reduceHarta(state.data, action) }))
