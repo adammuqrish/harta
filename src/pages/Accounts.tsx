@@ -4,15 +4,7 @@ import { accountValue, latestMonth } from '../lib/networth'
 import { monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import type { Account, Category } from '../data/types'
-
-export const CATEGORY_LABEL: Record<Category, string> = {
-  retirement: 'Persaraan',
-  fund: 'Amanah Saham',
-  cash: 'Tunai',
-  debt: 'Hutang',
-}
-
-const CATEGORIES = Object.keys(CATEGORY_LABEL) as Category[]
+import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 
 interface Form {
   id: string | null
