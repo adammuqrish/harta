@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
@@ -6,23 +5,31 @@ import Update from './pages/Update'
 import Accounts from './pages/Accounts'
 import Settings from './pages/Settings'
 import { useHarta } from './data/store'
-import { fetchGold, isStale } from './lib/gold'
-import Recover from './components/Recover'
 
 export default function App() {
-  const { data, dispatch, dataUnreadable } = useHarta()
+  const { status, reload } = useHarta()
 
-  useEffect(() => {
-    if (!isStale(data.settings.goldFetchedAt, new Date())) return
-    fetchGold()
-      .then(({ goldPerGram, fetchedAt }) =>
-        dispatch({ type: 'updateSettings', patch: { goldPerGram, goldFetchedAt: fetchedAt } }),
-      )
-      // gold price is a nicety; a failed fetch must never block the app
-      .catch(() => {})
-  }, [])
+  if (status === 'loading') {
+    return (
+      <div className="wrap">
+        <p className="muted">Memuatkan data...</p>
+      </div>
+    )
+  }
 
-  if (dataUnreadable) return <Recover />
+  if (status === 'error') {
+    return (
+      <div className="wrap">
+        <div className="banner">
+          <strong>Tak dapat sambung ke database.</strong>
+          <p>Pastikan MySQL dan API hidup, kemudian cuba lagi.</p>
+          <button className="btn-primary" onClick={reload}>
+            Cuba lagi
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <Routes>

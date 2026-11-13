@@ -1,10 +1,4 @@
-import { EMPTY_DATA } from './types'
 import type { Account, Balance, Category, HartaData } from './types'
-
-export interface StoredResult {
-  data: HartaData
-  failed: boolean
-}
 
 const CATEGORIES: Category[] = ['retirement', 'fund', 'cash', 'debt']
 
@@ -41,18 +35,6 @@ export function looksLikeData(value: unknown): value is HartaData {
   if (!Array.isArray(v.balances) || !v.balances.every(isBalance)) return false
   if (!Array.isArray(v.goals)) return false
   if (typeof v.settings !== 'object' || v.settings === null) return false
-  const ids = new Set(v.accounts.map((a) => a.id))
-  return v.balances.every((b) => ids.has(b.accountId))
-}
-
-export function parseStored(raw: string | null): StoredResult {
-  if (raw === null || raw === '') return { data: EMPTY_DATA, failed: false }
-  try {
-    const parsed: unknown = JSON.parse(raw)
-    return looksLikeData(parsed)
-      ? { data: parsed, failed: false }
-      : { data: EMPTY_DATA, failed: true }
-  } catch {
-    return { data: EMPTY_DATA, failed: true }
-  }
+  const ids = new Set((v.accounts as Account[]).map((a) => a.id))
+  return (v.balances as Balance[]).every((b) => ids.has(b.accountId))
 }

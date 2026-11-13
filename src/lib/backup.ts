@@ -1,5 +1,5 @@
 import type { HartaData } from '../data/types'
-import { looksLikeData } from '../data/parseStored'
+import { looksLikeData } from '../data/validate'
 
 const NOT_BACKUP = 'Fail ini bukan fail sandaran Harta.'
 

@@ -1,55 +1,75 @@
-import { createContext, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import type { HartaData } from './types'
+import { EMPTY_DATA } from './types'
 import { reduceHarta, type Action } from './reducer'
-import { parseStored } from './parseStored'
-import { startingData } from './seed'
 
-const KEY = 'harta'
+const API = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 
-export function readRaw(): string | null {
-  return localStorage.getItem(KEY)
-}
-
-export function saveData(data: HartaData): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(data))
-  } catch {
-    // storage full or private mode: keep the app alive so an export can still rescue the data
-  }
-}
+type Status = 'loading' | 'ready' | 'error'
 
 interface HartaContext {
   data: HartaData
+  status: Status
+  saveError: boolean
   dispatch: (action: Action) => void
-  dataUnreadable: boolean
-  markRecovered: () => void
+  reload: () => void
 }
 
 const Ctx = createContext<HartaContext | null>(null)
 
 export function HartaProvider({ children }: { children: ReactNode }) {
-  const initial = useRef<{ data: HartaData; failed: boolean } | null>(null)
-  if (initial.current === null) {
-    const stored = parseStored(readRaw())
-    initial.current = { data: startingData(stored), failed: stored.failed }
-  }
+  const [data, dispatch] = useReducer(reduceHarta, EMPTY_DATA)
+  const [status, setStatus] = useState<Status>('loading')
+  const [saveError, setSaveError] = useState(false)
+  const skipNextSave = useRef(true)
 
-  const [data, dispatch] = useReducer(reduceHarta, initial.current.data)
-  const [dataUnreadable, setDataUnreadable] = useState(initial.current.failed)
-
-  // never write on mount when reading failed: that write would destroy the only copy
-  const skipNextSave = useRef(initial.current.failed)
+  const load = useCallback(async () => {
+    setStatus('loading')
+    try {
+      const response = await fetch(`${API}/api/data`)
+      if (!response.ok) throw new Error('read failed')
+      const payload = (await response.json()) as HartaData
+      skipNextSave.current = true
+      dispatch({ type: 'replaceAll', data: payload })
+      setStatus('ready')
+    } catch {
+      setStatus('error')
+    }
+  }, [])
 
   useEffect(() => {
+    void load()
+  }, [load])
+
+  useEffect(() => {
+    if (status !== 'ready') return
     if (skipNextSave.current) {
       skipNextSave.current = false
       return
     }
-    saveData(data)
-  }, [data])
+    const timer = setTimeout(() => {
+      fetch(`${API}/api/data`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+        .then((response) => setSaveError(!response.ok))
+        .catch(() => setSaveError(true))
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [data, status])
 
   return (
-    <Ctx.Provider value={{ data, dispatch, dataUnreadable, markRecovered: () => setDataUnreadable(false) }}>
+    <Ctx.Provider value={{ data, status, saveError, dispatch, reload: load }}>
       {children}
     </Ctx.Provider>
   )

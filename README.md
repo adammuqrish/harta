@@ -1,31 +1,66 @@
 # Harta
 
-App networth peribadi. Satu pengguna, data dalam browser awak sendiri. Tiada pelayan, tiada log masuk, tiada bayaran.
+App networth peribadi. Satu pengguna. Data dalam MySQL, app dalam browser.
 
-Tahap 1: akaun, isi cepat bulanan, papan pemuka, graf 12 bulan, eksport/import.
+```
+Browser (React, :5173)  →  API (Node, :3000)  →  MySQL (:3306)
+```
 
-## Guna
+MySQL tak boleh dicakap terus oleh browser, sebab itu ada API di tengah. App tak boleh papar apa-apa kalau API atau MySQL tak hidup.
+
+## Pasang kali pertama
+
+1. Salin `.env.example` ke `.env`, isi `DB_PASSWORD`.
+2. Cipta database dan jadual:
+
+```bash
+mysql -u root -p < server/schema.sql
+```
+
+3. Pasang kebergantungan dan masukkan data permulaan:
 
 ```bash
 npm install
-npm run dev
+npm run seed
 ```
 
-Buka `http://localhost:5173`.
+## Guna setiap hari
 
-Port 5173 sengaja dikunci (`strictPort`). Data disimpan dalam `localStorage` browser, dan `localStorage` terikat pada alamat serta port. Kalau port bertukar, app nampak macam data hilang.
+```bash
+npm start
+```
 
-## Langkah pertama
+Satu arahan: API di `http://localhost:3000` dan app di `http://localhost:5173`. Buka app di browser.
 
-1. Pergi ke **Akaun**, tambah setiap akaun (KWSP, ASB, bank, hutang).
-2. Pergi ke **Isi Cepat**, taip baki bulan ini, tekan Simpan.
-3. **Papan Pemuka** akan tunjuk jumlah kekayaan dan graf.
+Kalau nak jalankan berasingan: `npm run api` dan `npm run dev`.
 
-## Penting: buat sandaran
+## Data dalam database
 
-Data hilang kalau cache browser dibuang. Pergi ke **Tetapan → Eksport data** sebulan sekali, dan simpan fail `harta-YYYY-MM-DD.json` di tempat lain (Google Drive, pen drive). App akan beri amaran bila lebih 30 hari tak eksport.
+| Jadual | Isi |
+|---|---|
+| `accounts` | Satu baris setiap akaun: nama, kategori, tanda boleh cair, tanda zakat, bulan arkib |
+| `balances` | Satu baris setiap (akaun, bulan). `decimal(15,2)`, jadi sen tepat |
+| `settings` | Satu baris: harga emas, belanja bulanan, tarikh haul, eksport terakhir |
 
-Untuk pulihkan, **Tetapan → Import data**, pilih fail tadi.
+Tanya soalan sendiri bila-bila:
+
+```sql
+select b.account_id, b.month, b.amount
+from balances b
+join accounts a on a.id = b.account_id
+where a.category <> 'debt'
+order by b.month;
+```
+
+## Sandaran
+
+Database perlu disandarkan, bukan app. Dua cara:
+
+```bash
+mysqldump -u root -p harta > harta-2026-11-13.sql
+```
+
+Atau guna butang **Tetapan → Eksport data** dalam app, yang hasilkan fail `json`.
 
 ## Ujian
 
@@ -33,11 +68,11 @@ Untuk pulihkan, **Tetapan → Import data**, pilih fail tadi.
 npm test
 ```
 
-Ujian meliputi semua kiraan wang: jumlah networth, bawa baki ke hadapan, akaun diarkib, format RM, eksport/import, dan harga emas.
+Meliputi kiraan wang (networth, bawa baki ke hadapan, akaun diarkib, format RM), dan semakan data di API.
 
 ## Harga emas
 
-Diambil dari `api.gold-api.com` (USD per auns) dan `open.er-api.com` (kadar MYR), kemudian ditukar ke RM per gram. Tanpa internet, app guna harga terakhir yang tersimpan.
+Diambil dari `api.gold-api.com` (USD per auns) dan `open.er-api.com` (kadar MYR), kemudian ditukar ke RM per gram. Tanpa internet, app guna harga terakhir yang tersimpan dalam database.
 
 ## Bina untuk produksi
 
@@ -45,4 +80,4 @@ Diambil dari `api.gold-api.com` (USD per auns) dan `open.er-api.com` (kadar MYR)
 npm run build
 ```
 
-Hasil dalam `dist/`. Fail statik, boleh dihidang dari mana-mana pelayan fail. Nota: data dan `localStorage` terikat pada alamat yang awak buka, jadi kalau alamat bertukar, eksport dulu.
+Hasil statik dalam `dist/`. App masih perlukan API di `http://localhost:3000`; kalau alamat itu berubah, set `VITE_API_URL` semasa build.

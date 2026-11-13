@@ -1,0 +1,38 @@
+import cors from 'cors'
+import express from 'express'
+import { readData, writeData } from './repo.js'
+import { validatePayload } from './validate.js'
+
+const PORT = Number(process.env.PORT ?? 3000)
+const app = express()
+
+app.use(cors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5173'] }))
+app.use(express.json({ limit: '5mb' }))
+
+app.get('/api/data', async (_req, res) => {
+  try {
+    res.json(await readData())
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Database tak dapat dibaca.' })
+  }
+})
+
+app.put('/api/data', async (req, res) => {
+  const problem = validatePayload(req.body)
+  if (problem !== null) {
+    res.status(400).json({ error: problem })
+    return
+  }
+  try {
+    await writeData(req.body)
+    res.json({ ok: true })
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Data tak dapat disimpan.' })
+  }
+})
+
+app.listen(PORT, () => {
+  console.log(`harta api: http://localhost:${PORT}`)
+})
