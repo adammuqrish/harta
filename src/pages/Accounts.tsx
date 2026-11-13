@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatMonth, monthOf } from '../lib/months'
@@ -101,15 +102,20 @@ export default function Accounts() {
     <>
       <div className="inline" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
         <h1 style={{ margin: 0 }}>Akaun</h1>
-        <button
-          className="btn-primary"
-          onClick={() => {
-            setForm(BLANK)
-            setOpen(!open)
-          }}
-        >
-          {open ? 'Tutup' : 'Tambah'}
-        </button>
+        <div className="inline">
+          <Link className="muted" to="/produk">
+            Produk
+          </Link>
+          <button
+            className="btn-primary"
+            onClick={() => {
+              setForm(BLANK)
+              setOpen(!open)
+            }}
+          >
+            {open ? 'Tutup' : 'Tambah'}
+          </button>
+        </div>
       </div>
 
       {open && (

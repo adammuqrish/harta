@@ -8,6 +8,7 @@ import { parseAmount } from '../lib/amounts'
 import { monthlyGrowth, monthsToTarget, goalProgress, projectedMonth } from '../lib/goals'
 import { fireNumber, liquidTotal, runwayMonths } from '../lib/runway'
 import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
+import { checkup } from '../lib/checkup'
 
 export default function Plan() {
   const { data, dispatch } = useHarta()
@@ -71,6 +72,23 @@ export default function Plan() {
   return (
     <>
       <h1>Rancang</h1>
+
+      <div className="card">
+        <div className="micro">Semakan</div>
+        {checkup(data, month, spend).map((finding) => (
+          <div key={finding.id} style={{ marginTop: 10 }}>
+            <strong className={finding.level === 'warning' ? 'bad' : finding.level === 'ok' ? 'good' : ''}>
+              {finding.title}
+            </strong>
+            <p className="muted" style={{ margin: '2px 0 0' }}>
+              {finding.detail}
+            </p>
+          </div>
+        ))}
+        <p className="muted" style={{ marginBottom: 0 }}>
+          Pemerhatian dari nombor awak sendiri, bukan nasihat pelaburan.
+        </p>
+      </div>
 
       <div className="card">
         <div className="micro">Kalkulator zakat</div>
