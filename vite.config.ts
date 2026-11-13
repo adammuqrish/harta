@@ -5,5 +5,10 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: './',
   plugins: [react()],
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    // the default watcher misses rapid saves on this machine; polling is reliable
+    watch: { usePolling: true, interval: 300 },
+  },
 })

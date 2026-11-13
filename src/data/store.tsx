@@ -12,7 +12,9 @@ import type { HartaData } from './types'
 import { EMPTY_DATA } from './types'
 import { reduceHarta, type Action } from './reducer'
 
-const API = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
+export const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
+
+const API = API_BASE
 
 type Status = 'loading' | 'ready' | 'error'
 

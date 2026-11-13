@@ -2,6 +2,7 @@ import cors from 'cors'
 import express from 'express'
 import { readData, writeData } from './repo.js'
 import { validatePayload } from './validate.js'
+import { readFundPrices, refreshFundPrices } from './funds.js'
 
 const PORT = Number(process.env.PORT ?? 3000)
 const app = express()
@@ -33,6 +34,31 @@ app.put('/api/data', async (req, res) => {
   }
 })
 
+app.get('/api/funds', async (_req, res) => {
+  try {
+    res.json(await readFundPrices())
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Harga dana tak dapat dibaca.' })
+  }
+})
+
+app.post('/api/funds/refresh', async (_req, res) => {
+  try {
+    const found = await refreshFundPrices()
+    res.json({ updated: found.length, prices: await readFundPrices() })
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Harga dana tak dapat diambil.' })
+  }
+})
+
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`harta api: http://localhost:${PORT}`)
 })
+
+// refresh once at boot, then every six hours
+refreshFundPrices().catch((error) => console.error('refresh awal gagal:', error.message))
+setInterval(() => {
+  refreshFundPrices().catch((error) => console.error('refresh berkala gagal:', error.message))
+}, 6 * 60 * 60 * 1000)

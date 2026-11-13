@@ -13,6 +13,7 @@ export interface Product {
   note: string
   source: string
   accountId?: string
+  fundCode?: string
 }
 
 export const KIND_LABEL: Record<ProductKind, string> = {
@@ -112,6 +113,7 @@ export const PRODUCTS: Product[] = [
     note: 'Dana pasaran wang Islam. Baki boleh dibelanja terus, pulangan harian.',
     source: 'https://shopeepay.com.my/en/money-plus',
     accountId: 'shopeepay-money',
+    fundCode: 'E83R',
   },
   {
     id: 'shopeepay-invest',
@@ -137,6 +139,7 @@ export const PRODUCTS: Product[] = [
     note: 'Dana pasaran wang Islam. Baki boleh digunakan untuk bayar, pulangan harian.',
     source: 'https://www.principal.com.my/en/Principal_eCash',
     accountId: 'tng-go',
+    fundCode: 'PCA',
   },
   {
     id: 'tng-goinvest',

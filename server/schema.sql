@@ -53,6 +53,16 @@ create table if not exists bill_payments (
     references bills (id) on delete cascade
 ) engine = innodb;
 
+create table if not exists fund_prices (
+  code       varchar(20)   not null primary key,
+  name       varchar(120)  not null,
+  nav        decimal(12,4) not null,
+  price_date date          not null,
+  change_pct decimal(8,4)  null,
+  yield_pct  decimal(8,4)  null,
+  fetched_at datetime      not null default current_timestamp
+) engine = innodb;
+
 create table if not exists goals (
   id          varchar(40)   not null primary key,
   name        varchar(80)   not null,
