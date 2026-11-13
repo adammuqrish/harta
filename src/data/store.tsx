@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useReducer, useRef, useState, typ
 import type { HartaData } from './types'
 import { reduceHarta, type Action } from './reducer'
 import { parseStored } from './parseStored'
+import { startingData } from './seed'
 
 const KEY = 'harta'
 
@@ -28,13 +29,16 @@ const Ctx = createContext<HartaContext | null>(null)
 
 export function HartaProvider({ children }: { children: ReactNode }) {
   const initial = useRef<{ data: HartaData; failed: boolean } | null>(null)
-  if (initial.current === null) initial.current = parseStored(readRaw())
+  if (initial.current === null) {
+    const stored = parseStored(readRaw())
+    initial.current = { data: startingData(stored), failed: stored.failed }
+  }
 
   const [data, dispatch] = useReducer(reduceHarta, initial.current.data)
   const [dataUnreadable, setDataUnreadable] = useState(initial.current.failed)
 
-  // never write on mount: if reading failed, that write would destroy the only copy
-  const skipNextSave = useRef(true)
+  // never write on mount when reading failed: that write would destroy the only copy
+  const skipNextSave = useRef(initial.current.failed)
 
   useEffect(() => {
     if (skipNextSave.current) {

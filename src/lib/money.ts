@@ -1,7 +1,9 @@
-const nf = new Intl.NumberFormat('en-MY', { maximumFractionDigits: 0 })
+const nf = new Intl.NumberFormat('en-MY', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
 
 export function formatRM(n: number): string {
-  const rounded = Math.round(n)
-  const digits = nf.format(Math.abs(rounded))
-  return rounded < 0 ? `\u2212RM ${digits}` : `RM ${digits}`
+  const digits = nf.format(Math.abs(n))
+  return n < 0 ? `\u2212RM ${digits}` : `RM ${digits}`
 }
