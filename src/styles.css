@@ -1,5 +1,9 @@
 :root {
   --page-bg: #0d1014;
+  /* the chart and the toast still ask for these names */
+  --accent: var(--jade-9);
+  --card: var(--color-panel-solid);
+  --line: var(--gray-a5);
 }
 
 html,
@@ -27,6 +31,14 @@ body {
   max-width: 720px;
   background: rgba(13, 16, 20, 0.94);
   backdrop-filter: blur(12px);
+}
+
+.bottom-nav .rt-TabNavLink {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
 }
 
 .num {

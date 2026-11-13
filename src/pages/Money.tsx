@@ -8,7 +8,6 @@ import {
   Flex,
   Heading,
   Separator,
-  Table,
   Text,
   TextField,
   Select,
@@ -245,45 +244,44 @@ export default function Money() {
         </Text>
       )}
       {monthExpenses.length > 0 && (
-        <Table.Root size="1" variant="ghost">
-          <Table.Body>
-            {monthExpenses.map((expense) => (
-              <Table.Row key={expense.id}>
-                <Table.Cell>
-                  <Text size="2">{expense.note || CATEGORY_NAME[expense.category] || expense.category}</Text>
-                  <Text as="div" size="1" color="gray">
+        <Card size="1">
+          {monthExpenses.map((expense, index) => (
+            <div key={expense.id}>
+              {index > 0 && <Separator size="4" />}
+              <Flex justify="between" align="center" gap="3" py="2">
+                <Flex direction="column" style={{ flex: 1 }}>
+                  <Text size="2">
+                    {expense.note || CATEGORY_NAME[expense.category] || expense.category}
+                  </Text>
+                  <Text size="1" color="gray">
                     {expense.date.slice(8, 10)}/{expense.date.slice(5, 7)}
                     {expense.relief ? ` · ${reliefName(expense.relief)}` : ''}
                   </Text>
-                </Table.Cell>
-                <Table.Cell justify="end">
-                  <Text size="2" className="amt">
-                    {formatRM(expense.amount)}
-                  </Text>
-                </Table.Cell>
-                <Table.Cell width="24px">
-                  <Button
-                    variant="ghost"
-                    size="1"
-                    aria-label={`Buang belanja ${expense.note || CATEGORY_NAME[expense.category] || expense.category}`}
-                    onClick={() => {
-                      dispatch({ type: 'removeExpense', id: expense.id })
-                      toast('Belanja dibuang', {
-                        action: {
-                          label: 'Batal',
-                          onClick: () => dispatch({ type: 'addExpense', expense }),
-                        },
-                        duration: 6000,
-                      })
-                    }}
-                  >
-                    ×
-                  </Button>
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table.Root>
+                </Flex>
+                <Text size="2" className="amt">
+                  {formatRM(expense.amount)}
+                </Text>
+                <Button
+                  variant="ghost"
+                  size="1"
+                  aria-label={`Buang belanja ${expense.note || CATEGORY_NAME[expense.category] || expense.category}`}
+                  onClick={() => {
+                    dispatch({ type: 'removeExpense', id: expense.id })
+                    toast('Belanja dibuang', {
+                      action: {
+                        label: 'Batal',
+                        onClick: () => dispatch({ type: 'addExpense', expense }),
+                      },
+                      duration: 6000,
+                    })
+                  }}
+                >
+                  ×
+                </Button>
+              </Flex>
+            </div>
+          ))}
+        </Card>
       )}
 
       <Text

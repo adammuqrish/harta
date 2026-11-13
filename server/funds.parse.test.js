@@ -62,4 +62,13 @@ describe('parsePrincipal', () => {
   it('returns null when the page has no table', () => {
     expect(parsePrincipal('<html></html>')).toBeNull()
   })
+
+  it('returns null when the NAV cell is not a number', () => {
+    const broken = `
+      <table><tbody>
+        <tr><td>12-11-2026</td><td>N/A</td><td>0.0000</td><td>0.00 %</td></tr>
+      </tbody></table>
+    `
+    expect(parsePrincipal(broken)).toBeNull()
+  })
 })

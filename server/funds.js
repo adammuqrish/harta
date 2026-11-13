@@ -48,7 +48,7 @@ export function parsePrincipal(html) {
     if (cells.length < 4) return
     if (!/^\d{2}-\d{2}-\d{4}$/.test(cells[0])) return
 
-    if (nav === null && cells.length === 4 && cells[3].includes('%')) {
+    if (nav === null && cells.length === 4 && cells[3].includes('%') && Number.isFinite(Number(cells[1]))) {
       nav = { value: Number(cells[1]), date: cells[0] }
       return
     }

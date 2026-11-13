@@ -1,4 +1,4 @@
-import { Badge, Callout, Card, Flex, Grid, Heading, Link as RadixLink, Table, Text } from '@radix-ui/themes'
+import { Badge, Callout, Card, Flex, Grid, Heading, Link as RadixLink, Separator, Text } from '@radix-ui/themes'
 import { Link } from 'react-router-dom'
 import { useHarta } from '../data/store'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
@@ -16,28 +16,7 @@ import { formatRM } from '../lib/money'
 import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import NetworthChart from '../components/NetworthChart'
 import BackupBanner from '../components/BackupBanner'
-
-const DOT_COLOR: Record<string, string> = {
-  retirement: 'var(--blue-9)',
-  fund: 'var(--jade-9)',
-  cash: 'var(--amber-9)',
-  debt: 'var(--red-9)',
-}
-
-function Dot({ category }: { category: string }) {
-  return (
-    <span
-      style={{
-        width: 8,
-        height: 8,
-        borderRadius: '50%',
-        background: DOT_COLOR[category],
-        display: 'inline-block',
-        flex: 'none',
-      }}
-    />
-  )
-}
+import Dot from '../components/Dot'
 
 export default function Dashboard() {
   const { data } = useHarta()
@@ -136,25 +115,22 @@ export default function Dashboard() {
             >
               {CATEGORY_LABEL[category]}
             </Text>
-            <Table.Root size="1" variant="ghost">
-              <Table.Body>
-                {accounts.map((account) => (
-                  <Table.Row key={account.id}>
-                    <Table.Cell>
-                      <Flex gap="2" align="center">
-                        <Dot category={account.category} />
-                        <Text size="2">{account.name}</Text>
-                      </Flex>
-                    </Table.Cell>
-                    <Table.Cell justify="end">
-                      <Text size="2" className="amt">
-                        {formatRM(accountValue(data, account, month))}
-                      </Text>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Root>
+            <Card size="1">
+              {accounts.map((account, index) => (
+                <div key={account.id}>
+                  {index > 0 && <Separator size="4" />}
+                  <Flex justify="between" align="center" py="2">
+                    <Flex gap="2" align="center">
+                      <Dot category={account.category} />
+                      <Text size="2">{account.name}</Text>
+                    </Flex>
+                    <Text size="2" className="amt">
+                      {formatRM(accountValue(data, account, month))}
+                    </Text>
+                  </Flex>
+                </div>
+              ))}
+            </Card>
           </div>
         )
       })}

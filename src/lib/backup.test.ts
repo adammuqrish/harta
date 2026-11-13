@@ -37,6 +37,14 @@ describe('backup', () => {
     expect(() => parseImport(JSON.stringify(orphan))).toThrow()
   })
 
+  it('fills missing settings so an old backup cannot wipe the gold price', () => {
+    const old = { version: 1, accounts: [], balances: [] }
+    const parsed = parseImport(JSON.stringify(old))
+    expect(parsed.settings.goldPerGram).toBeNull()
+    expect(parsed.settings.monthlySpend).toBe(0)
+    expect(parsed.expenses).toEqual([])
+  })
+
   it('shouldWarnBackup is true when never exported', () => {
     expect(shouldWarnBackup(null, new Date(2026, 10, 13))).toBe(true)
   })

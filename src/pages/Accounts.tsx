@@ -9,7 +9,6 @@ import {
   Link as RadixLink,
   Select,
   Separator,
-  Table,
   Text,
   TextField,
 } from '@radix-ui/themes'
@@ -224,25 +223,28 @@ export default function Accounts() {
             >
               {CATEGORY_LABEL[category]}
             </Text>
-            <Table.Root size="1" variant="ghost">
-              <Table.Body>
-                {accounts.map((account) => (
-                  <Table.Row key={account.id} style={{ cursor: 'pointer' }} onClick={() => edit(account)}>
-                    <Table.Cell>
-                      <Flex gap="2" align="center">
-                        <Dot category={account.category} />
-                        <Text size="2">{account.name}</Text>
-                      </Flex>
-                    </Table.Cell>
-                    <Table.Cell justify="end">
-                      <Text size="2" className="amt">
-                        {formatRM(accountValue(data, account, month))}
-                      </Text>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Root>
+            <Card size="1">
+              {accounts.map((account, index) => (
+                <div key={account.id}>
+                  {index > 0 && <Separator size="4" />}
+                  <Flex
+                    justify="between"
+                    align="center"
+                    py="2"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => edit(account)}
+                  >
+                    <Flex gap="2" align="center">
+                      <Dot category={account.category} />
+                      <Text size="2">{account.name}</Text>
+                    </Flex>
+                    <Text size="2" className="amt">
+                      {formatRM(accountValue(data, account, month))}
+                    </Text>
+                  </Flex>
+                </div>
+              ))}
+            </Card>
           </div>
         )
       })}

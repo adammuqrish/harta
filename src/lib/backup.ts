@@ -1,8 +1,8 @@
 import type { HartaData } from '../data/types'
+import { EMPTY_DATA } from '../data/types'
 import { looksLikeData } from '../data/validate'
 
 const NOT_BACKUP = 'Fail ini bukan fail sandaran Harta.'
-
 export function toFileName(d: Date): string {
   const year = d.getFullYear()
   const month = String(d.getMonth() + 1).padStart(2, '0')
@@ -22,7 +22,12 @@ export function parseImport(text: string): HartaData {
     throw new Error('Fail ini versi yang tidak disokong.')
   }
   if (!looksLikeData(parsed)) throw new Error(NOT_BACKUP)
-  return parsed
+  // an older backup may lack settings or the newer lists; fill them so nothing turns undefined
+  return {
+    ...EMPTY_DATA,
+    ...parsed,
+    settings: { ...EMPTY_DATA.settings, ...(parsed as Partial<HartaData>).settings },
+  }
 }
 
 export function shouldWarnBackup(lastExportAt: string | null, now: Date): boolean {
