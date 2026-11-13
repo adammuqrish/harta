@@ -58,4 +58,22 @@ describe('validatePayload', () => {
     const bad = { ...valid, goals: [{ id: 'g1', name: 'Juta', targetDate: '2035-01-01' }] }
     expect(validatePayload(bad)).toContain('Sasaran')
   })
+
+  it('rejects an expense with a bad date', () => {
+    const bad = {
+      ...valid,
+      expenses: [{ id: 'e1', date: '13/11/2026', amount: 12, category: 'makan', note: '', relief: null }],
+    }
+    expect(validatePayload(bad)).toContain('Tarikh belanja')
+  })
+
+  it('rejects a bill payment pointing at no bill', () => {
+    const bad = { ...valid, billPayments: [{ billId: 'ghost', month: '2026-11' }] }
+    expect(validatePayload(bad)).toContain('bil yang tiada')
+  })
+
+  it('rejects a bill due day outside 1 to 31', () => {
+    const bad = { ...valid, bills: [{ id: 'b1', name: 'Air', amount: 40, dueDay: 40 }] }
+    expect(validatePayload(bad)).toContain('Hari bil')
+  })
 })

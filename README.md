@@ -34,8 +34,16 @@ Satu arahan: API di `http://localhost:3000` dan app di `http://localhost:5173`. 
 
 Kalau nak jalankan berasingan: `npm run api` dan `npm run dev`.
 
-## Halaman Rancang
+## Halaman Duit
 
+Rekod belanja harian, bajet, bil tetap, dan pelepasan cukai.
+
+- **Belanja** — satu baris setiap perbelanjaan: tarikh, jumlah, kategori, nota. Boleh tanda pelepasan cukai.
+- **Bajet** — had per kategori untuk bulan itu. Papan atas tunjuk berapa lagi boleh belanja.
+- **Bil** — bil tetap dengan hari bayar. Tanda kotak bila dah bayar, bulan demi bulan.
+- **Pelepasan cukai** — jumlah terkumpul tahun itu per kategori LHDN, dengan had biasa. Anggaran, bukan nasihat cukai.
+
+## Halaman Rancang
 Tiga kalkulator, semuanya guna nombor yang sama:
 
 - **Zakat** — nisab 85 gram kali harga emas, harta yang ditanda zakat tolak hutang yang ditanda zakat, kadar 2.5%. Status haul dikira dari tarikh mula yang awak set. Setiap bulan dibandingkan dengan harga emas hari ini, jadi ia anggaran.

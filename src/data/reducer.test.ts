@@ -71,4 +71,44 @@ describe('reduceHarta', () => {
     }
     expect(reduceHarta(start, { type: 'removeGoal', id: 'g1' }).goals).toHaveLength(0)
   })
+
+  it('addExpense appends an expense', () => {
+    const out = reduceHarta(EMPTY_DATA, {
+      type: 'addExpense',
+      expense: { id: 'e1', date: '2026-11-13', amount: 12.5, category: 'makan', note: 'Nasi', relief: null },
+    })
+    expect(out.expenses).toHaveLength(1)
+  })
+
+  it('removeExpense drops it by id', () => {
+    const start = {
+      ...EMPTY_DATA,
+      expenses: [
+        { id: 'e1', date: '2026-11-13', amount: 12.5, category: 'makan', note: 'Nasi', relief: null },
+      ],
+    }
+    expect(reduceHarta(start, { type: 'removeExpense', id: 'e1' }).expenses).toHaveLength(0)
+  })
+
+  it('setBudget replaces the amount for the same month and category', () => {
+    const start = { ...EMPTY_DATA, budgets: [{ month: '2026-11', category: 'makan', amount: 300 }] }
+    const out = reduceHarta(start, { type: 'setBudget', month: '2026-11', category: 'makan', amount: 500 })
+    expect(out.budgets).toEqual([{ month: '2026-11', category: 'makan', amount: 500 }])
+  })
+
+  it('addBill appends and removeBill drops it', () => {
+    const withBill = reduceHarta(EMPTY_DATA, {
+      type: 'addBill',
+      bill: { id: 'b1', name: 'Internet', amount: 120, dueDay: 5 },
+    })
+    expect(withBill.bills).toHaveLength(1)
+    expect(reduceHarta(withBill, { type: 'removeBill', id: 'b1' }).bills).toHaveLength(0)
+  })
+
+  it('toggleBillPaid marks a bill paid, then unpaid again', () => {
+    const paid = reduceHarta(EMPTY_DATA, { type: 'toggleBillPaid', billId: 'b1', month: '2026-11' })
+    expect(paid.billPayments).toEqual([{ billId: 'b1', month: '2026-11' }])
+    const unpaid = reduceHarta(paid, { type: 'toggleBillPaid', billId: 'b1', month: '2026-11' })
+    expect(unpaid.billPayments).toHaveLength(0)
+  })
 })

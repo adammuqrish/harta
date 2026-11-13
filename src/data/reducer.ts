@@ -1,4 +1,4 @@
-import type { Account, Goal, HartaData, Settings } from './types'
+import type { Account, Bill, Expense, Goal, HartaData, Settings } from './types'
 
 export type Action =
   | { type: 'setBalance'; accountId: string; month: string; amount: number }
@@ -8,6 +8,12 @@ export type Action =
   | { type: 'updateSettings'; patch: Partial<Settings> }
   | { type: 'addGoal'; goal: Goal }
   | { type: 'removeGoal'; id: string }
+  | { type: 'addExpense'; expense: Expense }
+  | { type: 'removeExpense'; id: string }
+  | { type: 'setBudget'; month: string; category: string; amount: number }
+  | { type: 'addBill'; bill: Bill }
+  | { type: 'removeBill'; id: string }
+  | { type: 'toggleBillPaid'; billId: string; month: string }
   | { type: 'replaceAll'; data: HartaData }
 
 export function reduceHarta(data: HartaData, action: Action): HartaData {
@@ -44,6 +50,40 @@ export function reduceHarta(data: HartaData, action: Action): HartaData {
       return { ...data, goals: [...data.goals, action.goal] }
     case 'removeGoal':
       return { ...data, goals: data.goals.filter((g) => g.id !== action.id) }
+    case 'addExpense':
+      return { ...data, expenses: [...data.expenses, action.expense] }
+    case 'removeExpense':
+      return { ...data, expenses: data.expenses.filter((e) => e.id !== action.id) }
+    case 'setBudget': {
+      const budgets = data.budgets.filter(
+        (b) => !(b.month === action.month && b.category === action.category),
+      )
+      return {
+        ...data,
+        budgets: [...budgets, { month: action.month, category: action.category, amount: action.amount }],
+      }
+    }
+    case 'addBill':
+      return { ...data, bills: [...data.bills, action.bill] }
+    case 'removeBill':
+      return {
+        ...data,
+        bills: data.bills.filter((b) => b.id !== action.id),
+        billPayments: data.billPayments.filter((p) => p.billId !== action.id),
+      }
+    case 'toggleBillPaid': {
+      const exists = data.billPayments.some(
+        (p) => p.billId === action.billId && p.month === action.month,
+      )
+      return {
+        ...data,
+        billPayments: exists
+          ? data.billPayments.filter(
+              (p) => !(p.billId === action.billId && p.month === action.month),
+            )
+          : [...data.billPayments, { billId: action.billId, month: action.month }],
+      }
+    }
     case 'replaceAll':
       return action.data
   }

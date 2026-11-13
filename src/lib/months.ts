@@ -17,6 +17,10 @@ export function monthOf(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
+export function dateOf(d: Date): string {
+  return `${monthOf(d)}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 export function prevMonth(month: string): string {
   const [year, m] = month.split('-').map(Number)
   return m === 1 ? `${year - 1}-12` : `${year}-${String(m - 1).padStart(2, '0')}`

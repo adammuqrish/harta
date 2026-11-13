@@ -20,6 +20,7 @@
 
 html {
   background: var(--bg);
+  scroll-padding-bottom: 96px;
 }
 
 body {
@@ -71,7 +72,7 @@ body {
   right: 0;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   background: rgba(13, 16, 20, 0.92);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);

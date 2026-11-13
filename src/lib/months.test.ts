@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMonth, lastNMonths, monthOf, prevMonth } from './months'
-
+import { dateOf, formatMonth, lastNMonths, monthOf, prevMonth } from './months'
 describe('months', () => {
   it('monthOf pads single digit month', () => {
     expect(monthOf(new Date(2026, 0, 15))).toBe('2026-01')
@@ -18,5 +17,9 @@ describe('months', () => {
   it('formatMonth uses Malay month names', () => {
     expect(formatMonth('2026-11')).toBe('November 2026')
     expect(formatMonth('2026-08')).toBe('Ogos 2026')
+  })
+
+  it('dateOf pads a full local date', () => {
+    expect(dateOf(new Date(2026, 0, 5))).toBe('2026-01-05')
   })
 })

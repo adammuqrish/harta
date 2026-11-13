@@ -7,6 +7,8 @@ export const pool = mysql.createPool({
   password: process.env.DB_PASSWORD ?? '',
   database: process.env.DB_NAME ?? 'harta',
   decimalNumbers: true,
+  // DATE columns come back as YYYY-MM-DD strings; JS Date formatting would break them
+  dateStrings: ['DATE'],
   waitForConnections: true,
   connectionLimit: 4,
 })

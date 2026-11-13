@@ -21,6 +21,38 @@ create table if not exists balances (
     references accounts (id) on delete cascade
 ) engine = innodb;
 
+create table if not exists expenses (
+  id       varchar(40)   not null primary key,
+  spent_on date          not null,
+  amount   decimal(15,2) not null,
+  category varchar(40)   not null,
+  note     varchar(200)  not null default '',
+  relief   varchar(40)   null,
+  index idx_expenses_month (spent_on)
+) engine = innodb;
+
+create table if not exists budgets (
+  `month`  char(7)       not null,
+  category varchar(40)   not null,
+  amount   decimal(15,2) not null,
+  primary key (`month`, category)
+) engine = innodb;
+
+create table if not exists bills (
+  id      varchar(40)   not null primary key,
+  name    varchar(80)   not null,
+  amount  decimal(15,2) not null,
+  due_day tinyint       not null
+) engine = innodb;
+
+create table if not exists bill_payments (
+  bill_id varchar(40) not null,
+  `month` char(7)     not null,
+  primary key (bill_id, `month`),
+  constraint fk_payments_bill foreign key (bill_id)
+    references bills (id) on delete cascade
+) engine = innodb;
+
 create table if not exists goals (
   id          varchar(40)   not null primary key,
   name        varchar(80)   not null,

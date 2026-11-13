@@ -22,6 +22,33 @@ export interface Goal {
   targetDate: string
 }
 
+export interface Expense {
+  id: string
+  date: string
+  amount: number
+  category: string
+  note: string
+  relief: string | null
+}
+
+export interface Budget {
+  month: string
+  category: string
+  amount: number
+}
+
+export interface Bill {
+  id: string
+  name: string
+  amount: number
+  dueDay: number
+}
+
+export interface BillPayment {
+  billId: string
+  month: string
+}
+
 export interface Settings {
   goldPerGram: number | null
   goldFetchedAt: string | null
@@ -36,6 +63,10 @@ export interface HartaData {
   accounts: Account[]
   balances: Balance[]
   goals: Goal[]
+  expenses: Expense[]
+  budgets: Budget[]
+  bills: Bill[]
+  billPayments: BillPayment[]
 }
 
 export const EMPTY_DATA: HartaData = {
@@ -50,4 +81,8 @@ export const EMPTY_DATA: HartaData = {
   accounts: [],
   balances: [],
   goals: [],
+  expenses: [],
+  budgets: [],
+  bills: [],
+  billPayments: [],
 }
