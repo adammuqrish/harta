@@ -39,6 +39,7 @@ Kalau nak jalankan berasingan: `npm run api` dan `npm run dev`.
 Rekod belanja harian, bajet, bil tetap, dan pelepasan cukai.
 
 - **Belanja** — satu baris setiap perbelanjaan: tarikh, jumlah, kategori, nota. Boleh tanda pelepasan cukai.
+- **Pendapatan** — satu baris setiap duit masuk: tarikh, sumber, jumlah. Kad yang sama tunjuk jumlah masuk, belanja, tinggal, dan kadar simpanan.
 - **Bajet** — had per kategori untuk bulan itu. Papan atas tunjuk berapa lagi boleh belanja.
 - **Bil** — bil tetap dengan hari bayar. Tanda kotak bila dah bayar, bulan demi bulan.
 - **Pelepasan cukai** — jumlah terkumpul tahun itu per kategori LHDN, dengan had biasa. Anggaran, bukan nasihat cukai.
@@ -57,6 +58,7 @@ Tiga kalkulator, semuanya guna nombor yang sama:
 | `accounts` | Satu baris setiap akaun: nama, kategori, tanda boleh cair, tanda zakat, bulan arkib |
 | `balances` | Satu baris setiap (akaun, bulan). `decimal(15,2)`, jadi sen tepat |
 | `goals` | Matlamat: nama, sasaran, tarikh sasaran |
+| `incomes` | Duit masuk: tarikh, sumber, jumlah |
 | `settings` | Satu baris: harga emas, belanja bulanan, tarikh haul, eksport terakhir |
 | `fund_prices` | NAV terkini dua dana, diambil dari laman pengurus dana |
 
