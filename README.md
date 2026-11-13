@@ -101,6 +101,7 @@ Sengaja guna pustaka, bukan tulis sendiri:
 | Graf | `recharts` |
 | Toast "Batal" | `sonner` |
 | State | `zustand` |
+| Kawalan borang, butang, kad | `@radix-ui/themes` |
 
 Yang masih tulisan sendiri: gaya CSS dan logik wang dalam `src/lib/`. Logik wang diuji, dan CSS ialah reka bentuk app itu sendiri.
 
