@@ -199,6 +199,28 @@ export default function Accounts() {
         <div className="card empty muted">Belum ada akaun. Tekan Tambah.</div>
       )}
 
+      <details className="card">
+        <summary className="muted">Cara tahu nombor yang betul</summary>
+        <div className="stack" style={{ marginTop: 10 }}>
+          <p className="muted" style={{ margin: 0 }}>
+            <strong>KWSP</strong> — buka i-Akaun, tab Simpanan. Ambil jumlah simpanan pekerja dan
+            majikan, bukan hanya caruman bulan ini.
+          </p>
+          <p className="muted" style={{ margin: 0 }}>
+            <strong>ASNB / ASB</strong> — buka myASNB, ambil Jumlah Pelaburan (bukan keuntungan
+            tahun itu).
+          </p>
+          <p className="muted" style={{ margin: 0 }}>
+            <strong>Tunai dan e-dompet</strong> — baki dalam app bank, Versa, ShopeePay Money+, TNG
+            GO+ pada hari yang sama setiap bulan.
+          </p>
+          <p className="muted" style={{ margin: 0 }}>
+            <strong>Hutang</strong> — baki pinjaman yang tinggal, bukan jumlah asal. Ambil dari
+            penyata bulanan.
+          </p>
+        </div>
+      </details>
+
       {archived.length > 0 && (
         <>
           <div className="section-title">Diarkib</div>

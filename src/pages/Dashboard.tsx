@@ -12,6 +12,7 @@ import {
 } from '../lib/networth'
 import { formatMonth, lastNMonths } from '../lib/months'
 import { formatRM } from '../lib/money'
+import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import NetworthChart from '../components/NetworthChart'
 import BackupBanner from '../components/BackupBanner'
 
@@ -38,6 +39,12 @@ export default function Dashboard() {
   const months = lastNMonths(month, 12).filter((m) => m >= first)
   const shown = data.accounts.filter((a) => a.archivedAt === null || month < a.archivedAt)
 
+  const gold = data.settings.goldPerGram
+  const haul =
+    gold !== null && data.settings.haulStart !== null
+      ? haulStatus(data, data.settings.haulStart, nisab(gold), new Date())
+      : null
+
   return (
     <>
       <BackupBanner />
@@ -61,6 +68,14 @@ export default function Dashboard() {
         )}
       </div>
 
+      {haul !== null && haul.eligible && gold !== null && (
+        <div className="banner">
+          Haul zakat dah cukup setahun. Anggaran zakat:{' '}
+          <strong>{formatRM(zakatDue(zakatBase(data, month), nisab(gold)))}</strong>.{' '}
+          <Link to="/rancang">Lihat kiraan</Link>.
+        </div>
+      )}
+
       <div className="tiles">
         {CATEGORIES.map((category) => (
           <Link className="tile" to="/accounts" key={category}>
@@ -69,7 +84,6 @@ export default function Dashboard() {
           </Link>
         ))}
       </div>
-
       {CATEGORIES.map((category) => {
         const accounts = shown.filter((a) => a.category === category)
         if (accounts.length === 0) return null

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Bill, BillPayment, Budget, Expense } from '../data/types'
-import { billTotals, budgetLeft, reliefTotals, spentByCategory, spentInMonth } from './budget'
+import { billTotals, budgetLeft, carriedBudgets, reliefTotals, spentByCategory, spentInMonth } from './budget'
 
 const expenses: Expense[] = [
   { id: 'e1', date: '2026-11-02', amount: 12, category: 'makan', note: 'Nasi lemak', relief: null },
@@ -41,6 +41,27 @@ describe('budget', () => {
 
   it('treats a month with no budget as spending only', () => {
     expect(budgetLeft(budgets, expenses, '2026-12')).toBe(0)
+  })
+
+  it('carries last month budget into a new month', () => {
+    const carried = carriedBudgets(budgets, '2026-12')
+    expect(carried).toEqual([
+      { month: '2026-12', category: 'makan', amount: 500 },
+      { month: '2026-12', category: 'transport', amount: 200 },
+    ])
+  })
+
+  it('does not carry a budget backwards', () => {
+    expect(carriedBudgets(budgets, '2026-10')).toEqual([])
+  })
+
+  it('a month with its own budget overrides the carried one', () => {
+    const withNew = [...budgets, { month: '2026-12', category: 'makan', amount: 300 }]
+    const carried = carriedBudgets(withNew, '2026-12')
+    expect(carried).toEqual([
+      { month: '2026-12', category: 'makan', amount: 300 },
+      { month: '2026-12', category: 'transport', amount: 200 },
+    ])
   })
 
   it('splits bills into paid and unpaid', () => {

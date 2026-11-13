@@ -50,7 +50,8 @@ export function monthOverMonth(data: HartaData, month: string): number | null {
 export function categoryTotals(data: HartaData, month: string): Record<Category, number> {
   const totals: Record<Category, number> = { retirement: 0, fund: 0, cash: 0, debt: 0 }
   for (const account of data.accounts) {
-    totals[account.category] += accountValue(data, account, month)
+    const value = accountValue(data, account, month)
+    totals[account.category] += account.category === 'debt' ? -value : value
   }
   return totals
 }

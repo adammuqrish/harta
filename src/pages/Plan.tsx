@@ -46,8 +46,12 @@ export default function Plan() {
 
   function saveSpend() {
     if (spendDraft === null) return
-    const amount = parseAmount(spendDraft)
-    dispatch({ type: 'updateSettings', patch: { monthlySpend: amount ?? 0 } })
+    // a half-typed number must not silently become zero spending
+    if (spendDraft.trim() !== '' && parseAmount(spendDraft) === null) {
+      setSpendDraft(null)
+      return
+    }
+    dispatch({ type: 'updateSettings', patch: { monthlySpend: parseAmount(spendDraft) ?? 0 } })
     setSpendDraft(null)
   }
 
@@ -153,6 +157,16 @@ export default function Plan() {
           <span className="name muted">Kekayaan sekarang</span>
           <span className="amt">{formatRM(worth)}</span>
         </div>
+        {spend > 0 && (
+          <p className="muted" style={{ marginBottom: 0 }}>
+            {(() => {
+              const fireMonths = monthsToTarget(worth, fireNumber(spend), growth)
+              if (fireMonths === 0) return 'Dah lepas nombor bebas kewangan.'
+              if (fireMonths === null) return 'Takkan sampai pada kadar sekarang.'
+              return `Anggaran sampai ${formatMonth(projectedMonth(month, fireMonths))} (${fireMonths} bulan) pada purata ${formatRM(growth)} sebulan.`
+            })()}
+          </p>
+        )}
         <p className="muted" style={{ marginBottom: 0 }}>
           Belanja kosong bermakna app tak boleh kira.
         </p>

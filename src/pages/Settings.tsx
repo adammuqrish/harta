@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useHarta } from '../data/store'
-import { downloadJson, parseImport } from '../lib/backup'
+import { downloadJson, downloadText, parseImport } from '../lib/backup'
 import { fetchGold, isStale } from '../lib/gold'
+import { balancesCsv } from '../lib/csv'
+import { dateOf } from '../lib/months'
 
 export default function Settings() {
   const { data, dispatch } = useHarta()
@@ -17,10 +19,18 @@ export default function Settings() {
     setError(null)
   }
 
+  function exportCsv() {
+    downloadText(balancesCsv(data), `harta-${dateOf(new Date())}.csv`)
+    setNotice('CSV dimuat turun. Buka dengan Excel.')
+    setError(null)
+  }
+
   async function importData(file: File) {
     try {
       const imported = parseImport(await file.text())
       if (!confirm('Ganti semua data sekarang dengan kandungan fail ini?')) return
+      // keep a copy of what is about to be replaced
+      downloadJson(data)
       dispatch({ type: 'replaceAll', data: imported })
       setNotice('Data diganti daripada fail sandaran.')
       setError(null)
@@ -81,7 +91,10 @@ export default function Settings() {
         </p>
         <div className="inline">
           <button className="btn-primary" onClick={exportData}>
-            Eksport
+            Eksport JSON
+          </button>
+          <button className="btn-ghost" style={{ border: '1px solid var(--line)' }} onClick={exportCsv}>
+            Eksport CSV
           </button>
           <label className="btn-ghost" style={{ cursor: 'pointer', border: '1px solid var(--line)' }}>
             Import fail

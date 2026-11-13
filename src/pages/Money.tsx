@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useHarta } from '../data/store'
 import type { Bill, Expense } from '../data/types'
 import { EXPENSE_CATEGORIES, RELIEFS } from '../data/labels'
@@ -8,6 +8,7 @@ import { parseAmount } from '../lib/amounts'
 import {
   billTotals,
   budgetLeft,
+  carriedBudgets,
   monthlyBudgetTotal,
   reliefTotals,
   spentByCategory,
@@ -32,14 +33,22 @@ export default function Money() {
   const [billAmount, setBillAmount] = useState('')
   const [billDay, setBillDay] = useState('1')
   const [budgetEdits, setBudgetEdits] = useState<Record<string, string>>({})
+  const [lastDeleted, setLastDeleted] = useState<Expense | null>(null)
+
+  useEffect(() => {
+    if (lastDeleted === null) return
+    const timer = setTimeout(() => setLastDeleted(null), 6000)
+    return () => clearTimeout(timer)
+  }, [lastDeleted])
 
   const monthExpenses = data.expenses
     .filter((e) => e.date.startsWith(month))
     .sort((a, b) => (a.date < b.date ? 1 : -1))
   const spent = spentInMonth(data.expenses, month)
   const byCategory = spentByCategory(data.expenses, month)
-  const budgetTotal = monthlyBudgetTotal(data.budgets, month)
-  const left = budgetLeft(data.budgets, data.expenses, month)
+  const effectiveBudgets = carriedBudgets(data.budgets, month)
+  const budgetTotal = monthlyBudgetTotal(effectiveBudgets, month)
+  const left = budgetLeft(effectiveBudgets, data.expenses, month)
   const bills = billTotals(data.bills, data.billPayments, month)
   const reliefs = reliefTotals(data.expenses, month.slice(0, 4))
   const reliefTotal = reliefs.reduce((sum, r) => sum + r.spent, 0)
@@ -77,15 +86,23 @@ export default function Money() {
   function budgetFor(categoryId: string): string {
     const edit = budgetEdits[categoryId]
     if (edit !== undefined) return edit
-    const existing = data.budgets.find((b) => b.month === month && b.category === categoryId)
+    const existing = effectiveBudgets.find((b) => b.category === categoryId)
     return existing === undefined ? '' : String(existing.amount)
   }
 
   function saveBudget(categoryId: string) {
     const edit = budgetEdits[categoryId]
     if (edit === undefined) return
-    const value = parseAmount(edit)
-    dispatch({ type: 'setBudget', month, category: categoryId, amount: value ?? 0 })
+    // a half-typed number must not silently become a zero budget
+    if (edit.trim() !== '' && parseAmount(edit) === null) {
+      setBudgetEdits((current) => {
+        const next = { ...current }
+        delete next[categoryId]
+        return next
+      })
+      return
+    }
+    dispatch({ type: 'setBudget', month, category: categoryId, amount: parseAmount(edit) ?? 0 })
     setBudgetEdits((current) => {
       const next = { ...current }
       delete next[categoryId]
@@ -172,6 +189,21 @@ export default function Money() {
         </div>
       )}
 
+      {lastDeleted && (
+        <div className="banner">
+          Belanja dibuang.{' '}
+          <button
+            className="btn-ghost"
+            onClick={() => {
+              dispatch({ type: 'addExpense', expense: lastDeleted })
+              setLastDeleted(null)
+            }}
+          >
+            Batal
+          </button>
+        </div>
+      )}
+
       <div className="section-title">Belanja {formatMonth(month)}</div>
       {monthExpenses.length === 0 && <p className="muted">Belum ada belanja bulan ini.</p>}
       {monthExpenses.map((expense) => (
@@ -187,8 +219,11 @@ export default function Money() {
           <span className="amt">{formatRM(expense.amount)}</span>
           <button
             className="btn-ghost"
-            onClick={() => dispatch({ type: 'removeExpense', id: expense.id })}
-            aria-label="Buang belanja"
+            aria-label={`Buang belanja ${expense.note || CATEGORY_NAME[expense.category] || expense.category}`}
+            onClick={() => {
+              setLastDeleted(expense)
+              dispatch({ type: 'removeExpense', id: expense.id })
+            }}
           >
             ×
           </button>
@@ -197,7 +232,7 @@ export default function Money() {
 
       <div className="section-title">Bajet bulan ini</div>
       {EXPENSE_CATEGORIES.map((c) => {
-        const limit = data.budgets.find((b) => b.month === month && b.category === c.id)?.amount ?? 0
+        const limit = effectiveBudgets.find((b) => b.category === c.id)?.amount ?? 0
         const used = byCategory[c.id] ?? 0
         const over = limit > 0 && used > limit
         return (
@@ -282,8 +317,8 @@ export default function Money() {
           <span className={`amt ${paidIds.has(bill.id) ? 'muted' : ''}`}>{formatRM(bill.amount)}</span>
           <button
             className="btn-ghost"
+            aria-label={`Buang bil ${bill.name}`}
             onClick={() => dispatch({ type: 'removeBill', id: bill.id })}
-            aria-label="Buang bil"
           >
             ×
           </button>

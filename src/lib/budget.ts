@@ -26,6 +26,19 @@ export function monthlyBudgetTotal(budgets: Budget[], month: string): number {
   return total
 }
 
+// A budget set once keeps applying until a later month overrides it.
+export function carriedBudgets(budgets: Budget[], month: string): Budget[] {
+  const latest = new Map<string, Budget>()
+  for (const budget of budgets) {
+    if (budget.month > month) continue
+    const current = latest.get(budget.category)
+    if (current === undefined || budget.month > current.month) {
+      latest.set(budget.category, budget)
+    }
+  }
+  return [...latest.values()].map((b) => ({ month, category: b.category, amount: b.amount }))
+}
+
 export function budgetLeft(budgets: Budget[], expenses: Expense[], month: string): number {
   return monthlyBudgetTotal(budgets, month) - spentInMonth(expenses, month)
 }

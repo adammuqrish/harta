@@ -83,12 +83,12 @@ describe('networth', () => {
     expect(firstMonth(EMPTY_DATA)).toBeNull()
   })
 
-  it('categoryTotals groups by category', () => {
+  it('categoryTotals groups by category and signs debt negative', () => {
     expect(categoryTotals(data(), '2026-10')).toEqual({
       retirement: 80000,
       fund: 40000,
       cash: 0,
-      debt: 45000,
+      debt: -45000,
     })
   })
 })

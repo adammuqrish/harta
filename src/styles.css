@@ -39,6 +39,16 @@ body {
   padding: 18px 18px 96px;
 }
 
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18px;
+  min-height: 60vh;
+  display: grid;
+  align-content: center;
+  gap: 12px;
+}
+
 /* ---------- top bar ---------- */
 .topbar {
   display: flex;
@@ -51,6 +61,7 @@ body {
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  margin-right: auto;
 }
 
 .avatar {
@@ -68,14 +79,17 @@ body {
 /* ---------- bottom tabs ---------- */
 .tabs {
   position: fixed;
-  left: 0;
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 720px;
   bottom: 0;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   background: rgba(13, 16, 20, 0.92);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
 }
 
 .tabs a {
