@@ -73,6 +73,17 @@ export default function Update() {
       </Text>
 
       <Card>
+        <Flex gap="4" align="center" pb="2" mb="1" style={{ borderBottom: '1px solid var(--line)' }}>
+          <Text size="1" color="gray" weight="medium" style={{ flex: 1 }}>
+            Akaun
+          </Text>
+          <Text size="1" color="gray" weight="medium" style={{ width: 100, textAlign: 'right' }}>
+            {formatMonth(prevMonth(month))}
+          </Text>
+          <Text size="1" color="gray" weight="medium" style={{ width: 150, textAlign: 'right' }}>
+            Baki {formatMonth(month)}
+          </Text>
+        </Flex>
         {active.map((account, index) => (
           <div key={account.id}>
             {index > 0 && <Separator size="4" />}
@@ -81,10 +92,10 @@ export default function Update() {
                 <Dot category={account.category} />
                 <Text size="2">{account.name}</Text>
               </Flex>
-              <Text size="1" color="gray" style={{ minWidth: 62, textAlign: 'right' }}>
+              <Text size="1" color="gray" style={{ width: 100, textAlign: 'right' }}>
                 {accountValue(data, account, prevMonth(month)) > 0
                   ? formatRM(accountValue(data, account, prevMonth(month)))
-                  : ''}
+                  : '—'}
               </Text>
               <TextField.Root
                 type="number"
@@ -111,7 +122,8 @@ export default function Update() {
       </Flex>
 
       <Text as="p" size="2" color="gray" mt="3">
-        Nombor kecil di tengah ialah baki bulan lepas. Medan kosong bermaksud baki itu dikekalkan.
+        Lajur tengah ialah baki yang awak taip bulan lepas. Taip baki baru di kotak kanan. Kalau
+        kotak dibiarkan kosong, baki bulan lepas dikekalkan.
       </Text>
     </>
   )
