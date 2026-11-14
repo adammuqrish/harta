@@ -24,7 +24,7 @@ import { checkup } from '../lib/checkup'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <Flex justify="between" py="1">
+    <Flex justify="between" py="2">
       <Text size="2" color="gray">
         {label}
       </Text>
@@ -102,7 +102,7 @@ export default function Plan() {
         Rancang
       </Heading>
 
-      <Card mb="3">
+      <Card mb="4">
         <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
           Semakan
         </Text>
@@ -125,7 +125,7 @@ export default function Plan() {
         </Text>
       </Card>
 
-      <Card mb="3">
+      <Card mb="4">
         <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
           Kalkulator zakat
         </Text>
@@ -174,7 +174,7 @@ export default function Plan() {
         )}
       </Card>
 
-      <Card mb="3">
+      <Card mb="4">
         <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
           Berapa lama duit tahan
         </Text>

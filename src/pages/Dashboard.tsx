@@ -119,7 +119,7 @@ export default function Dashboard() {
               {accounts.map((account, index) => (
                 <div key={account.id}>
                   {index > 0 && <Separator size="4" />}
-                  <Flex justify="between" align="center" py="2">
+                  <Flex justify="between" align="center" py="3">
                     <Flex gap="2" align="center">
                       <Dot category={account.category} />
                       <Text size="2">{account.name}</Text>

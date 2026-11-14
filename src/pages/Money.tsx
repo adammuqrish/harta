@@ -312,7 +312,7 @@ export default function Money() {
         </Card>
       )}
 
-      <Card mb="3">
+      <Card mb="4">
         {monthTransactions.length === 0 && (
           <Text as="p" size="2" color="gray" m="0">
             Belum ada transaksi bulan ini.
@@ -321,22 +321,21 @@ export default function Money() {
         {monthTransactions.map((transaction, index) => (
           <div key={transaction.id}>
             {index > 0 && <Separator size="4" />}
-            <Flex justify="between" align="center" gap="3" py="2">
-              <Flex direction="column" style={{ flex: 1 }}>
-                <Flex gap="2" align="center">
-                  <Badge
-                    color={transaction.kind === 'income' ? 'jade' : transaction.kind === 'expense' ? 'amber' : 'blue'}
-                    variant="soft"
-                    size="1"
-                  >
-                    {KIND_LABEL[transaction.kind]}
-                  </Badge>
-                  <Text size="2">
-                    {transaction.note ||
-                      (transaction.category ? CATEGORY_NAME[transaction.category] : '') ||
-                      KIND_LABEL[transaction.kind]}
-                  </Text>
-                </Flex>
+            <Flex align="center" gap="3" py="3">
+              <Badge
+                color={transaction.kind === 'income' ? 'jade' : transaction.kind === 'expense' ? 'amber' : 'blue'}
+                variant="soft"
+                size="1"
+                style={{ width: 66, justifyContent: 'center', flex: 'none' }}
+              >
+                {KIND_LABEL[transaction.kind]}
+              </Badge>
+              <Flex direction="column" style={{ flex: 1, minWidth: 0 }}>
+                <Text size="2">
+                  {transaction.note ||
+                    (transaction.category ? CATEGORY_NAME[transaction.category] : '') ||
+                    KIND_LABEL[transaction.kind]}
+                </Text>
                 <Text size="1" color="gray">
                   {transaction.date.slice(8, 10)}/{transaction.date.slice(5, 7)} ·{' '}
                   {transaction.kind === 'transfer'
@@ -348,6 +347,7 @@ export default function Money() {
                 size="2"
                 className="amt"
                 color={transaction.kind === 'income' ? 'jade' : undefined}
+                style={{ minWidth: 92, textAlign: 'right' }}
               >
                 {transaction.kind === 'expense' ? '−' : transaction.kind === 'income' ? '+' : ''}
                 {formatRM(transaction.amount)}
@@ -373,8 +373,8 @@ export default function Money() {
           </div>
         ))}
 
-        <Separator size="4" my="2" />
-        <Flex justify="between" py="1">
+        <Separator size="4" my="3" />
+        <Flex justify="between" py="2">
           <Text size="2" color="gray">
             Jumlah masuk
           </Text>
@@ -382,7 +382,7 @@ export default function Money() {
             {formatRM(income)}
           </Text>
         </Flex>
-        <Flex justify="between" py="1">
+        <Flex justify="between" py="2">
           <Text size="2" color="gray">
             Belanja
           </Text>
@@ -390,7 +390,7 @@ export default function Money() {
             {formatRM(spent)}
           </Text>
         </Flex>
-        <Flex justify="between" py="1">
+        <Flex justify="between" py="2">
           <Text size="2" weight="bold">
             Tinggal
           </Text>
@@ -399,7 +399,7 @@ export default function Money() {
           </Text>
         </Flex>
         {rate !== null && (
-          <Badge color={rate < 0 ? 'red' : 'jade'} variant="soft" mt="1">
+          <Badge color={rate < 0 ? 'red' : 'jade'} variant="soft" mt="2">
             Kadar simpanan {(rate * 100).toFixed(1)}%
           </Badge>
         )}
@@ -422,7 +422,7 @@ export default function Money() {
             {accountsWithFlow.map(({ account, flow }, index) => (
               <div key={account.id}>
                 {index > 0 && <Separator size="4" />}
-                <Flex justify="between" py="1">
+                <Flex justify="between" py="2">
                   <Text size="2">{account.name}</Text>
                   <Text size="1" color="gray">
                     masuk {formatRM(flow.masuk)} · keluar {formatRM(flow.keluar)}
@@ -584,11 +584,11 @@ export default function Money() {
           {formatRM(reliefTotal)}
         </Heading>
         {reliefs.map((reliefRow) => (
-          <Flex key={reliefRow.id} justify="between" py="1">
+          <Flex key={reliefRow.id} justify="between" py="2">
             <Text size="2" color="gray">
               {reliefRow.name}
             </Text>
-            <Text size="2" className="amt">
+            <Text size="2" className="amt" color={reliefRow.spent > 0 ? undefined : 'gray'}>
               {formatRM(reliefRow.spent)} / {formatRM(reliefRow.cap)}
             </Text>
           </Flex>

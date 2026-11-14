@@ -50,3 +50,37 @@ body {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* the native picker button sits on the right by default; the owner wants it first */
+input[type='month'],
+input[type='date'] {
+  position: relative;
+  padding-left: 36px;
+}
+
+input[type='month']::-webkit-calendar-picker-indicator,
+input[type='date']::-webkit-calendar-picker-indicator {
+  position: absolute;
+  left: 10px;
+  right: auto;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+/* breathing room inside every list card */
+.rt-Card {
+  padding: 18px 20px;
+}
+
+.list-row {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.list-row:first-child {
+  padding-top: 2px;
+}
+
+.list-row:last-child {
+  padding-bottom: 2px;
+}

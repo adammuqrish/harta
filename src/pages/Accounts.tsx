@@ -266,7 +266,7 @@ export default function Accounts() {
                       width: '100%',
                       justifyContent: 'space-between',
                       height: 'auto',
-                      padding: '8px 0',
+                      padding: '12px 0',
                       color: 'var(--gray-12)',
                     }}
                   >
@@ -333,7 +333,7 @@ export default function Accounts() {
             Diarkib
           </Text>
           {archived.map((account) => (
-            <Flex key={account.id} justify="between" align="center" py="2">
+            <Flex key={account.id} justify="between" align="center" py="3">
               <Flex gap="2" align="center">
                 <Dot category="archived" />
                 <Text size="2" color="gray">

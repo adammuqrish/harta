@@ -76,8 +76,8 @@ export default function Update() {
         {active.map((account, index) => (
           <div key={account.id}>
             {index > 0 && <Separator size="4" />}
-            <Flex justify="between" align="center" gap="3" py="2">
-              <Flex gap="2" align="center" style={{ flex: 1 }}>
+            <Flex justify="between" align="center" gap="4" py="3">
+              <Flex gap="2" align="center" style={{ flex: 1, minWidth: 0 }}>
                 <Dot category={account.category} />
                 <Text size="2">{account.name}</Text>
               </Flex>
@@ -92,7 +92,7 @@ export default function Update() {
                 value={valueOf(account)}
                 onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
                 placeholder="0.00"
-                style={{ width: 140, textAlign: 'right' }}
+                style={{ width: 150, textAlign: 'right' }}
               />
             </Flex>
           </div>
