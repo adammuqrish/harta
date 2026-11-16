@@ -18,18 +18,16 @@ import { EXPENSE_CATEGORIES, RELIEFS } from '../data/labels'
 import { dateOf, formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
-import { accountFlow } from '../lib/ledger'
-import { cycleRange } from '../lib/cycle'
 import {
   billTotals,
   budgetLeft,
   carriedBudgets,
-  incomeInRange,
+  incomeInMonth,
   monthlyBudgetTotal,
   reliefTotals,
   savingsRate,
   spentByCategory,
-  spentInRange,
+  spentInMonth,
 } from '../lib/budget'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
@@ -61,26 +59,22 @@ export default function Money() {
   const [budgetEdits, setBudgetEdits] = useState<Record<string, string>>({})
 
   const spendable = data.accounts.filter((a) => a.archivedAt === null && a.category !== 'debt')
-  const cycle = cycleRange(month, data.settings.payDay)
   const nameOf = (id: string | null) =>
     id === null ? 'Tanpa akaun' : (data.accounts.find((a) => a.id === id)?.name ?? 'Tanpa akaun')
 
   const monthTransactions = data.transactions
-    .filter((t) => t.date >= cycle.start && t.date <= cycle.end)
+    .filter((t) => t.date.startsWith(month))
     .sort((a, b) => (a.date < b.date ? 1 : -1))
-  const spent = spentInRange(data.transactions, cycle.start, cycle.end)
-  const income = incomeInRange(data.transactions, cycle.start, cycle.end)
+  const spent = spentInMonth(data.transactions, month)
+  const income = incomeInMonth(data.transactions, month)
   const rate = savingsRate(income, spent)
-  const byCategory = spentByCategory(data.transactions, cycle.start, cycle.end)
+  const byCategory = spentByCategory(data.transactions, month)
   const effectiveBudgets = carriedBudgets(data.budgets, month)
   const budgetTotal = monthlyBudgetTotal(effectiveBudgets, month)
-  const left = budgetLeft(effectiveBudgets, data.transactions, month, cycle.start, cycle.end)
+  const left = budgetLeft(effectiveBudgets, data.transactions, month)
   const bills = billTotals(data.bills, data.billPayments, month)
   const reliefs = reliefTotals(data.transactions, month.slice(0, 4))
   const reliefTotal = reliefs.reduce((sum, r) => sum + r.spent, 0)
-  const accountsWithFlow = spendable
-    .map((account) => ({ account, flow: accountFlow(data.transactions, account.id, cycle.start, cycle.end) }))
-    .filter((row) => row.flow.masuk > 0 || row.flow.keluar > 0)
 
   function saveTransaction() {
     const value = parseAmount(amount)
@@ -170,16 +164,13 @@ export default function Money() {
       </Card>
 
       <Text as="label" size="1" color="gray" style={{ display: 'block', margin: '14px 0' }}>
-        Kitaran gaji
+        Bulan
         <TextField.Root
           type="month"
           value={month}
           onChange={(e) => setMonth(e.target.value)}
           style={{ marginTop: 6 }}
         />
-        <Text as="span" size="1" color="gray" style={{ display: 'block', marginTop: 4 }}>
-          {formatMonth(month)}: {cycle.start} hingga {cycle.end}
-        </Text>
       </Text>
 
       <Flex justify="between" align="center" mb="2">
@@ -404,35 +395,6 @@ export default function Money() {
           </Badge>
         )}
       </Card>
-
-      {accountsWithFlow.length > 0 && (
-        <>
-          <Text
-            as="p"
-            size="1"
-            color="gray"
-            weight="medium"
-            mt="4"
-            mb="1"
-            style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
-          >
-            Aliran per akaun
-          </Text>
-          <Card mb="3">
-            {accountsWithFlow.map(({ account, flow }, index) => (
-              <div key={account.id}>
-                {index > 0 && <Separator size="4" />}
-                <Flex justify="between" py="2">
-                  <Text size="2">{account.name}</Text>
-                  <Text size="1" color="gray">
-                    masuk {formatRM(flow.masuk)} · keluar {formatRM(flow.keluar)}
-                  </Text>
-                </Flex>
-              </div>
-            ))}
-          </Card>
-        </>
-      )}
 
       <Text
         as="p"

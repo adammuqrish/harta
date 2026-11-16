@@ -4,15 +4,12 @@ import {
   billTotals,
   budgetLeft,
   carriedBudgets,
-  incomeInRange,
+  incomeInMonth,
   reliefTotals,
   savingsRate,
   spentByCategory,
-  spentInRange,
+  spentInMonth,
 } from './budget'
-
-const NOV_START = '2026-11-01'
-const NOV_END = '2026-11-30'
 
 function t(
   id: string,
@@ -51,12 +48,12 @@ const bills: Bill[] = [
 const payments: BillPayment[] = [{ billId: 'b1', month: '2026-11' }]
 
 describe('income', () => {
-  it('adds only the range asked for', () => {
-    expect(incomeInRange(incomes, NOV_START, NOV_END)).toBe(3539.48)
+  it('adds only the months asked for', () => {
+    expect(incomeInMonth(incomes, '2026-11')).toBe(3539.48)
   })
 
-  it('counts nothing outside the range', () => {
-    expect(incomeInRange(incomes, '2026-12-06', '2027-01-05')).toBe(0)
+  it('counts nothing for a month with no income', () => {
+    expect(incomeInMonth(incomes, '2026-12')).toBe(0)
   })
 
   it('reports the share of income kept', () => {
@@ -73,25 +70,25 @@ describe('income', () => {
 })
 
 describe('budget', () => {
-  it('adds only the range asked for, and only expenses', () => {
-    expect(spentInRange([...expenses, ...incomes], NOV_START, NOV_END)).toBe(362)
+  it('adds only this month, and only expenses', () => {
+    expect(spentInMonth([...expenses, ...incomes], '2026-11')).toBe(362)
   })
 
   it('groups spending by category', () => {
-    expect(spentByCategory(expenses, NOV_START, NOV_END)).toEqual({ makan: 12, transport: 50, gaya: 300 })
+    expect(spentByCategory(expenses, '2026-11')).toEqual({ makan: 12, transport: 50, gaya: 300 })
   })
 
   it('subtracts spending from the budget', () => {
-    expect(budgetLeft(budgets, expenses, '2026-11', NOV_START, NOV_END)).toBe(338)
+    expect(budgetLeft(budgets, expenses, '2026-11')).toBe(338)
   })
 
   it('goes negative when spending passes the budget', () => {
     const tight: Budget[] = [{ month: '2026-11', category: 'makan', amount: 100 }]
-    expect(budgetLeft(tight, expenses, '2026-11', NOV_START, NOV_END)).toBe(-262)
+    expect(budgetLeft(tight, expenses, '2026-11')).toBe(-262)
   })
 
-  it('treats a cycle with no budget as spending only', () => {
-    expect(budgetLeft(budgets, expenses, '2026-12', '2026-12-06', '2027-01-05')).toBe(0)
+  it('treats a month with no budget as spending only', () => {
+    expect(budgetLeft(budgets, expenses, '2026-12')).toBe(0)
   })
 
   it('carries last month budget into a new month', () => {

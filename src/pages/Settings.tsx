@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertDialog, Button, Card, Flex, Heading, Text, TextField } from '@radix-ui/themes'
+import { AlertDialog, Button, Card, Flex, Heading, Text } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import type { HartaData } from '../data/types'
 import { downloadJson, downloadText, parseImport } from '../lib/backup'
@@ -105,31 +105,6 @@ export default function Settings() {
             {goldError}
           </Text>
         )}
-      </Card>
-
-      <Card mb="4">
-        <Label>Kitaran gaji</Label>
-        <Text as="p" size="2" color="gray">
-          Tarikh gaji masuk. Belanja dan bajet dikira dari tarikh ini ke sehari sebelum bulan
-          berikutnya. Kekayaan kekal ikut bulan kalendar.
-        </Text>
-        <Flex align="center" gap="3" mt="3">
-          <TextField.Root
-            type="number"
-            min="1"
-            max="31"
-            value={String(data.settings.payDay)}
-            onChange={(e) => {
-              const day = Number(e.target.value)
-              if (!Number.isInteger(day) || day < 1 || day > 31) return
-              dispatch({ type: 'updateSettings', patch: { payDay: day } })
-            }}
-            style={{ width: 90, textAlign: 'center' }}
-          />
-          <Text size="1" color="gray">
-            hari dalam bulan
-          </Text>
-        </Flex>
       </Card>
 
       <Card>

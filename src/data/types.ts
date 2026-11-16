@@ -60,7 +60,6 @@ export interface Settings {
   monthlySpend: number
   haulStart: string | null
   lastExportAt: string | null
-  payDay: number
 }
 
 export interface HartaData {
@@ -83,7 +82,6 @@ export const EMPTY_DATA: HartaData = {
     monthlySpend: 0,
     haulStart: null,
     lastExportAt: null,
-    payDay: 1,
   },
   accounts: [],
   balances: [],

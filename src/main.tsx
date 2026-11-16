@@ -9,7 +9,7 @@ import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Theme appearance="dark" accentColor="jade" grayColor="slate" radius="large" panelBackground="translucent">
+    <Theme appearance="dark" accentColor="jade" grayColor="slate" radius="large" panelBackground="translucent" scaling="110%">
       <BrowserRouter>
         <App />
       </BrowserRouter>

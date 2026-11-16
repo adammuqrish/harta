@@ -1,0 +1,36 @@
+import { Card, Flex, Heading, Link as RadixLink, Text } from '@radix-ui/themes'
+import { Link } from 'react-router-dom'
+
+const LINKS = [
+  { to: '/rancang', label: 'Zakat & matlamat', note: 'Nisab emas, duit tahan berapa lama, sasaran' },
+  { to: '/accounts', label: 'Urus akaun', note: 'Tambah, ubah atau arkib akaun' },
+  { to: '/produk', label: 'Produk pelaburan', note: 'Apa yang setiap platform jual' },
+  { to: '/settings', label: 'Tetapan', note: 'Harga emas, sandaran, eksport' },
+]
+
+export default function More() {
+  return (
+    <>
+      <Heading as="h1" size="7" mb="3">
+        Lagi
+      </Heading>
+
+      {LINKS.map((link) => (
+        <Card key={link.to} size="2" mb="3">
+          <RadixLink asChild size="4" weight="medium">
+            <Link to={link.to}>{link.label}</Link>
+          </RadixLink>
+          <Text as="p" size="2" color="gray" m="0">
+            {link.note}
+          </Text>
+        </Card>
+      ))}
+
+      <Flex justify="center" mt="4">
+        <Text size="1" color="gray">
+          Harta — alat rekod peribadi, bukan nasihat kewangan
+        </Text>
+      </Flex>
+    </>
+  )
+}

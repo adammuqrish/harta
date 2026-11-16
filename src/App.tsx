@@ -9,6 +9,7 @@ import Settings from './pages/Settings'
 import Plan from './pages/Plan'
 import Money from './pages/Money'
 import Products from './pages/Products'
+import More from './pages/More'
 import { useHarta } from './data/store'
 
 export default function App() {
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="accounts" element={<Accounts />} />
         <Route path="rancang" element={<Plan />} />
         <Route path="duit" element={<Money />} />
+        <Route path="lagi" element={<More />} />
         <Route path="produk" element={<Products />} />
         <Route path="settings" element={<Settings />} />
       </Route>

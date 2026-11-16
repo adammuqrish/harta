@@ -38,7 +38,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 56px;
+  font-size: 0.95rem;
+}
+
+.rt-Button {
   min-height: 44px;
+}
+
+.rt-TextFieldInput {
+  min-height: 44px;
+  font-size: 1.05rem;
 }
 
 .num {

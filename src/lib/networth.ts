@@ -1,10 +1,24 @@
 import type { Account, Category, HartaData } from '../data/types'
 import { prevMonth } from './months'
-import { accountBalanceAt, monthEnd } from './ledger'
 
+// Balances are only ever what the owner typed. Transactions belong to the spending module
+// and never change these numbers.
 export function accountValue(data: HartaData, account: Account, month: string): number {
   if (account.archivedAt !== null && month >= account.archivedAt) return 0
-  return accountBalanceAt(data.balances, data.transactions, account.id, monthEnd(month))
+  let best: { month: string; amount: number } | null = null
+  for (const b of data.balances) {
+    if (b.accountId !== account.id || b.month > month) continue
+    if (best === null || b.month > best.month) best = b
+  }
+  return best === null ? 0 : best.amount
+}
+
+export function lastUpdated(data: HartaData): string | null {
+  let latest: string | null = null
+  for (const b of data.balances) {
+    if (latest === null || b.month > latest) latest = b.month
+  }
+  return latest
 }
 
 export function networthAt(data: HartaData, month: string): number {

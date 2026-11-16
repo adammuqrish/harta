@@ -1,20 +1,18 @@
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Badge, Box, Callout, Flex, TabNav, Text } from '@radix-ui/themes'
+import { Box, Callout, Flex, TabNav, Text } from '@radix-ui/themes'
 import { fetchGold, isStale } from '../lib/gold'
 import { useHarta } from '../data/store'
 
 const TABS = [
-  { to: '/', label: 'Utama' },
-  { to: '/update', label: 'Isi' },
-  { to: '/duit', label: 'Duit' },
-  { to: '/accounts', label: 'Akaun' },
-  { to: '/rancang', label: 'Rancang' },
-  { to: '/settings', label: 'Tetapan' },
+  { to: '/', label: 'Wang Saya' },
+  { to: '/update', label: 'Kemas kini' },
+  { to: '/duit', label: 'Belanja' },
+  { to: '/lagi', label: 'Lagi' },
 ]
 
 export default function Layout() {
-  const { data, dispatch, saveError, lastSavedAt } = useHarta()
+  const { data, dispatch, saveError } = useHarta()
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -30,19 +28,12 @@ export default function Layout() {
   return (
     <Box className="page">
       <Flex justify="between" align="center" mb="4">
-        <Text size="4" weight="bold">
+        <Text size="5" weight="bold">
           Harta
         </Text>
-        <Flex gap="3" align="center">
-          {lastSavedAt !== null && !saveError && (
-            <Badge color="jade" variant="soft" size="1">
-              Disimpan
-            </Badge>
-          )}
-          <Text size="1" color="gray">
-            AD
-          </Text>
-        </Flex>
+        <Text size="2" color="gray">
+          AD
+        </Text>
       </Flex>
 
       {saveError && (
@@ -55,7 +46,7 @@ export default function Layout() {
 
       <Outlet />
 
-      <TabNav.Root className="bottom-nav" size="1" justify="center">
+      <TabNav.Root className="bottom-nav" size="2" justify="center">
         {TABS.map((tab) => (
           <TabNav.Link key={tab.to} asChild active={pathname === tab.to}>
             <Link to={tab.to}>{tab.label}</Link>
