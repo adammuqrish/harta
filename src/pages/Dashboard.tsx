@@ -115,41 +115,44 @@ export default function Dashboard() {
         </Flex>
       </Link>
 
-      {CATEGORIES.map((category) => {
-        const accounts = shown.filter((a) => a.category === category)
-        if (accounts.length === 0) return null
-        return (
-          <div key={category}>
-            <Text
-              as="p"
-              size="1"
-              color="gray"
-              weight="medium"
-              mt="4"
-              mb="1"
-              style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
-            >
-              {CATEGORY_LABEL[category]}
-            </Text>
-            <Card size="1">
-              {accounts.map((account, index) => (
-                <div key={account.id}>
-                  {index > 0 && <div style={{ borderTop: '1px solid var(--gray-a5)' }} />}
-                  <Flex justify="between" align="center" py="3">
-                    <Flex gap="2" align="center">
-                      <Dot category={account.category} />
-                      <Text size="3">{account.name}</Text>
+      <div className="category-grid">
+        {CATEGORIES.map((category) => {
+          const accounts = shown.filter((a) => a.category === category)
+          if (accounts.length === 0) return null
+          return (
+            <div key={category}>
+              <Text
+                as="p"
+                size="1"
+                color="gray"
+                weight="medium"
+                mt="4"
+                mb="1"
+                className="section-label"
+                style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
+              >
+                {CATEGORY_LABEL[category]}
+              </Text>
+              <Card size="1">
+                {accounts.map((account, index) => (
+                  <div key={account.id}>
+                    {index > 0 && <div style={{ borderTop: '1px solid var(--gray-a5)' }} />}
+                    <Flex justify="between" align="center" py="3">
+                      <Flex gap="2" align="center">
+                        <Dot category={account.category} />
+                        <Text size="3">{account.name}</Text>
+                      </Flex>
+                      <Text size="3" className="amt">
+                        {formatRM(accountValue(data, account, month))}
+                      </Text>
                     </Flex>
-                    <Text size="3" className="amt">
-                      {formatRM(accountValue(data, account, month))}
-                    </Text>
-                  </Flex>
-                </div>
-              ))}
-            </Card>
-          </div>
-        )
-      })}
+                  </div>
+                ))}
+              </Card>
+            </div>
+          )
+        })}
+      </div>
 
       <Flex justify="center" mt="4">
         <RadixLink asChild size="2">

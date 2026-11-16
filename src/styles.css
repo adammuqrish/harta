@@ -13,9 +13,17 @@ body {
 }
 
 .page {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
   padding: 18px 18px 104px;
+}
+
+/* on a wide screen, use the room instead of one narrow column */
+@media (min-width: 1100px) {
+  .page {
+    max-width: 920px;
+    padding: 24px 24px 112px;
+  }
 }
 
 .hero {
@@ -28,9 +36,15 @@ body {
   transform: translateX(-50%);
   bottom: 0;
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
   background: rgba(13, 16, 20, 0.94);
   backdrop-filter: blur(12px);
+}
+
+@media (min-width: 1100px) {
+  .bottom-nav {
+    max-width: 920px;
+  }
 }
 
 .bottom-nav .rt-TabNavLink {
@@ -46,11 +60,6 @@ body {
   min-height: 44px;
 }
 
-.rt-TextFieldInput {
-  min-height: 44px;
-  font-size: 1.05rem;
-}
-
 .num {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
@@ -61,36 +70,81 @@ body {
   white-space: nowrap;
 }
 
-/* the native picker button sits on the right by default; the owner wants it first */
+/* native date and month pickers: the icon belongs at the far right */
 input[type='month'],
 input[type='date'] {
   position: relative;
-  padding-left: 36px;
+  padding-left: 12px;
+  padding-right: 38px;
 }
 
 input[type='month']::-webkit-calendar-picker-indicator,
 input[type='date']::-webkit-calendar-picker-indicator {
   position: absolute;
-  left: 10px;
-  right: auto;
+  right: 12px;
+  left: auto;
   cursor: pointer;
   opacity: 0.75;
 }
 
-/* breathing room inside every list card */
-.rt-Card {
-  padding: 18px 20px;
+/* a heading that lines up with the text inside a card */
+/* account groups side by side once there is room */
+.category-grid {
+  display: grid;
+  gap: 4px 28px;
+}
+
+@media (min-width: 900px) {
+  .category-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.section-label {
+  padding-left: 20px;
+}
+
+@media (max-width: 560px) {
+  .section-label {
+    padding-left: 14px;
+  }
+}
+
+/* account name on the left, input on the right; stacked on a narrow screen */
+.balance-row {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 0;
+}
+
+.balance-row:first-child {
+  padding-top: 4px;
+}
+
+.balance-row:last-child {
+  padding-bottom: 4px;
+}
+
+@media (max-width: 560px) {
+  .balance-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px 0;
+  }
 }
 
 .list-row {
-  padding-top: 12px;
-  padding-bottom: 12px;
+  padding-top: 16px;
+  padding-bottom: 16px;
 }
 
 .list-row:first-child {
-  padding-top: 2px;
+  padding-top: 4px;
 }
 
 .list-row:last-child {
-  padding-bottom: 2px;
+  padding-bottom: 4px;
 }

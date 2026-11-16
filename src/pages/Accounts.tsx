@@ -238,52 +238,55 @@ export default function Accounts() {
         </Card>
       )}
 
-      {CATEGORIES.map((category) => {
-        const accounts = active.filter((a) => a.category === category)
-        if (accounts.length === 0) return null
-        return (
-          <div key={category}>
-            <Text
-              as="p"
-              size="1"
-              color="gray"
-              weight="medium"
-              mt="4"
-              mb="1"
-              style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
-            >
-              {CATEGORY_LABEL[category]}
-            </Text>
-            <Card size="1">
-              {accounts.map((account, index) => (
-                <div key={account.id}>
-                  {index > 0 && <Separator size="4" />}
-                  <Button
-                    variant="ghost"
-                    color="gray"
-                    onClick={() => edit(account)}
-                    style={{
-                      width: '100%',
-                      justifyContent: 'space-between',
-                      height: 'auto',
-                      padding: '12px 0',
-                      color: 'var(--gray-12)',
-                    }}
-                  >
-                    <Flex gap="2" align="center">
-                      <Dot category={account.category} />
-                      <Text size="2">{account.name}</Text>
-                    </Flex>
-                    <Text size="2" className="amt">
-                      {formatRM(accountValue(data, account, month))}
-                    </Text>
-                  </Button>
-                </div>
-              ))}
-            </Card>
-          </div>
-        )
-      })}
+      <div className="category-grid">
+        {CATEGORIES.map((category) => {
+          const accounts = active.filter((a) => a.category === category)
+          if (accounts.length === 0) return null
+          return (
+            <div key={category}>
+              <Text
+                as="p"
+                size="1"
+                color="gray"
+                weight="medium"
+                mt="4"
+                mb="1"
+                className="section-label"
+                style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
+              >
+                {CATEGORY_LABEL[category]}
+              </Text>
+              <Card size="1">
+                {accounts.map((account, index) => (
+                  <div key={account.id}>
+                    {index > 0 && <div style={{ borderTop: '1px solid var(--gray-a5)' }} />}
+                    <Button
+                      variant="ghost"
+                      color="gray"
+                      onClick={() => edit(account)}
+                      style={{
+                        width: '100%',
+                        justifyContent: 'space-between',
+                        height: 'auto',
+                        padding: '12px 0',
+                        color: 'var(--gray-12)',
+                      }}
+                    >
+                      <Flex gap="2" align="center">
+                        <Dot category={account.category} />
+                        <Text size="3">{account.name}</Text>
+                      </Flex>
+                      <Text size="3" className="amt">
+                        {formatRM(accountValue(data, account, month))}
+                      </Text>
+                    </Button>
+                  </div>
+                ))}
+              </Card>
+            </div>
+          )
+        })}
+      </div>
 
       {active.length === 0 && (
         <Text as="p" color="gray" align="center">

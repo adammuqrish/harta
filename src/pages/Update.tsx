@@ -83,18 +83,20 @@ export default function Update() {
         {active.map((account, index) => (
           <div key={account.id}>
             {index > 0 && <Separator size="4" />}
-            <Flex direction="column" gap="1" className="list-row">
-              <Flex gap="2" align="center">
-                <Dot category={account.category} />
-                <Text size="3">{account.name}</Text>
+            <div className="balance-row">
+              <Flex direction="column" gap="1">
+                <Flex gap="2" align="center">
+                  <Dot category={account.category} />
+                  <Text size="3">{account.name}</Text>
+                </Flex>
+                <Text size="2" color="gray">
+                  {data.balances.some(
+                    (b) => b.accountId === account.id && b.month <= prevMonth(month),
+                  )
+                    ? `Bulan lepas: ${formatRM(accountValue(data, account, prevMonth(month)))}`
+                    : 'Belum ada baki sebelum ini'}
+                </Text>
               </Flex>
-              <Text size="2" color="gray">
-                {data.balances.some(
-                  (b) => b.accountId === account.id && b.month <= prevMonth(month),
-                )
-                  ? `Bulan lepas: ${formatRM(accountValue(data, account, prevMonth(month)))}`
-                  : 'Belum ada baki sebelum ini'}
-              </Text>
               <TextField.Root
                 type="number"
                 min="0"
@@ -104,7 +106,7 @@ export default function Update() {
                 placeholder="Baki baru"
                 style={{ width: '100%', textAlign: 'right', fontSize: '1.15rem' }}
               />
-            </Flex>
+            </div>
           </div>
         ))}
       </Card>
