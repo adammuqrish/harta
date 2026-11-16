@@ -21,16 +21,6 @@ create table if not exists balances (
     references accounts (id) on delete cascade
 ) engine = innodb;
 
-create table if not exists expenses (
-  id       varchar(40)   not null primary key,
-  spent_on date          not null,
-  amount   decimal(15,2) not null,
-  category varchar(40)   not null,
-  note     varchar(200)  not null default '',
-  relief   varchar(40)   null,
-  index idx_expenses_month (spent_on)
-) engine = innodb;
-
 create table if not exists transactions (
   id            varchar(40)   not null primary key,
   occurred_on   date          not null,
@@ -42,14 +32,6 @@ create table if not exists transactions (
   note          varchar(200)  not null default '',
   relief        varchar(40)   null,
   index idx_transactions_date (occurred_on)
-) engine = innodb;
-
-create table if not exists incomes (
-  id        varchar(40)   not null primary key,
-  earned_on date          not null,
-  source    varchar(80)   not null,
-  amount    decimal(15,2) not null,
-  index idx_incomes_month (earned_on)
 ) engine = innodb;
 
 create table if not exists budgets (
@@ -88,7 +70,7 @@ create table if not exists goals (
   id          varchar(40)   not null primary key,
   name        varchar(80)   not null,
   target      decimal(15,2) not null,
-  target_date date          not null
+  target_date date          null
 ) engine = innodb;
 
 create table if not exists settings (
@@ -98,7 +80,7 @@ create table if not exists settings (
   monthly_spend   decimal(15,2) not null default 0,
   haul_start      date          null,
   last_export_at  datetime      null,
-  pay_day         tinyint       not null default 1
+  rev             int          not null default 0
 ) engine = innodb;
 
 insert ignore into settings (id) values (1);

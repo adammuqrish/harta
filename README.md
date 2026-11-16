@@ -34,14 +34,17 @@ Satu arahan: API di `http://localhost:3000` dan app di `http://localhost:5173`. 
 
 Kalau nak jalankan berasingan: `npm run api` dan `npm run dev`.
 
-## Halaman Duit
+## Dua bahagian
 
-Rekod belanja harian, bajet, bil tetap, dan pelepasan cukai.
+App ni ada dua bahagian yang berasingan sepenuhnya:
 
-- **Transaksi** — satu senarai untuk tiga jenis: **masuk** (pendapatan), **keluar** (belanja) dan **pindah** (duit bergerak antara akaun). Setiap satu tahu akaunnya.
-- **Kitaran gaji** — belanja, pendapatan, bajet dan aliran dikira dari tarikh gaji masuk (tetapan di Tetapan) hingga sehari sebelum bulan berikutnya. Kekayaan kekal ikut bulan kalendar.
-- **Bajet** — had per kategori untuk bulan itu. Papan atas tunjuk berapa lagi boleh belanja.
-- **Bil** — bil tetap dengan hari bayar. Tanda kotak bila dah bayar, bulan demi bulan.
+- **Wang Saya** — baki pelaburan yang awak taip setiap bulan. Jumlah kekayaan, graf, zakat, duit tahan dan matlamat semua baca nombor ini. Belanja tidak pernah mengubahnya.
+- **Belanja** — rekod duit masuk dan keluar. Ia tidak menyentuh baki pelaburan.
+
+## Halaman Belanja
+
+- **Transaksi** — satu senarai untuk tiga jenis: **masuk** (duit diterima), **keluar** (belanja) dan **pindah** (duit bergerak antara akaun). Akaun tidak wajib.
+- **Bajet & bil** (di menu Lagi) — had per kategori, bil tetap dengan hari bayar, dan pelepasan cukai LHDN.
 - **Pelepasan cukai** — jumlah terkumpul tahun itu per kategori LHDN, dengan had biasa. Anggaran, bukan nasihat cukai.
 
 ## Halaman Rancang
@@ -57,9 +60,11 @@ Tiga kalkulator, semuanya guna nombor yang sama:
 |---|---|
 | `accounts` | Satu baris setiap akaun: nama, kategori, tanda boleh cair, tanda zakat, bulan arkib |
 | `balances` | Satu baris setiap (akaun, bulan). `decimal(15,2)`, jadi sen tepat |
-| `goals` | Matlamat: nama, sasaran, tarikh sasaran |
+| `goals` | Matlamat: nama, sasaran, tarikh sasaran (boleh kosong) |
 | `transactions` | Satu baris setiap pergerakan: masuk, keluar atau pindah, dengan akaunnya |
-| `settings` | Satu baris: harga emas, belanja bulanan, tarikh haul, eksport terakhir |
+| `budgets` | Had belanja per kategori per bulan |
+| `bills`, `bill_payments` | Bil tetap dan tanda sudah bayar setiap bulan |
+| `settings` | Satu baris: harga emas, belanja bulanan, tarikh haul, eksport terakhir, `rev` |
 | `fund_prices` | NAV terkini dua dana, diambil dari laman pengurus dana |
 
 Tanya soalan sendiri bila-bila:

@@ -10,7 +10,7 @@ export default function BackupBanner() {
   return (
     <Callout.Root color="amber" mb="3">
       <Callout.Text>
-        Sudah lama tak sandarkan data. <Link to="/settings">Eksport sekarang</Link>.
+        Sudah lama tak buat salinan data. <Link to="/settings">Buat salinan</Link>.
       </Callout.Text>
     </Callout.Root>
   )

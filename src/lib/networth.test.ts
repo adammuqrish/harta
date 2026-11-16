@@ -3,7 +3,6 @@ import { EMPTY_DATA } from '../data/types'
 import type { Account, Balance } from '../data/types'
 import {
   accountValue,
-  categoryTotals,
   firstMonth,
   latestMonth,
   monthOverMonth,
@@ -83,12 +82,26 @@ describe('networth', () => {
     expect(firstMonth(EMPTY_DATA)).toBeNull()
   })
 
-  it('categoryTotals groups by category and signs debt negative', () => {
-    expect(categoryTotals(data(), '2026-10')).toEqual({
-      retirement: 80000,
-      fund: 40000,
-      cash: 0,
-      debt: -45000,
-    })
+  it('transactions never move a typed balance', () => {
+    const d = {
+      ...EMPTY_DATA,
+      accounts: [kwsp],
+      balances: [{ accountId: 'a1', month: '2026-10', amount: 80000 }],
+      transactions: [
+        {
+          id: 't1',
+          date: '2026-10-05',
+          kind: 'income' as const,
+          amount: 5000,
+          accountId: 'a1',
+          toAccountId: null,
+          category: null,
+          note: '',
+          relief: null,
+        },
+      ],
+    }
+    expect(accountValue(d, kwsp, '2026-10')).toBe(80000)
+    expect(networthAt(d, '2026-11')).toBe(80000)
   })
 })

@@ -48,7 +48,7 @@ export default function Plan() {
     return (
       <Flex direction="column" align="center" gap="2" p="6">
         <Text color="gray">Isi baki bulan ini dahulu.</Text>
-        <Link to="/update">Isi Cepat</Link>
+        <Link to="/update">Kemas kini baki</Link>
       </Flex>
     )
   }
@@ -82,10 +82,15 @@ export default function Plan() {
 
   function addGoal() {
     const target = parseAmount(goalTarget)
-    if (!goalName.trim() || target === null || !goalDate) return
+    if (!goalName.trim() || target === null) return
     dispatch({
       type: 'addGoal',
-      goal: { id: crypto.randomUUID(), name: goalName.trim(), target, targetDate: goalDate },
+      goal: {
+        id: crypto.randomUUID(),
+        name: goalName.trim(),
+        target,
+        targetDate: goalDate === '' ? null : goalDate,
+      },
     })
     setGoalName('')
     setGoalTarget('')
@@ -248,7 +253,7 @@ export default function Plan() {
               />
             </Text>
             <Text as="label" size="1" color="gray">
-              Tarikh sasaran
+              Tarikh sasaran (pilihan)
               <TextField.Root
                 type="date"
                 value={goalDate}
@@ -256,7 +261,7 @@ export default function Plan() {
                 style={{ marginTop: 6 }}
               />
             </Text>
-            <Button onClick={addGoal} disabled={!goalName.trim() || !goalDate}>
+            <Button onClick={addGoal} disabled={!goalName.trim()}>
               Simpan matlamat
             </Button>
           </Flex>

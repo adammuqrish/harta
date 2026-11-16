@@ -7,7 +7,11 @@ const CATEGORIES = ['retirement', 'fund', 'cash', 'debt']
 const accountSchema = z.object(
   {
     id: z.string({ error: 'Akaun perlu id.' }).min(1, 'Akaun perlu id.'),
-    name: z.string({ error: 'Akaun perlu nama.' }).trim().min(1, 'Akaun perlu nama.'),
+    name: z
+      .string({ error: 'Akaun perlu nama.' })
+      .trim()
+      .min(1, 'Akaun perlu nama.')
+      .max(80, 'Nama akaun terlalu panjang.'),
     category: z.enum(CATEGORIES, { error: 'Kategori akaun tak sah.' }),
     liquid: z.boolean({ error: 'Tanda boleh cair mesti boolean.' }),
     zakat: z.boolean({ error: 'Tanda zakat mesti boolean.' }),
@@ -28,9 +32,16 @@ const balanceSchema = z.object(
 const goalSchema = z.object(
   {
     id: z.string({ error: 'Matlamat perlu id.' }).min(1, 'Matlamat perlu id.'),
-    name: z.string({ error: 'Matlamat perlu nama.' }).trim().min(1, 'Matlamat perlu nama.'),
+    name: z
+      .string({ error: 'Matlamat perlu nama.' })
+      .trim()
+      .min(1, 'Matlamat perlu nama.')
+      .max(80, 'Nama matlamat terlalu panjang.'),
     target: z.number({ error: 'Sasaran matlamat mesti nombor.' }),
-    targetDate: z.string({ error: 'Tarikh sasaran diperlukan.' }),
+    targetDate: z
+      .string()
+      .regex(DATE, 'Tarikh sasaran tak sah.')
+      .nullable(),
   },
   { error: 'Matlamat mesti objek.' },
 )
@@ -44,7 +55,7 @@ const transactionSchema = z.object(
     accountId: z.string().nullable(),
     toAccountId: z.string().nullable(),
     category: z.string().nullable(),
-    note: z.string().optional(),
+    note: z.string().max(200, 'Nota terlalu panjang.').optional(),
     relief: z.string().nullable().optional(),
   },
   { error: 'Transaksi mesti objek.' },
@@ -62,7 +73,11 @@ const budgetSchema = z.object(
 const billSchema = z.object(
   {
     id: z.string({ error: 'Bil perlu id.' }).min(1, 'Bil perlu id.'),
-    name: z.string({ error: 'Bil perlu nama.' }).trim().min(1, 'Bil perlu nama.'),
+    name: z
+      .string({ error: 'Bil perlu nama.' })
+      .trim()
+      .min(1, 'Bil perlu nama.')
+      .max(80, 'Nama bil terlalu panjang.'),
     amount: z.number({ error: 'Jumlah bil mesti nombor.' }).finite('Jumlah bil mesti nombor.'),
     dueDay: z
       .number({ error: 'Hari bil mesti 1 hingga 31.' })
@@ -84,6 +99,16 @@ const paymentSchema = z.object(
 export const hartaSchema = z
   .object({
     version: z.literal(1, { error: 'Versi data tak dikenali.' }),
+    settings: z
+      .object({
+        goldPerGram: z.number().nullable().optional(),
+        goldFetchedAt: z.string().nullable().optional(),
+        monthlySpend: z.number().finite().optional(),
+        haulStart: z.string().nullable().optional(),
+        lastExportAt: z.string().nullable().optional(),
+        rev: z.number().int().optional(),
+      })
+      .optional(),
     accounts: z.array(accountSchema, { error: 'Senarai akaun diperlukan.' }),
     balances: z.array(balanceSchema, { error: 'Senarai baki diperlukan.' }),
     goals: z.array(goalSchema, { error: 'Senarai matlamat tak sah.' }).optional(),

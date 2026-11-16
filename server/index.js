@@ -26,8 +26,12 @@ app.put('/api/data', async (req, res) => {
     return
   }
   try {
-    await writeData(req.body)
-    res.json({ ok: true })
+    const result = await writeData(req.body)
+    if (result.stale) {
+      res.status(409).json({ error: 'Data telah berubah di tab lain. Muat semula dulu.' })
+      return
+    }
+    res.json({ ok: true, rev: result.rev })
   } catch (error) {
     console.error(error)
     res.status(500).json({ error: 'Data tak dapat disimpan.' })

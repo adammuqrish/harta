@@ -37,6 +37,9 @@ export default function Dashboard() {
   const shown = data.accounts.filter((a) => a.archivedAt === null || month < a.archivedAt)
 
   const gold = data.settings.goldPerGram
+  const debt = data.accounts
+    .filter((a) => a.category === 'debt' && (a.archivedAt === null || month < a.archivedAt))
+    .reduce((sum, a) => sum + accountValue(data, a, month), 0)
   const haul =
     gold !== null && data.settings.haulStart !== null
       ? haulStatus(data, data.settings.haulStart, nisab(gold), new Date())
@@ -56,9 +59,12 @@ export default function Dashboard() {
         </Callout.Root>
       )}
 
-      <Heading as="h1" size="7" mb="3">
+      <Heading as="h1" size="7" mb="1">
         Wang saya sekarang
       </Heading>
+      <Text as="p" size="2" color="gray" mb="3">
+        Ikut baki yang awak taip setiap bulan. Belanja tidak mengubahnya.
+      </Text>
 
       <Card size="4" className="hero">
         <Text
@@ -83,6 +89,11 @@ export default function Dashboard() {
           )}
         </Flex>
         <NetworthChart months={months} values={networthSeries(data, months)} />
+        {debt > 0 && (
+          <Text as="p" size="2" color="gray" mb="0" mt="2">
+            Jumlah ini sudah tolak hutang {formatRM(debt)}.
+          </Text>
+        )}
       </Card>
 
       <Link to="/update" style={{ textDecoration: 'none' }}>

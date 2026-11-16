@@ -11,23 +11,35 @@ interface HartaStore {
   data: HartaData
   status: Status
   saveError: boolean
-  lastSavedAt: number | null
+  conflict: boolean
   dispatch: (action: Action) => void
   reload: () => Promise<void>
 }
 
+// the server's save counter, kept outside React state so bumping it never triggers a save
+let rev = 0
 let saveTimer: ReturnType<typeof setTimeout> | null = null
 
 async function pushData(keepalive = false) {
+  const data = useHarta.getState().data
   try {
     const response = await fetch(`${API_BASE}/api/data`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(useHarta.getState().data),
+      body: JSON.stringify({ ...data, settings: { ...data.settings, rev } }),
       keepalive,
     })
-    useHarta.setState({ saveError: !response.ok })
-    if (response.ok) useHarta.setState({ lastSavedAt: Date.now() })
+    if (response.status === 409) {
+      useHarta.setState({ conflict: true })
+      return
+    }
+    if (!response.ok) {
+      useHarta.setState({ saveError: true })
+      return
+    }
+    const body = (await response.json()) as { rev?: number }
+    if (typeof body.rev === 'number') rev = body.rev
+    useHarta.setState({ saveError: false, conflict: false })
   } catch {
     useHarta.setState({ saveError: true })
   }
@@ -55,7 +67,7 @@ export const useHarta = create<HartaStore>((set) => ({
   data: EMPTY_DATA,
   status: 'loading',
   saveError: false,
-  lastSavedAt: null,
+  conflict: false,
 
   dispatch: (action) => {
     set((state) => ({ data: reduceHarta(state.data, action) }))
@@ -63,11 +75,13 @@ export const useHarta = create<HartaStore>((set) => ({
   },
 
   reload: async () => {
-    set({ status: 'loading' })
+    set({ status: 'loading', conflict: false, saveError: false })
     try {
       const response = await fetch(`${API_BASE}/api/data`)
       if (!response.ok) throw new Error('read failed')
-      set({ data: (await response.json()) as HartaData, status: 'ready' })
+      const payload = (await response.json()) as HartaData & { settings?: { rev?: number } }
+      rev = payload.settings?.rev ?? 0
+      set({ data: payload, status: 'ready' })
     } catch {
       set({ status: 'error' })
     }

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Box, Callout, Flex, TabNav, Text } from '@radix-ui/themes'
+import { Box, Button, Callout, Flex, TabNav, Text } from '@radix-ui/themes'
 import { fetchGold, isStale } from '../lib/gold'
 import { useHarta } from '../data/store'
 
@@ -12,7 +12,7 @@ const TABS = [
 ]
 
 export default function Layout() {
-  const { data, dispatch, saveError } = useHarta()
+  const { data, dispatch, saveError, conflict, reload } = useHarta()
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -31,9 +31,6 @@ export default function Layout() {
         <Text size="5" weight="bold">
           Harta
         </Text>
-        <Text size="2" color="gray">
-          AD
-        </Text>
       </Flex>
 
       {saveError && (
@@ -44,11 +41,34 @@ export default function Layout() {
         </Callout.Root>
       )}
 
+      {conflict && (
+        <Callout.Root color="red" mb="3">
+          <Callout.Text>
+            <Text as="p" size="2" m="0">
+              Data ini telah diubah di tempat lain. Perubahan terakhir awak tidak disimpan.
+            </Text>
+            <Flex mt="2">
+              <Button size="1" onClick={() => void reload()}>
+                Muat semula
+              </Button>
+            </Flex>
+          </Callout.Text>
+        </Callout.Root>
+      )}
+
       <Outlet />
 
       <TabNav.Root className="bottom-nav" size="2" justify="center">
         {TABS.map((tab) => (
-          <TabNav.Link key={tab.to} asChild active={pathname === tab.to}>
+          <TabNav.Link
+            key={tab.to}
+            asChild
+            active={
+              pathname === tab.to ||
+              (tab.to === '/lagi' &&
+                ['/accounts', '/produk', '/rancang', '/settings', '/bajet'].includes(pathname))
+            }
+          >
             <Link to={tab.to}>{tab.label}</Link>
           </TabNav.Link>
         ))}

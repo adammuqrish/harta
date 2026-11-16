@@ -2,10 +2,11 @@ import { Card, Flex, Heading, Link as RadixLink, Text } from '@radix-ui/themes'
 import { Link } from 'react-router-dom'
 
 const LINKS = [
+  { to: '/bajet', label: 'Bajet & bil', note: 'Had belanja, bil bulanan, pelepasan cukai' },
   { to: '/rancang', label: 'Zakat & matlamat', note: 'Nisab emas, duit tahan berapa lama, sasaran' },
   { to: '/accounts', label: 'Urus akaun', note: 'Tambah, ubah atau arkib akaun' },
   { to: '/produk', label: 'Produk pelaburan', note: 'Apa yang setiap platform jual' },
-  { to: '/settings', label: 'Tetapan', note: 'Harga emas, sandaran, eksport' },
+  { to: '/settings', label: 'Tetapan', note: 'Harga emas, salinan data' },
 ]
 
 export default function More() {

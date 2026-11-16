@@ -105,6 +105,11 @@ describe('reduceHarta', () => {
     expect(reduceHarta(withBill, { type: 'removeBill', id: 'b1' }).bills).toHaveLength(0)
   })
 
+  it('clearBudget removes the row so last month’s limit comes back', () => {
+    const start = { ...EMPTY_DATA, budgets: [{ month: '2026-11', category: 'makan', amount: 0 }] }
+    expect(reduceHarta(start, { type: 'clearBudget', month: '2026-11', category: 'makan' }).budgets).toEqual([])
+  })
+
   it('toggleBillPaid marks a bill paid, then unpaid again', () => {
     const paid = reduceHarta(EMPTY_DATA, { type: 'toggleBillPaid', billId: 'b1', month: '2026-11' })
     expect(paid.billPayments).toEqual([{ billId: 'b1', month: '2026-11' }])

@@ -4,7 +4,6 @@ import {
   Badge,
   Button,
   Card,
-  Checkbox,
   Flex,
   Heading,
   Separator,
@@ -12,23 +11,14 @@ import {
   Text,
   TextField,
 } from '@radix-ui/themes'
+import { Link } from 'react-router-dom'
 import { useHarta } from '../data/store'
-import type { Bill, Transaction, TransactionKind } from '../data/types'
+import type { Transaction, TransactionKind } from '../data/types'
 import { EXPENSE_CATEGORIES, RELIEFS } from '../data/labels'
 import { dateOf, formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
-import {
-  billTotals,
-  budgetLeft,
-  carriedBudgets,
-  incomeInMonth,
-  monthlyBudgetTotal,
-  reliefTotals,
-  savingsRate,
-  spentByCategory,
-  spentInMonth,
-} from '../lib/budget'
+import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
   EXPENSE_CATEGORIES.map((c) => [c.id, c.name]),
@@ -52,13 +42,8 @@ export default function Money() {
   const [note, setNote] = useState('')
   const [date, setDate] = useState(dateOf(new Date()))
   const [relief, setRelief] = useState('none')
-  const [billOpen, setBillOpen] = useState(false)
-  const [billName, setBillName] = useState('')
-  const [billAmount, setBillAmount] = useState('')
-  const [billDay, setBillDay] = useState('1')
-  const [budgetEdits, setBudgetEdits] = useState<Record<string, string>>({})
 
-  const spendable = data.accounts.filter((a) => a.archivedAt === null && a.category !== 'debt')
+  const spendable = data.accounts.filter((a) => a.archivedAt === null)
   const nameOf = (id: string | null) =>
     id === null ? 'Tanpa akaun' : (data.accounts.find((a) => a.id === id)?.name ?? 'Tanpa akaun')
 
@@ -68,18 +53,15 @@ export default function Money() {
   const spent = spentInMonth(data.transactions, month)
   const income = incomeInMonth(data.transactions, month)
   const rate = savingsRate(income, spent)
-  const byCategory = spentByCategory(data.transactions, month)
-  const effectiveBudgets = carriedBudgets(data.budgets, month)
-  const budgetTotal = monthlyBudgetTotal(effectiveBudgets, month)
-  const left = budgetLeft(effectiveBudgets, data.transactions, month)
-  const bills = billTotals(data.bills, data.billPayments, month)
-  const reliefs = reliefTotals(data.transactions, month.slice(0, 4))
-  const reliefTotal = reliefs.reduce((sum, r) => sum + r.spent, 0)
+
+  function changeMonth(next: string) {
+    if (next === '') return
+    setMonth(next)
+  }
 
   function saveTransaction() {
     const value = parseAmount(amount)
     if (value === null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return
-    if (kind !== 'income' && accountId === '') return
     if (kind === 'transfer' && (toAccountId === '' || toAccountId === accountId)) return
 
     const transaction: Transaction = {
@@ -100,111 +82,79 @@ export default function Money() {
     setOpen(false)
   }
 
-  function addBill() {
-    const value = parseAmount(billAmount)
-    const day = Number(billDay)
-    if (!billName.trim() || value === null || !Number.isInteger(day) || day < 1 || day > 31) return
-    const bill: Bill = { id: crypto.randomUUID(), name: billName.trim(), amount: value, dueDay: day }
-    dispatch({ type: 'addBill', bill })
-    setBillName('')
-    setBillAmount('')
-    setBillDay('1')
-    setBillOpen(false)
-  }
-
-  function budgetFor(categoryId: string): string {
-    const edit = budgetEdits[categoryId]
-    if (edit !== undefined) return edit
-    const existing = effectiveBudgets.find((b) => b.category === categoryId)
-    return existing === undefined ? '' : String(existing.amount)
-  }
-
-  function saveBudget(categoryId: string) {
-    const edit = budgetEdits[categoryId]
-    if (edit === undefined) return
-    const value = parseAmount(edit)
-    setBudgetEdits((current) => {
-      const next = { ...current }
-      delete next[categoryId]
-      return next
-    })
-    if (edit.trim() !== '' && value === null) return
-    dispatch({ type: 'setBudget', month, category: categoryId, amount: value ?? 0 })
-  }
-
-  const paidIds = new Set(data.billPayments.filter((p) => p.month === month).map((p) => p.billId))
-  const disabled =
-    parseAmount(amount) === null ||
-    (kind !== 'income' && accountId === '') ||
-    (kind === 'transfer' && (toAccountId === '' || toAccountId === accountId))
+  const canSave =
+    parseAmount(amount) !== null && (kind !== 'transfer' || (toAccountId !== '' && toAccountId !== accountId))
 
   return (
     <>
-      <Heading as="h1" size="5" mb="3">
-        Duit
+      <Heading as="h1" size="7" mb="3">
+        Belanja
       </Heading>
 
-      <Card className="hero">
+      <Card className="hero" mb="3">
         <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-          Boleh belanja lagi
+          Belanja {formatMonth(month)}
         </Text>
-        <Heading size="7" className="num" mt="1">
-          {budgetTotal === 0 ? formatRM(0) : formatRM(left)}
+        <Heading size="8" className="num" mt="1">
+          {formatRM(spent)}
         </Heading>
         <Flex gap="3" mt="2" wrap="wrap">
           <Text size="2" color="gray">
-            Belanja {formatMonth(month)}: {formatRM(spent)}
+            Masuk {formatRM(income)}
           </Text>
-          {budgetTotal > 0 && (
-            <Text size="2" color="gray">
-              Bajet: {formatRM(budgetTotal)}
-            </Text>
-          )}
+          <Text size="2" color={income - spent < 0 ? 'red' : 'jade'}>
+            Tinggal {formatRM(income - spent)}
+          </Text>
         </Flex>
+        {rate !== null && (
+          <Badge color={rate < 0 ? 'red' : 'jade'} variant="soft" mt="2">
+            {(rate * 100).toFixed(1)}% disimpan
+          </Badge>
+        )}
       </Card>
 
-      <Text as="label" size="1" color="gray" style={{ display: 'block', margin: '14px 0' }}>
-        Bulan
+      <Flex justify="between" align="center" gap="3" mb="3" wrap="wrap">
         <TextField.Root
           type="month"
+          size="2"
           value={month}
-          onChange={(e) => setMonth(e.target.value)}
-          style={{ marginTop: 6 }}
+          onChange={(e) => changeMonth(e.target.value)}
+          style={{ width: 190 }}
         />
-      </Text>
-
-      <Flex justify="between" align="center" mb="2">
-        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-          Transaksi {formatMonth(month)}
-        </Text>
-        <Button variant="ghost" size="1" onClick={() => setOpen(!open)}>
-          {open ? 'Tutup' : '+ Transaksi'}
-        </Button>
+        <Flex gap="3" align="center">
+          <Button variant="soft" size="2" asChild>
+            <Link to="/bajet">Bajet & bil</Link>
+          </Button>
+          <Button size="3" onClick={() => setOpen(!open)}>
+            {open ? 'Tutup' : '+ Tambah'}
+          </Button>
+        </Flex>
       </Flex>
 
       {open && (
-        <Card mb="3">
+        <Card size="2" mb="3">
           <Flex direction="column" gap="3">
-            <Text as="label" size="1" color="gray">
+            <Text as="label" size="2" color="gray">
               Jenis
               <Select.Root value={kind} onValueChange={(v) => setKind(v as TransactionKind)}>
                 <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
                 <Select.Content>
-                  <Select.Item value="income">Masuk (pendapatan)</Select.Item>
                   <Select.Item value="expense">Keluar (belanja)</Select.Item>
+                  <Select.Item value="income">Masuk (duit diterima)</Select.Item>
                   <Select.Item value="transfer">Pindah antara akaun</Select.Item>
                 </Select.Content>
               </Select.Root>
             </Text>
 
-            <Text as="label" size="1" color="gray">
-              {kind === 'transfer' ? 'Dari akaun' : kind === 'income' ? 'Masuk ke akaun' : 'Keluar dari akaun'}
-              <Select.Root value={accountId} onValueChange={setAccountId}>
-                <Select.Trigger
-                  style={{ marginTop: 6, width: '100%' }}
-                  placeholder={kind === 'income' ? 'Pilih akaun (pilihan)' : 'Pilih akaun'}
-                />
+            <Text as="label" size="2" color="gray">
+              Akaun (pilihan)
+              <Select.Root
+                value={accountId === '' ? 'none' : accountId}
+                onValueChange={(v) => setAccountId(v === 'none' ? '' : v)}
+              >
+                <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
                 <Select.Content>
+                  <Select.Item value="none">Tiada akaun</Select.Item>
                   {spendable.map((account) => (
                     <Select.Item key={account.id} value={account.id}>
                       {account.name}
@@ -215,10 +165,10 @@ export default function Money() {
             </Text>
 
             {kind === 'transfer' && (
-              <Text as="label" size="1" color="gray">
+              <Text as="label" size="2" color="gray">
                 Ke akaun
                 <Select.Root value={toAccountId} onValueChange={setToAccountId}>
-                  <Select.Trigger style={{ marginTop: 6, width: '100%' }} placeholder="Pilih akaun tujuan" />
+                  <Select.Trigger style={{ marginTop: 6, width: '100%' }} placeholder="Pilih akaun" />
                   <Select.Content>
                     {spendable
                       .filter((account) => account.id !== accountId)
@@ -232,11 +182,12 @@ export default function Money() {
               </Text>
             )}
 
-            <Text as="label" size="1" color="gray">
+            <Text as="label" size="2" color="gray">
               Jumlah (RM)
               <TextField.Root
                 type="number"
                 min="0"
+                size="3"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
@@ -244,10 +195,11 @@ export default function Money() {
               />
             </Text>
 
-            <Text as="label" size="1" color="gray">
+            <Text as="label" size="2" color="gray">
               Tarikh
               <TextField.Root
                 type="date"
+                size="3"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 style={{ marginTop: 6 }}
@@ -256,7 +208,7 @@ export default function Money() {
 
             {kind === 'expense' && (
               <>
-                <Text as="label" size="1" color="gray">
+                <Text as="label" size="2" color="gray">
                   Kategori
                   <Select.Root value={category} onValueChange={setCategory}>
                     <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
@@ -269,7 +221,7 @@ export default function Money() {
                     </Select.Content>
                   </Select.Root>
                 </Text>
-                <Text as="label" size="1" color="gray">
+                <Text as="label" size="2" color="gray">
                   Pelepasan cukai (pilihan)
                   <Select.Root value={relief} onValueChange={setRelief}>
                     <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
@@ -286,27 +238,28 @@ export default function Money() {
               </>
             )}
 
-            <Text as="label" size="1" color="gray">
+            <Text as="label" size="2" color="gray">
               Nota
               <TextField.Root
+                size="3"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder={kind === 'income' ? 'Elaun' : kind === 'transfer' ? 'Pindah ke GO+' : 'Nasi lemak'}
+                placeholder="Nasi lemak"
                 style={{ marginTop: 6 }}
               />
             </Text>
 
-            <Button onClick={saveTransaction} disabled={disabled}>
-              Simpan transaksi
+            <Button size="3" onClick={saveTransaction} disabled={!canSave}>
+              Simpan
             </Button>
           </Flex>
         </Card>
       )}
 
-      <Card mb="4">
+      <Card>
         {monthTransactions.length === 0 && (
-          <Text as="p" size="2" color="gray" m="0">
-            Belum ada transaksi bulan ini.
+          <Text as="p" size="3" color="gray" m="0">
+            Belum ada rekod bulan ini.
           </Text>
         )}
         {monthTransactions.map((transaction, index) => (
@@ -316,13 +269,13 @@ export default function Money() {
               <Badge
                 color={transaction.kind === 'income' ? 'jade' : transaction.kind === 'expense' ? 'amber' : 'blue'}
                 variant="soft"
-                size="1"
-                style={{ width: 66, justifyContent: 'center', flex: 'none' }}
+                size="2"
+                style={{ width: 70, justifyContent: 'center', flex: 'none' }}
               >
                 {KIND_LABEL[transaction.kind]}
               </Badge>
               <Flex direction="column" style={{ flex: 1, minWidth: 0 }}>
-                <Text size="2">
+                <Text size="3">
                   {transaction.note ||
                     (transaction.category ? CATEGORY_NAME[transaction.category] : '') ||
                     KIND_LABEL[transaction.kind]}
@@ -335,10 +288,10 @@ export default function Money() {
                 </Text>
               </Flex>
               <Text
-                size="2"
+                size="3"
                 className="amt"
                 color={transaction.kind === 'income' ? 'jade' : undefined}
-                style={{ minWidth: 92, textAlign: 'right' }}
+                style={{ minWidth: 96, textAlign: 'right' }}
               >
                 {transaction.kind === 'expense' ? '−' : transaction.kind === 'income' ? '+' : ''}
                 {formatRM(transaction.amount)}
@@ -346,15 +299,15 @@ export default function Money() {
               <Button
                 variant="ghost"
                 size="1"
-                aria-label={`Buang transaksi ${transaction.note || KIND_LABEL[transaction.kind]}`}
+                aria-label={`Buang ${transaction.note || KIND_LABEL[transaction.kind]}`}
                 onClick={() => {
                   dispatch({ type: 'removeTransaction', id: transaction.id })
-                  toast('Transaksi dibuang', {
+                  toast('Rekod dibuang', {
                     action: {
                       label: 'Batal',
                       onClick: () => dispatch({ type: 'addTransaction', transaction }),
                     },
-                    duration: 6000,
+                    duration: 15000,
                   })
                 }}
               >
@@ -363,202 +316,8 @@ export default function Money() {
             </Flex>
           </div>
         ))}
-
-        <Separator size="4" my="3" />
-        <Flex justify="between" py="2">
-          <Text size="2" color="gray">
-            Jumlah masuk
-          </Text>
-          <Text size="2" className="amt" color="jade">
-            {formatRM(income)}
-          </Text>
-        </Flex>
-        <Flex justify="between" py="2">
-          <Text size="2" color="gray">
-            Belanja
-          </Text>
-          <Text size="2" className="amt">
-            {formatRM(spent)}
-          </Text>
-        </Flex>
-        <Flex justify="between" py="2">
-          <Text size="2" weight="bold">
-            Tinggal
-          </Text>
-          <Text size="2" weight="bold" className="amt" color={income - spent < 0 ? 'red' : 'jade'}>
-            {formatRM(income - spent)}
-          </Text>
-        </Flex>
-        {rate !== null && (
-          <Badge color={rate < 0 ? 'red' : 'jade'} variant="soft" mt="2">
-            Kadar simpanan {(rate * 100).toFixed(1)}%
-          </Badge>
-        )}
-      </Card>
-
-      <Text
-        as="p"
-        size="1"
-        color="gray"
-        weight="medium"
-        mt="4"
-        mb="1"
-        style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
-      >
-        Bajet bulan ini
-      </Text>
-      <Card>
-        {EXPENSE_CATEGORIES.map((c, index) => {
-          const limit = effectiveBudgets.find((b) => b.category === c.id)?.amount ?? 0
-          const used = byCategory[c.id] ?? 0
-          const over = limit > 0 && used > limit
-          return (
-            <div key={c.id}>
-              {index > 0 && <Separator size="4" />}
-              <Flex justify="between" align="center" gap="3" py="2">
-                <Text size="2" style={{ flex: 1 }}>
-                  {c.name}
-                </Text>
-                <Text size="1" color={over ? 'red' : 'gray'}>
-                  {formatRM(used)}
-                  {limit > 0 ? ` / ${formatRM(limit)}` : ''}
-                </Text>
-                <TextField.Root
-                  type="number"
-                  min="0"
-                  value={budgetFor(c.id)}
-                  onChange={(e) => setBudgetEdits({ ...budgetEdits, [c.id]: e.target.value })}
-                  onBlur={() => saveBudget(c.id)}
-                  placeholder="0.00"
-                  style={{ width: 130, textAlign: 'right' }}
-                />
-              </Flex>
-            </div>
-          )
-        })}
-      </Card>
-
-      <Flex justify="between" align="center" mt="4" mb="2">
-        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-          Bil bulan ini
-        </Text>
-        <Button variant="ghost" size="1" onClick={() => setBillOpen(!billOpen)}>
-          {billOpen ? 'Tutup' : '+ Bil'}
-        </Button>
-      </Flex>
-
-      {billOpen && (
-        <Card mb="3">
-          <Flex direction="column" gap="3">
-            <Text as="label" size="1" color="gray">
-              Nama bil
-              <TextField.Root
-                value={billName}
-                onChange={(e) => setBillName(e.target.value)}
-                placeholder="Internet"
-                style={{ marginTop: 6 }}
-              />
-            </Text>
-            <Text as="label" size="1" color="gray">
-              Jumlah (RM)
-              <TextField.Root
-                type="number"
-                min="0"
-                value={billAmount}
-                onChange={(e) => setBillAmount(e.target.value)}
-                placeholder="120.00"
-                style={{ marginTop: 6 }}
-              />
-            </Text>
-            <Text as="label" size="1" color="gray">
-              Hari bayar
-              <TextField.Root
-                type="number"
-                min="1"
-                max="31"
-                value={billDay}
-                onChange={(e) => setBillDay(e.target.value)}
-                style={{ marginTop: 6 }}
-              />
-            </Text>
-            <Button onClick={addBill} disabled={!billName.trim()}>
-              Simpan bil
-            </Button>
-          </Flex>
-        </Card>
-      )}
-
-      {data.bills.length === 0 && !billOpen && (
-        <Text as="p" size="2" color="gray">
-          Belum ada bil tetap.
-        </Text>
-      )}
-      {data.bills.map((bill) => (
-        <Flex key={bill.id} justify="between" align="center" gap="3" py="2">
-          <Text as="label" size="2" style={{ flex: 1 }}>
-            <Flex gap="2" align="center">
-              <Checkbox
-                aria-label={`Tandakan ${bill.name} sudah dibayar`}
-                checked={paidIds.has(bill.id)}
-                onCheckedChange={() => dispatch({ type: 'toggleBillPaid', billId: bill.id, month })}
-              />
-              {bill.name}
-              <Text size="1" color="gray">
-                · hari {bill.dueDay}
-              </Text>
-            </Flex>
-          </Text>
-          <Text size="2" className="amt" color={paidIds.has(bill.id) ? 'gray' : undefined}>
-            {formatRM(bill.amount)}
-          </Text>
-          <Button
-            variant="ghost"
-            size="1"
-            aria-label={`Buang bil ${bill.name}`}
-            onClick={() => dispatch({ type: 'removeBill', id: bill.id })}
-          >
-            ×
-          </Button>
-        </Flex>
-      ))}
-      {data.bills.length > 0 && (
-        <Text as="p" size="2" color="gray">
-          Belum bayar: {formatRM(bills.unpaid)} daripada {formatRM(bills.total)}
-        </Text>
-      )}
-
-      <Text
-        as="p"
-        size="1"
-        color="gray"
-        weight="medium"
-        mt="4"
-        mb="1"
-        style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
-      >
-        Pelepasan cukai {month.slice(0, 4)}
-      </Text>
-      <Card>
-        <Text size="1" color="gray" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-          Jumlah terkumpul
-        </Text>
-        <Heading size="5" className="num" mt="1">
-          {formatRM(reliefTotal)}
-        </Heading>
-        {reliefs.map((reliefRow) => (
-          <Flex key={reliefRow.id} justify="between" py="2">
-            <Text size="2" color="gray">
-              {reliefRow.name}
-            </Text>
-            <Text size="2" className="amt" color={reliefRow.spent > 0 ? undefined : 'gray'}>
-              {formatRM(reliefRow.spent)} / {formatRM(reliefRow.cap)}
-            </Text>
-          </Flex>
-        ))}
-        <Text as="p" size="1" color="gray" mb="0">
-          Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.
-        </Text>
       </Card>
     </>
   )
 }
+

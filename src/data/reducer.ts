@@ -11,6 +11,7 @@ export type Action =
   | { type: 'addTransaction'; transaction: Transaction }
   | { type: 'removeTransaction'; id: string }
   | { type: 'setBudget'; month: string; category: string; amount: number }
+  | { type: 'clearBudget'; month: string; category: string }
   | { type: 'addBill'; bill: Bill }
   | { type: 'removeBill'; id: string }
   | { type: 'toggleBillPaid'; billId: string; month: string }
@@ -63,6 +64,13 @@ export function reduceHarta(data: HartaData, action: Action): HartaData {
         budgets: [...budgets, { month: action.month, category: action.category, amount: action.amount }],
       }
     }
+    case 'clearBudget':
+      return {
+        ...data,
+        budgets: data.budgets.filter(
+          (b) => !(b.month === action.month && b.category === action.category),
+        ),
+      }
     case 'addBill':
       return { ...data, bills: [...data.bills, action.bill] }
     case 'removeBill':

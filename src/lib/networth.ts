@@ -1,4 +1,4 @@
-import type { Account, Category, HartaData } from '../data/types'
+import type { Account, HartaData } from '../data/types'
 import { prevMonth } from './months'
 
 // Balances are only ever what the owner typed. Transactions belong to the spending module
@@ -14,11 +14,7 @@ export function accountValue(data: HartaData, account: Account, month: string): 
 }
 
 export function lastUpdated(data: HartaData): string | null {
-  let latest: string | null = null
-  for (const b of data.balances) {
-    if (latest === null || b.month > latest) latest = b.month
-  }
-  return latest
+  return latestMonth(data)
 }
 
 export function networthAt(data: HartaData, month: string): number {
@@ -57,11 +53,4 @@ export function monthOverMonth(data: HartaData, month: string): number | null {
   return networthAt(data, month) - networthAt(data, previous)
 }
 
-export function categoryTotals(data: HartaData, month: string): Record<Category, number> {
-  const totals: Record<Category, number> = { retirement: 0, fund: 0, cash: 0, debt: 0 }
-  for (const account of data.accounts) {
-    const value = accountValue(data, account, month)
-    totals[account.category] += account.category === 'debt' ? -value : value
-  }
-  return totals
-}
+

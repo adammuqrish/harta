@@ -19,7 +19,7 @@ export interface Goal {
   id: string
   name: string
   target: number
-  targetDate: string
+  targetDate: string | null
 }
 
 export type TransactionKind = 'income' | 'expense' | 'transfer'

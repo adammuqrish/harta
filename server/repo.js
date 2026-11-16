@@ -38,7 +38,7 @@ export async function readData() {
       monthlySpend: s.monthly_spend ?? 0,
       haulStart: toDate(s.haul_start),
       lastExportAt: toIso(s.last_export_at),
-      payDay: s.pay_day ?? 1,
+      rev: s.rev ?? 0,
     },
     accounts: accounts.map((a) => ({
       id: a.id,
@@ -81,8 +81,19 @@ export async function readData() {
 export async function writeData(data) {
   const connection = await pool.getConnection()
   const { settings = {} } = data
+  const expectedRev = settings.rev ?? 0
   try {
     await connection.beginTransaction()
+
+    // fail fast if another tab saved after this one loaded
+    const [guard] = await connection.query(
+      'update settings set rev = rev + 1 where id = 1 and rev = ?',
+      [expectedRev],
+    )
+    if (guard.affectedRows === 0) {
+      await connection.rollback()
+      return { stale: true, rev: expectedRev }
+    }
 
     await connection.query('delete from bill_payments')
     await connection.query('delete from bills')
@@ -143,18 +154,18 @@ export async function writeData(data) {
     }
 
     await connection.query(
-      'update settings set gold_per_gram = ?, gold_fetched_at = ?, monthly_spend = ?, haul_start = ?, last_export_at = ?, pay_day = ? where id = 1',
+      'update settings set gold_per_gram = ?, gold_fetched_at = ?, monthly_spend = ?, haul_start = ?, last_export_at = ? where id = 1',
       [
         settings.goldPerGram ?? null,
         settings.goldFetchedAt ? new Date(settings.goldFetchedAt) : null,
         settings.monthlySpend ?? 0,
         settings.haulStart ?? null,
         settings.lastExportAt ? new Date(settings.lastExportAt) : null,
-        settings.payDay ?? 1,
       ],
     )
 
     await connection.commit()
+    return { stale: false, rev: expectedRev + 1 }
   } catch (error) {
     await connection.rollback()
     throw error
