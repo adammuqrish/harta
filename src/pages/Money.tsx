@@ -19,6 +19,7 @@ import { dateOf, formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
+import { isBillTransaction } from '../lib/bills'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
   EXPENSE_CATEGORIES.map((c) => [c.id, c.name]),
@@ -296,23 +297,25 @@ export default function Money() {
                 {transaction.kind === 'expense' ? '−' : transaction.kind === 'income' ? '+' : ''}
                 {formatRM(transaction.amount)}
               </Text>
-              <Button
-                variant="ghost"
-                size="1"
-                aria-label={`Buang ${transaction.note || KIND_LABEL[transaction.kind]}`}
-                onClick={() => {
-                  dispatch({ type: 'removeTransaction', id: transaction.id })
-                  toast('Rekod dibuang', {
-                    action: {
-                      label: 'Batal',
-                      onClick: () => dispatch({ type: 'addTransaction', transaction }),
-                    },
-                    duration: 15000,
-                  })
-                }}
-              >
-                ×
-              </Button>
+              {!isBillTransaction(transaction.id) && (
+                <Button
+                  variant="ghost"
+                  size="1"
+                  aria-label={`Buang ${transaction.note || KIND_LABEL[transaction.kind]}`}
+                  onClick={() => {
+                    dispatch({ type: 'removeTransaction', id: transaction.id })
+                    toast('Rekod dibuang', {
+                      action: {
+                        label: 'Batal',
+                        onClick: () => dispatch({ type: 'addTransaction', transaction }),
+                      },
+                      duration: 15000,
+                    })
+                  }}
+                >
+                  ×
+                </Button>
+              )}
             </Flex>
           </div>
         ))}

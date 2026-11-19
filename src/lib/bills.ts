@@ -20,9 +20,18 @@ export function billTransaction(bill: Bill, month: string): Transaction {
   }
 }
 
-// old ticks and imported data have no transaction, so fill them in on load
+export function isBillTransaction(id: string): boolean {
+  return id.startsWith('bill-')
+}
+
+// imported data may carry bill rows without a tick, or ticks without a row
 export function reconcileBillTransactions(data: HartaData): HartaData {
-  const transactions = [...data.transactions]
+  const paidIds = new Set(
+    data.billPayments.map((p) => billTransactionId(p.billId, p.month)),
+  )
+  const transactions = data.transactions.filter(
+    (t) => !isBillTransaction(t.id) || paidIds.has(t.id),
+  )
   const known = new Set(transactions.map((t) => t.id))
   for (const payment of data.billPayments) {
     const bill = data.bills.find((b) => b.id === payment.billId)

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_DATA } from '../data/types'
 import type { Bill, BillPayment } from '../data/types'
-import { billTransaction, billTransactionId, reconcileBillTransactions } from './bills'
+import {
+  billTransaction,
+  billTransactionId,
+  isBillTransaction,
+  reconcileBillTransactions,
+} from './bills'
 
 const internet: Bill = { id: 'b1', name: 'Internet', amount: 120, dueDay: 5 }
 const endOfMonth: Bill = { id: 'b2', name: 'Sewa', amount: 900, dueDay: 31 }
@@ -49,5 +54,22 @@ describe('bills', () => {
       transactions: [t],
     })
     expect(out.transactions).toEqual([t])
+  })
+
+  it('drops a bill transaction that has no matching paid tick', () => {
+    const orphan = billTransaction(internet, '2026-11')
+    const manual = { ...orphan, id: 't1', note: 'Nasi' }
+    const out = reconcileBillTransactions({
+      ...EMPTY_DATA,
+      bills: [internet],
+      billPayments: [],
+      transactions: [orphan, manual],
+    })
+    expect(out.transactions.map((t) => t.id)).toEqual(['t1'])
+  })
+
+  it('recognises generated transactions so they cannot be deleted by hand', () => {
+    expect(isBillTransaction('bill-b1-2026-11')).toBe(true)
+    expect(isBillTransaction('t1')).toBe(false)
   })
 })
