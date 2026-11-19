@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { EMPTY_DATA } from './types'
 import type { HartaData } from './types'
 import { reduceHarta, type Action } from './reducer'
+import { reconcileBillTransactions } from '../lib/bills'
 
 export const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 
@@ -81,7 +82,7 @@ export const useHarta = create<HartaStore>((set) => ({
       if (!response.ok) throw new Error('read failed')
       const payload = (await response.json()) as HartaData & { settings?: { rev?: number } }
       rev = payload.settings?.rev ?? 0
-      set({ data: payload, status: 'ready' })
+      set({ data: reconcileBillTransactions(payload), status: 'ready' })
     } catch {
       set({ status: 'error' })
     }
