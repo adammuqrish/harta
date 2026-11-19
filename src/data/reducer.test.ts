@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EMPTY_DATA } from './types'
 import type { Account, Transaction } from './types'
 import { reduceHarta } from './reducer'
+import { spentInMonth } from '../lib/budget'
 
 const acc: Account = { id: 'a1', name: 'KWSP', category: 'retirement', liquid: false, zakat: true, archivedAt: null }
 
@@ -110,10 +111,37 @@ describe('reduceHarta', () => {
     expect(reduceHarta(start, { type: 'clearBudget', month: '2026-11', category: 'makan' }).budgets).toEqual([])
   })
 
-  it('toggleBillPaid marks a bill paid, then unpaid again', () => {
-    const paid = reduceHarta(EMPTY_DATA, { type: 'toggleBillPaid', billId: 'b1', month: '2026-11' })
+  const withInternet = {
+    ...EMPTY_DATA,
+    bills: [{ id: 'b1', name: 'Internet', amount: 120, dueDay: 5 }],
+  }
+
+  it('ticking a bill adds its transaction to spending', () => {
+    const paid = reduceHarta(withInternet, { type: 'toggleBillPaid', billId: 'b1', month: '2026-11' })
     expect(paid.billPayments).toEqual([{ billId: 'b1', month: '2026-11' }])
-    const unpaid = reduceHarta(paid, { type: 'toggleBillPaid', billId: 'b1', month: '2026-11' })
-    expect(unpaid.billPayments).toHaveLength(0)
+    expect(paid.transactions.map((t) => t.id)).toEqual(['bill-b1-2026-11'])
+    expect(spentInMonth(paid.transactions, '2026-11')).toBe(120)
+  })
+
+  it('unticking a bill removes only that month’s transaction', () => {
+    const both = reduceHarta(
+      reduceHarta(withInternet, { type: 'toggleBillPaid', billId: 'b1', month: '2026-11' }),
+      { type: 'toggleBillPaid', billId: 'b1', month: '2026-12' },
+    )
+    expect(both.transactions).toHaveLength(2)
+    const unpaid = reduceHarta(both, { type: 'toggleBillPaid', billId: 'b1', month: '2026-11' })
+    expect(unpaid.transactions.map((t) => t.id)).toEqual(['bill-b1-2026-12'])
+    expect(spentInMonth(unpaid.transactions, '2026-11')).toBe(0)
+    expect(spentInMonth(unpaid.transactions, '2026-12')).toBe(120)
+  })
+
+  it('removing a bill removes all transactions it generated', () => {
+    const paid = reduceHarta(
+      reduceHarta(withInternet, { type: 'toggleBillPaid', billId: 'b1', month: '2026-11' }),
+      { type: 'toggleBillPaid', billId: 'b1', month: '2026-12' },
+    )
+    const removed = reduceHarta(paid, { type: 'removeBill', id: 'b1' })
+    expect(removed.transactions).toEqual([])
+    expect(removed.billPayments).toEqual([])
   })
 })

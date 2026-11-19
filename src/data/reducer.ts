@@ -1,4 +1,5 @@
 import type { Account, Bill, Goal, HartaData, Settings, Transaction } from './types'
+import { billTransaction, billTransactionId } from '../lib/bills'
 
 export type Action =
   | { type: 'setBalance'; accountId: string; month: string; amount: number }
@@ -78,18 +79,28 @@ export function reduceHarta(data: HartaData, action: Action): HartaData {
         ...data,
         bills: data.bills.filter((b) => b.id !== action.id),
         billPayments: data.billPayments.filter((p) => p.billId !== action.id),
+        transactions: data.transactions.filter((t) => !t.id.startsWith(`bill-${action.id}-`)),
       }
     case 'toggleBillPaid': {
       const exists = data.billPayments.some(
         (p) => p.billId === action.billId && p.month === action.month,
       )
+      const id = billTransactionId(action.billId, action.month)
+      if (exists) {
+        return {
+          ...data,
+          billPayments: data.billPayments.filter(
+            (p) => !(p.billId === action.billId && p.month === action.month),
+          ),
+          transactions: data.transactions.filter((t) => t.id !== id),
+        }
+      }
+      const bill = data.bills.find((b) => b.id === action.billId)
       return {
         ...data,
-        billPayments: exists
-          ? data.billPayments.filter(
-              (p) => !(p.billId === action.billId && p.month === action.month),
-            )
-          : [...data.billPayments, { billId: action.billId, month: action.month }],
+        billPayments: [...data.billPayments, { billId: action.billId, month: action.month }],
+        transactions:
+          bill === undefined ? data.transactions : [...data.transactions, billTransaction(bill, action.month)],
       }
     }
     case 'replaceAll':
