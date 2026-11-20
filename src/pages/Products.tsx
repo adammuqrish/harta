@@ -4,6 +4,7 @@ import { KIND_LABEL, PLATFORMS, PRODUCTS } from '../data/products'
 import { API_BASE, useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatRM } from '../lib/money'
+import SectionLabel from '../components/SectionLabel'
 
 interface FundPrice {
   code: string
@@ -55,11 +56,14 @@ export default function Products() {
 
   return (
     <>
-      <Flex justify="between" align="center" mb="2">
-        <Heading as="h1" size="5" m="0">
+      <Flex direction="column" gap="2" mb="2">
+        <Heading as="h1" size="7" m="0">
           Produk
         </Heading>
-        <Button variant="soft" size="1" onClick={refresh} disabled={refreshing}>
+        <div className="rule" aria-hidden="true" />
+      </Flex>
+      <Flex justify="end" mb="2">
+        <Button variant="soft" size="2" onClick={refresh} disabled={refreshing}>
           {refreshing ? 'Mengambil...' : 'Ambil harga'}
         </Button>
       </Flex>
@@ -71,17 +75,9 @@ export default function Products() {
 
       {PLATFORMS.map((platform) => (
         <div key={platform}>
-          <Text
-            as="p"
-            size="1"
-            color="gray"
-            weight="medium"
-            mt="4"
-            mb="1"
-            style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
-          >
-            {platform}
-          </Text>
+          <div style={{ marginTop: 16, marginBottom: 8 }}>
+            <SectionLabel>{platform}</SectionLabel>
+          </div>
           {PRODUCTS.filter((product) => product.platform === platform).map((product) => {
             const account = product.accountId
               ? data.accounts.find((a) => a.id === product.accountId)

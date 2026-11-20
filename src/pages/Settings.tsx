@@ -9,9 +9,12 @@ import { dateOf } from '../lib/months'
 
 function Label({ children }: { children: string }) {
   return (
-    <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-      {children}
-    </Text>
+    <Flex align="center" gap="2">
+      <div className="rule-sm" aria-hidden="true" />
+      <Text size="2" color="gray" weight="medium">
+        {children}
+      </Text>
+    </Flex>
   )
 }
 
@@ -72,9 +75,10 @@ export default function Settings() {
 
   return (
     <>
-      <Heading as="h1" size="5" mb="3">
+      <Heading as="h1" size="7" mb="2">
         Tetapan
       </Heading>
+      <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
 
       <Card mb="4">
         <Label>Harga emas</Label>
@@ -110,8 +114,7 @@ export default function Settings() {
       <Card>
         <Label>Sandaran</Label>
         <Text as="p" size="2" color="gray">
-          Data disimpan dalam MySQL. Sandaran database guna <code>mysqldump</code>, atau muat turun
-          fail <code>json</code> di sini.
+          Data disimpan di komputer ini. Muat turun salinan di sini bila-bila masa.
         </Text>
         <Flex gap="3" wrap="wrap" mt="3">
           <Button onClick={exportData}>Eksport JSON</Button>

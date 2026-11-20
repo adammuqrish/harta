@@ -16,7 +16,7 @@ export function monthsToTarget(current: number, target: number, growth: number):
 
 export function goalProgress(current: number, target: number): number {
   if (target <= 0) return 0
-  return Math.min(1, current / target)
+  return Math.max(0, Math.min(1, current / target))
 }
 
 export function projectedMonth(from: string, months: number): string {

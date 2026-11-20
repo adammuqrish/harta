@@ -6,7 +6,6 @@ import { parseAmount } from '../lib/amounts'
 import { accountValue } from '../lib/networth'
 import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
-import Dot from '../components/Dot'
 
 export default function Update() {
   const { data, dispatch } = useHarta()
@@ -64,6 +63,7 @@ export default function Update() {
       <Heading as="h1" size="7" mb="2">
         Kemas kini baki
       </Heading>
+      <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
       <Text as="p" size="3" color="gray" mb="4">
         Taip baki baru untuk akaun yang berubah. Yang tak diisi kekal macam bulan lepas.
       </Text>
@@ -85,10 +85,7 @@ export default function Update() {
             {index > 0 && <Separator size="4" />}
             <div className="balance-row">
               <Flex direction="column" gap="1">
-                <Flex gap="2" align="center">
-                  <Dot category={account.category} />
-                  <Text size="3">{account.name}</Text>
-                </Flex>
+                <Text size="3">{account.name}</Text>
                 <Text size="2" color="gray">
                   {data.balances.some(
                     (b) => b.accountId === account.id && b.month <= prevMonth(month),

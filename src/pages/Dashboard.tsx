@@ -15,31 +15,10 @@ import { formatRM } from '../lib/money'
 import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import NetworthChart from '../components/NetworthChart'
 import BackupBanner from '../components/BackupBanner'
+import SectionLabel from '../components/SectionLabel'
 
 export default function Dashboard() {
-  const { data, status, reload } = useHarta()
-
-  if (status === 'loading') {
-    return (
-      <Text size="3" color="gray">
-        Sedang memuat data...
-      </Text>
-    )
-  }
-
-  if (status === 'error') {
-    return (
-      <Callout.Root color="red">
-        <Callout.Text>
-          Data tak dapat dimuat.{' '}
-          <Button variant="soft" size="1" onClick={() => void reload()}>
-            Cuba lagi
-          </Button>
-        </Callout.Text>
-      </Callout.Root>
-    )
-  }
-
+  const { data } = useHarta()
   const month = lastUpdated(data)
 
   if (month === null) {
@@ -125,12 +104,9 @@ export default function Dashboard() {
           if (accounts.length === 0) return null
           return (
             <div key={category}>
-              <Flex align="center" gap="2" mt="4" mb="2" className="section-label">
-                <div className="rule-sm" aria-hidden="true" />
-                <Text size="2" color="gray" weight="medium">
-                  {CATEGORY_LABEL[category]}
-                </Text>
-              </Flex>
+              <div className="section-label" style={{ marginTop: 16, marginBottom: 8 }}>
+                <SectionLabel>{CATEGORY_LABEL[category]}</SectionLabel>
+              </div>
               <Card size="1">
                 {accounts.map((account, index) => (
                   <div key={account.id}>

@@ -1,6 +1,7 @@
 import type { HartaData } from '../data/types'
 import { accountValue } from './networth'
 import { liquidTotal, runwayMonths } from './runway'
+import { formatRM } from './money'
 
 export type CheckLevel = 'ok' | 'info' | 'warning'
 
@@ -58,7 +59,7 @@ export function checkup(data: HartaData, month: string, monthlySpend: number): F
       id: 'debt',
       level: 'warning',
       title: 'Hutang lebih besar daripada duit boleh cair',
-      detail: `Hutang RM ${debt.toFixed(2)} berbanding duit boleh cair RM ${liquid.toFixed(2)}.`,
+      detail: `Hutang ${formatRM(debt)} berbanding duit boleh cair ${formatRM(liquid)}.`,
     })
   }
 
@@ -70,7 +71,7 @@ export function checkup(data: HartaData, month: string, monthlySpend: number): F
       id: 'variety',
       level: 'info',
       title: 'Jenis aset sedikit',
-      detail: `Aset awak duduk dalam ${kinds.size} jenis. Kiraharta tak cadang apa-apa; ini cuma kiraan.`,
+      detail: `Aset awak duduk dalam ${kinds.size} jenis. Harta tak cadang apa-apa; ini cuma kiraan.`,
     })
   }
 

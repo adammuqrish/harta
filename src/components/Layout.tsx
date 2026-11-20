@@ -36,7 +36,7 @@ export default function Layout() {
       {saveError && (
         <Callout.Root color="amber" mb="3">
           <Callout.Text>
-            Data terakhir tak dapat disimpan ke database. Pastikan MySQL dan API masih hidup.
+            Data terakhir tak dapat disimpan. Sambungan ke penyimpanan terganggu.
           </Callout.Text>
         </Callout.Root>
       )}
@@ -45,7 +45,7 @@ export default function Layout() {
         <Callout.Root color="red" mb="3">
           <Callout.Text>
             <Text as="p" size="2" m="0">
-              Data ini telah diubah di tempat lain. Perubahan terakhir awak tidak disimpan.
+              Data ini telah diubah di tempat lain. Perubahan terakhir awak tak disimpan.
             </Text>
             <Flex mt="2">
               <Button size="1" onClick={() => void reload()}>

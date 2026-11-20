@@ -34,6 +34,10 @@ describe('goals', () => {
     expect(goalProgress(500, 2000)).toBe(0.25)
   })
 
+  it('never reports negative progress when wealth is below zero', () => {
+    expect(goalProgress(-1000, 2000)).toBe(0)
+  })
+
   it('projects forward across a year', () => {
     expect(projectedMonth('2026-11', 3)).toBe('2027-02')
   })

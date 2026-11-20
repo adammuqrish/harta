@@ -82,9 +82,10 @@ export default function Budget() {
 
   return (
     <>
-      <Heading as="h1" size="7" mb="3">
+      <Heading as="h1" size="7" mb="2">
         Bajet & bil
       </Heading>
+      <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
 
       <Text as="label" size="2" color="gray" style={{ display: 'block', marginBottom: 16 }}>
         Bulan

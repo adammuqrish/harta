@@ -12,9 +12,10 @@ const LINKS = [
 export default function More() {
   return (
     <>
-      <Heading as="h1" size="7" mb="3">
+      <Heading as="h1" size="7" mb="2">
         Lagi
       </Heading>
+      <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
 
       {LINKS.map((link) => (
         <Card key={link.to} size="2" mb="3">
@@ -29,7 +30,7 @@ export default function More() {
 
       <Flex justify="center" mt="4">
         <Text size="1" color="gray">
-          Harta — alat rekod peribadi, bukan nasihat kewangan
+          Harta ialah alat rekod peribadi, bukan nasihat kewangan
         </Text>
       </Flex>
     </>

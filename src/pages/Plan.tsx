@@ -21,6 +21,7 @@ import { monthlyGrowth, monthsToTarget, goalProgress, projectedMonth } from '../
 import { fireNumber, liquidTotal, runwayMonths } from '../lib/runway'
 import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import { checkup } from '../lib/checkup'
+import SectionLabel from '../components/SectionLabel'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -103,14 +104,13 @@ export default function Plan() {
 
   return (
     <>
-      <Heading as="h1" size="5" mb="3">
+      <Heading as="h1" size="7" mb="2">
         Rancang
       </Heading>
+      <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
 
       <Card mb="4">
-        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-          Semakan
-        </Text>
+        <SectionLabel>Semakan</SectionLabel>
         {checkup(data, month, spend).map((finding) => (
           <Flex key={finding.id} direction="column" mt="2">
             <Text
@@ -131,9 +131,7 @@ export default function Plan() {
       </Card>
 
       <Card mb="4">
-        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-          Kalkulator zakat
-        </Text>
+        <SectionLabel>Kalkulator zakat</SectionLabel>
         {nisabValue === null ? (
           <Text as="p" size="2" color="gray">
             Harga emas belum ada.{' '}
@@ -180,9 +178,7 @@ export default function Plan() {
       </Card>
 
       <Card mb="4">
-        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-          Berapa lama duit tahan
-        </Text>
+        <SectionLabel>Berapa lama duit tahan</SectionLabel>
         <Heading size="5" className="num" mt="1">
           {months === null ? 'Isi belanja' : `${months.toFixed(1)} bulan`}
         </Heading>
@@ -222,9 +218,7 @@ export default function Plan() {
 
       <Card>
         <Flex justify="between" align="center">
-          <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-            Matlamat
-          </Text>
+          <SectionLabel>Matlamat</SectionLabel>
           <Button variant="ghost" size="1" onClick={() => setGoalOpen(!goalOpen)}>
             {goalOpen ? 'Tutup' : 'Tambah'}
           </Button>

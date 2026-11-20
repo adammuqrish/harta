@@ -20,6 +20,7 @@ import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 import { isBillTransaction } from '../lib/bills'
+import SectionLabel from '../components/SectionLabel'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
   EXPENSE_CATEGORIES.map((c) => [c.id, c.name]),
@@ -88,14 +89,13 @@ export default function Money() {
 
   return (
     <>
-      <Heading as="h1" size="7" mb="3">
+      <Heading as="h1" size="7" mb="2">
         Belanja
       </Heading>
+      <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
 
       <Card className="hero" mb="3">
-        <Text size="1" color="gray" weight="medium" style={{ textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-          Belanja {formatMonth(month)}
-        </Text>
+        <SectionLabel>Belanja {formatMonth(month)}</SectionLabel>
         <Heading size="8" className="num" mt="1">
           {formatRM(spent)}
         </Heading>

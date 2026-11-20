@@ -33,9 +33,9 @@ export default function App() {
       <Box className="page">
         <Callout.Root color="red">
           <Callout.Text>
-            <Text weight="bold">Tak dapat sambung ke database.</Text>
+            <Text weight="bold">Tak dapat sambung ke penyimpanan data.</Text>
             <Text as="p" size="2">
-              Pastikan MySQL dan API hidup, kemudian cuba lagi.
+              Semak sambungan, kemudian cuba lagi.
             </Text>
             <Flex mt="2">
               <Button onClick={reload}>Cuba lagi</Button>

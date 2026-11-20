@@ -61,6 +61,16 @@ describe('checkup', () => {
     expect(checkup(d, '2026-11', 100).find((f) => f.id === 'debt')?.level).toBe('warning')
   })
 
+  it('writes money with thousand separators in the debt note', () => {
+    const d = data([versa, car], [
+      { accountId: 'v', amount: 11811.63 },
+      { accountId: 'c', amount: 24068.9 },
+    ])
+    const detail = checkup(d, '2026-11', 100).find((f) => f.id === 'debt')?.detail
+    expect(detail).toContain('RM 24,068.90')
+    expect(detail).toContain('RM 11,811.63')
+  })
+
   it('notes when everything sits in one asset type', () => {
     const d = data([versa], [{ accountId: 'v', amount: 3000 }])
     expect(checkup(d, '2026-11', 100).find((f) => f.id === 'variety')?.level).toBe('info')

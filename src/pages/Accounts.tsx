@@ -20,7 +20,7 @@ import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import type { Account, Category } from '../data/types'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
-import Dot from '../components/Dot'
+import SectionLabel from '../components/SectionLabel'
 
 interface Form {
   id: string | null
@@ -108,10 +108,13 @@ export default function Accounts() {
 
   return (
     <>
-      <Flex justify="between" align="center" mb="3">
-        <Heading as="h1" size="5" m="0">
+      <Flex direction="column" gap="2" mb="3">
+        <Heading as="h1" size="7" m="0">
           Akaun
         </Heading>
+        <div className="rule" aria-hidden="true" />
+      </Flex>
+      <Flex justify="end" mb="3">
         <Flex gap="3" align="center">
           <RadixLink asChild size="2">
             <Link to="/produk">Produk</Link>
@@ -244,18 +247,9 @@ export default function Accounts() {
           if (accounts.length === 0) return null
           return (
             <div key={category}>
-              <Text
-                as="p"
-                size="1"
-                color="gray"
-                weight="medium"
-                mt="4"
-                mb="1"
-                className="section-label"
-                style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
-              >
-                {CATEGORY_LABEL[category]}
-              </Text>
+              <div className="section-label" style={{ marginTop: 16, marginBottom: 8 }}>
+                <SectionLabel>{CATEGORY_LABEL[category]}</SectionLabel>
+              </div>
               <Card size="1">
                 {accounts.map((account, index) => (
                   <div key={account.id}>
@@ -272,10 +266,7 @@ export default function Accounts() {
                         color: 'var(--gray-12)',
                       }}
                     >
-                      <Flex gap="2" align="center">
-                        <Dot category={account.category} />
-                        <Text size="3">{account.name}</Text>
-                      </Flex>
+                      <Text size="3">{account.name}</Text>
                       <Text size="3" className="amt">
                         {formatRM(accountValue(data, account, month))}
                       </Text>
@@ -299,24 +290,24 @@ export default function Accounts() {
       <details>
         <summary>
           <Text size="2" color="gray">
-            Cara tahu nombor yang betul
+            Buka: cara tahu nombor yang betul
           </Text>
         </summary>
         <Flex direction="column" gap="2" mt="2">
           <Text as="p" size="2" color="gray" m="0">
-            <strong>KWSP</strong> — buka i-Akaun, tab Simpanan. Ambil jumlah simpanan pekerja dan
+            <strong>KWSP:</strong> buka i-Akaun, tab Simpanan. Ambil jumlah simpanan pekerja dan
             majikan, bukan hanya caruman bulan ini.
           </Text>
           <Text as="p" size="2" color="gray" m="0">
-            <strong>ASNB / ASB</strong> — buka myASNB, ambil Jumlah Pelaburan (bukan keuntungan tahun
+            <strong>ASNB / ASB:</strong> buka myASNB, ambil Jumlah Pelaburan (bukan keuntungan tahun
             itu).
           </Text>
           <Text as="p" size="2" color="gray" m="0">
-            <strong>Tunai dan e-dompet</strong> — baki dalam app bank, Versa, ShopeePay Money+, TNG GO+
+            <strong>Tunai dan e-dompet:</strong> baki dalam app bank, Versa, ShopeePay Money+, TNG GO+
             pada hari yang sama setiap bulan.
           </Text>
           <Text as="p" size="2" color="gray" m="0">
-            <strong>Hutang</strong> — baki pinjaman yang tinggal, bukan jumlah asal. Ambil dari
+            <strong>Hutang:</strong> baki pinjaman yang tinggal, bukan jumlah asal. Ambil dari
             penyata bulanan.
           </Text>
         </Flex>
@@ -324,25 +315,14 @@ export default function Accounts() {
 
       {archived.length > 0 && (
         <>
-          <Text
-            as="p"
-            size="1"
-            color="gray"
-            weight="medium"
-            mt="4"
-            mb="1"
-            style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
-          >
-            Diarkib
-          </Text>
+          <div style={{ marginTop: 16, marginBottom: 8 }}>
+            <SectionLabel>Diarkib</SectionLabel>
+          </div>
           {archived.map((account) => (
             <Flex key={account.id} justify="between" align="center" py="3">
-              <Flex gap="2" align="center">
-                <Dot category="archived" />
-                <Text size="2" color="gray">
-                  {account.name} · {account.archivedAt}
-                </Text>
-              </Flex>
+              <Text size="2" color="gray">
+                {account.name} · {account.archivedAt}
+              </Text>
               <Button
                 variant="ghost"
                 size="1"
