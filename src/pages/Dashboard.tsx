@@ -1,4 +1,4 @@
-import { Callout, Card, Flex, Heading, Link as RadixLink, Text } from '@radix-ui/themes'
+import { Button, Callout, Card, Flex, Heading, Link as RadixLink, Text } from '@radix-ui/themes'
 import { Link } from 'react-router-dom'
 import { useHarta } from '../data/store'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
@@ -15,10 +15,31 @@ import { formatRM } from '../lib/money'
 import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import NetworthChart from '../components/NetworthChart'
 import BackupBanner from '../components/BackupBanner'
-import Dot from '../components/Dot'
 
 export default function Dashboard() {
-  const { data } = useHarta()
+  const { data, status, reload } = useHarta()
+
+  if (status === 'loading') {
+    return (
+      <Text size="3" color="gray">
+        Sedang memuat data...
+      </Text>
+    )
+  }
+
+  if (status === 'error') {
+    return (
+      <Callout.Root color="red">
+        <Callout.Text>
+          Data tak dapat dimuat.{' '}
+          <Button variant="soft" size="1" onClick={() => void reload()}>
+            Cuba lagi
+          </Button>
+        </Callout.Text>
+      </Callout.Root>
+    )
+  }
+
   const month = lastUpdated(data)
 
   if (month === null) {
@@ -59,32 +80,30 @@ export default function Dashboard() {
         </Callout.Root>
       )}
 
-      <Heading as="h1" size="7" mb="1">
-        Wang saya sekarang
-      </Heading>
-      <Text as="p" size="2" color="gray" mb="3">
-        Ikut baki yang awak taip setiap bulan. Belanja tidak mengubahnya.
-      </Text>
+      <Flex direction="column" gap="2" mb="4">
+        <Text size="2" color="gray">
+          {formatMonth(month)}
+        </Text>
+        <Heading as="h1" size="8" mb="0">
+          Wang saya
+        </Heading>
+        <div className="rule" aria-hidden="true" />
+      </Flex>
 
       <Card size="4" className="hero">
-        <Text
-          size="1"
-          color="gray"
-          weight="medium"
-          style={{ letterSpacing: '0.14em', textTransform: 'uppercase' }}
-        >
-          Jumlah
+        <Text size="2" color="gray">
+          Jumlah wang saya
         </Text>
-        <Heading size="9" className="num" mt="1">
+        <Heading size="9" className="num total" mt="1">
           {formatRM(networthAt(data, month))}
         </Heading>
-        <Flex gap="3" align="center" mt="2" wrap="wrap">
+        <Flex gap="2" align="center" mt="2" wrap="wrap">
           <Text size="2" color="gray">
-            Dikemas kini {formatMonth(month)}
+            Baki yang awak taip. Belanja tak mengubahnya.
           </Text>
           {change !== null && (
             <Text size="2" color={change >= 0 ? 'jade' : 'red'}>
-              {change >= 0 ? '▲' : '▼'} {formatRM(change)} dari bulan lepas
+              {change >= 0 ? 'Naik' : 'Turun'} {formatRM(change)} dari bulan lepas
             </Text>
           )}
         </Flex>
@@ -96,24 +115,9 @@ export default function Dashboard() {
         )}
       </Card>
 
-      <Link to="/update" style={{ textDecoration: 'none' }}>
-        <Flex
-          mt="3"
-          mb="4"
-          align="center"
-          justify="center"
-          style={{
-            minHeight: 56,
-            borderRadius: 'var(--radius-4)',
-            background: 'var(--jade-9)',
-            color: '#08130d',
-            fontWeight: 600,
-            fontSize: '1.05rem',
-          }}
-        >
-          Kemas kini baki
-        </Flex>
-      </Link>
+      <Button asChild size="4" mt="3" mb="4" style={{ width: '100%' }}>
+        <Link to="/update">Kemas kini baki</Link>
+      </Button>
 
       <div className="category-grid">
         {CATEGORIES.map((category) => {
@@ -121,27 +125,18 @@ export default function Dashboard() {
           if (accounts.length === 0) return null
           return (
             <div key={category}>
-              <Text
-                as="p"
-                size="1"
-                color="gray"
-                weight="medium"
-                mt="4"
-                mb="1"
-                className="section-label"
-                style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}
-              >
-                {CATEGORY_LABEL[category]}
-              </Text>
+              <Flex align="center" gap="2" mt="4" mb="2" className="section-label">
+                <div className="rule-sm" aria-hidden="true" />
+                <Text size="2" color="gray" weight="medium">
+                  {CATEGORY_LABEL[category]}
+                </Text>
+              </Flex>
               <Card size="1">
                 {accounts.map((account, index) => (
                   <div key={account.id}>
                     {index > 0 && <div style={{ borderTop: '1px solid var(--gray-a5)' }} />}
                     <Flex justify="between" align="center" py="3">
-                      <Flex gap="2" align="center">
-                        <Dot category={account.category} />
-                        <Text size="3">{account.name}</Text>
-                      </Flex>
+                      <Text size="3">{account.name}</Text>
                       <Text size="3" className="amt">
                         {formatRM(accountValue(data, account, month))}
                       </Text>
@@ -154,7 +149,7 @@ export default function Dashboard() {
         })}
       </div>
 
-      <Flex justify="center" mt="4">
+      <Flex justify="center" mt="5">
         <RadixLink asChild size="2">
           <Link to="/accounts">Urus akaun</Link>
         </RadixLink>

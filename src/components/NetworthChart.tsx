@@ -5,8 +5,7 @@ import { formatRM } from '../lib/money'
 
 // SVG presentation attributes cannot read css variables, so the jade scale is written out
 const LINE = '#4cc38a'
-const FILL_TOP = 'rgba(76, 195, 138, 0.3)'
-const FILL_BOTTOM = 'rgba(76, 195, 138, 0)'
+const FILL = 'rgba(76, 195, 138, 0.18)'
 const HEIGHT = 90
 
 export default function NetworthChart({ months, values }: { months: string[]; values: number[] }) {
@@ -30,12 +29,6 @@ export default function NetworthChart({ months, values }: { months: string[]; va
     <div ref={box} style={{ height: HEIGHT, width: '100%', marginTop: 12 }}>
       {width > 0 && (
         <AreaChart width={width} height={HEIGHT} data={data} margin={{ top: 6, right: 0, bottom: 0, left: 0 }}>
-          <defs>
-            <linearGradient id="networth-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={FILL_TOP} />
-              <stop offset="100%" stopColor={FILL_BOTTOM} />
-            </linearGradient>
-          </defs>
           <XAxis dataKey="month" hide />
           <YAxis hide domain={['dataMin', 'dataMax']} />
           <Tooltip
@@ -48,7 +41,7 @@ export default function NetworthChart({ months, values }: { months: string[]; va
             labelFormatter={(label) => formatMonth(String(label))}
             formatter={(value) => [formatRM(Number(value)), 'Kekayaan']}
           />
-          <Area type="monotone" dataKey="value" stroke={LINE} strokeWidth={2} fill="url(#networth-fill)" />
+          <Area type="monotone" dataKey="value" stroke={LINE} strokeWidth={2} fill={FILL} />
         </AreaChart>
       )}
     </div>

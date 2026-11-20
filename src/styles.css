@@ -26,8 +26,29 @@ body {
   }
 }
 
+/* one flat surface; the jade rule below is the repeated accent, not a gradient */
 .hero {
-  background: linear-gradient(160deg, #1a222c 0%, #12181f 100%);
+  background: #161c24;
+}
+
+.total {
+  font-size: clamp(2rem, 8vw, 4.5rem);
+  white-space: nowrap;
+}
+
+.rule {
+  width: 44px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--jade-9);
+}
+
+.rule-sm {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--jade-9);
+  flex: none;
 }
 
 .bottom-nav {
