@@ -19,4 +19,10 @@ describe('ui polish', () => {
     expect(css).toContain('.bottom-nav')
     expect(css).toMatch(/\.bottom-nav[\s\S]*#3c7fb1/i)
   })
+
+  it('gives icons a gloss gradient', () => {
+    const icon = readFileSync(new URL('./components/WinIcon.tsx', import.meta.url), 'utf8')
+    expect(icon).toContain('linearGradient')
+    expect(icon).toContain('highlight')
+  })
 })
