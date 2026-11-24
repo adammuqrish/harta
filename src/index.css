@@ -1,6 +1,48 @@
 @import "tailwindcss";
 
-/* Privacy mode blurs money values without changing them. */
+:root {
+  --bg: #0B1220;
+  --panel: #111C2E;
+  --panel-raised: #17243A;
+  --text: #E6EDF7;
+  --muted: #93A4BC;
+  --line: #233450;
+  --accent: #34D399;
+  --danger: #FB7185;
+  --warning: #FBBF24;
+  --info: #60A5FA;
+  --radius-btn: 6px;
+  --radius-card: 10px;
+}
+
+html,
+body,
+.radix-themes {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.tabular-nums,
+.num,
+.amt {
+  font-variant-numeric: tabular-nums;
+}
+
+.amt {
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .money-blur .amt,
 .money-blur .num,
 .money-blur [data-money] {
@@ -8,8 +50,15 @@
   user-select: none;
 }
 
+::selection {
+  background: rgba(52, 211, 153, 0.3);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
-    scroll-behavior: auto !important;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
