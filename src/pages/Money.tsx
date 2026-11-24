@@ -11,6 +11,7 @@ import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 import { isBillTransaction } from '../lib/bills'
 import { Empty, FinButton, Money as MoneyValue, PageHead, Panel } from '../components/fin-ui'
+import { filterTransactions } from '../lib/transaction-search'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
   EXPENSE_CATEGORIES.map((c) => [c.id, c.name]),
@@ -47,11 +48,7 @@ export default function Money() {
   const income = incomeInMonth(data.transactions, month)
   const rate = savingsRate(income, spent)
 
-  const q = query.trim().toLowerCase()
-  const filtered = q === '' ? monthTransactions : monthTransactions.filter((t) =>
-    [t.note, t.category ?? '', t.accountId ?? '', t.toAccountId ?? '', String(t.amount), KIND_LABEL[t.kind]]
-      .some((part) => part.toLowerCase().includes(q)),
-  )
+  const filtered = filterTransactions(monthTransactions, query, nameOf)
 
   function changeMonth(next: string) {
     if (next === '') return
@@ -229,21 +226,24 @@ export default function Money() {
           <table className="w-full text-sm">
             <tbody>
               {filtered.map((transaction) => {
-                const color =
-                  transaction.kind === 'income'
-                    ? 'bg-emerald-50 text-emerald-700'
-                    : transaction.kind === 'expense'
-                      ? 'bg-rose-50 text-rose-700'
-                      : 'bg-blue-50 text-blue-700'
                 return (
                   <tr key={transaction.id} className="border-t border-slate-100">
                     <td className="py-3 pr-2">
-                      <Badge color="gray" variant="soft" className={color}>
+                      <Badge
+                        color={
+                          transaction.kind === 'income'
+                            ? 'green'
+                            : transaction.kind === 'expense'
+                              ? 'red'
+                              : 'blue'
+                        }
+                        variant="soft"
+                      >
                         {KIND_LABEL[transaction.kind]}
                       </Badge>
                     </td>
                     <td className="py-3">
-                      <div className="font-medium">
+                      <div data-money className="font-medium">
                         {transaction.note || (transaction.category ? CATEGORY_NAME[transaction.category] : '') || KIND_LABEL[transaction.kind]}
                       </div>
                       <div className="text-xs text-slate-500">

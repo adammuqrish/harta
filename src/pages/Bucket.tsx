@@ -142,7 +142,7 @@ export default function Bucket() {
                     </Flex>
                     <Flex gap="1" align="center" style={{ flex: 'none', paddingRight: 4 }}>
                       <Button
-                        className="w7-mini"
+                        className="min-h-8 min-w-8 rounded border border-slate-300 bg-white text-slate-700"
                         variant="soft"
                         size="1"
                         aria-label={`Naikkan ${row.pot.name}`}
@@ -152,7 +152,7 @@ export default function Bucket() {
                         <ArrowUp size={14} />
                       </Button>
                       <Button
-                        className="w7-mini"
+                        className="min-h-8 min-w-8 rounded border border-slate-300 bg-white text-slate-700"
                         variant="soft"
                         size="1"
                         aria-label={`Turunkan ${row.pot.name}`}
@@ -162,7 +162,7 @@ export default function Bucket() {
                         <ArrowDown size={14} />
                       </Button>
                       <Button
-                        className="w7-mini w7-mini-danger"
+                        className="min-h-8 min-w-8 rounded border border-rose-200 bg-rose-50 text-rose-700"
                         variant="ghost"
                         size="1"
                         aria-label={`Buang ${row.pot.name}`}

@@ -81,7 +81,7 @@ export default function Budget() {
       <Panel className="mb-4">
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm text-slate-500">Had bulan ini</span>
-          <span className="font-semibold">{total === 0 ? 'Belum ditetapkan' : formatRM(total)}</span>
+          <span className="font-semibold"><Money value={total === 0 ? null : total} /></span>
         </div>
         <p className="mb-3 text-sm text-slate-500">Dah belanja {formatRM(spent)}.</p>
         <div className="space-y-3">
@@ -92,8 +92,8 @@ export default function Budget() {
               <div key={c.id}>
                 <div className="mb-1 flex items-center gap-3">
                   <span className="flex-1 text-sm">{c.name}</span>
-                  <span className={`tabular-nums text-xs ${limit > 0 && used > limit ? 'text-rose-600' : 'text-slate-500'}`}>
-                    {formatRM(used)}{limit > 0 ? ` / ${formatRM(limit)}` : ''}
+                  <span className="tabular-nums text-xs">
+                    <Money value={used} />{limit > 0 ? ` / ${formatRM(limit)}` : ''}
                   </span>
                   <TextField.Root
                     type="number"
@@ -166,7 +166,7 @@ export default function Budget() {
         {reliefs.map((row) => (
           <div key={row.id} className="flex justify-between border-t border-slate-100 py-2 text-sm">
             <span className="text-slate-600">{row.name}</span>
-            <span className="tabular-nums">{formatRM(row.spent)} / {formatRM(row.cap)}</span>
+            <span className="tabular-nums"><Money value={row.spent} /> / {formatRM(row.cap)}</span>
           </div>
         ))}
         <p className="mt-2 text-xs text-slate-500">Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.</p>
