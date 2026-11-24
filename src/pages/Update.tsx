@@ -6,11 +6,13 @@ import { parseAmount } from '../lib/amounts'
 import { accountValue } from '../lib/networth'
 import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
+import { isPerformanceAccount } from '../lib/performance'
 
 export default function Update() {
   const { data, dispatch } = useHarta()
   const [month, setMonth] = useState(monthOf(new Date()))
   const [edits, setEdits] = useState<Record<string, string>>({})
+  const [contributions, setContributions] = useState<Record<string, string>>({})
   const [saved, setSaved] = useState<string | null>(null)
 
   const active = data.accounts.filter((a) => a.archivedAt === null)
@@ -20,6 +22,7 @@ export default function Update() {
     if (next === '') return
     setMonth(next)
     setEdits({})
+    setContributions({})
     setSaved(null)
   }
 
@@ -31,6 +34,13 @@ export default function Update() {
     return saved === undefined ? '' : String(saved.amount)
   }
 
+  function contributionValueOf(accountId: string): string {
+    const edit = contributions[accountId]
+    if (edit !== undefined) return edit
+    const saved = data.balances.find((b) => b.accountId === accountId && b.month === month)
+    return saved?.contribution ? String(saved.contribution) : ''
+  }
+
   function save() {
     if (!/^\d{4}-\d{2}$/.test(month)) return
     let count = 0
@@ -40,10 +50,20 @@ export default function Update() {
       if (raw === undefined) continue
       const amount = parseAmount(raw)
       if (amount === null) continue
-      dispatch({ type: 'setBalance', accountId: account.id, month, amount })
+      const contribution = isPerformanceAccount(account)
+        ? (parseAmount(contributions[account.id] ?? '') ?? 0)
+        : undefined
+      dispatch({
+        type: 'setBalance',
+        accountId: account.id,
+        month,
+        amount,
+        ...(contribution !== undefined ? { contribution } : {}),
+      })
       count += 1
     }
     setEdits({})
+    setContributions({})
     setSaved(`Disimpan ${count} akaun untuk ${formatMonth(month)}.`)
   }
 
@@ -94,15 +114,28 @@ export default function Update() {
                     : 'Belum ada baki sebelum ini'}
                 </Text>
               </Flex>
-              <TextField.Root
-                type="number"
-                min="0"
-                size="3"
-                value={valueOf(account.id)}
-                onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
-                placeholder="Baki baru"
-                style={{ width: '100%', textAlign: 'right', fontSize: '1.15rem' }}
-              />
+              <Flex direction="column" gap="2">
+                <TextField.Root
+                  type="number"
+                  min="0"
+                  size="3"
+                  value={valueOf(account.id)}
+                  onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
+                  placeholder="Baki baru"
+                  style={{ width: '100%', textAlign: 'right', fontSize: '1.15rem' }}
+                />
+                {isPerformanceAccount(account) && (
+                  <TextField.Root
+                    type="number"
+                    min="0"
+                    size="2"
+                    value={contributionValueOf(account.id)}
+                    onChange={(e) => setContributions({ ...contributions, [account.id]: e.target.value })}
+                    placeholder="Modal ditambah (pilihan)"
+                    style={{ width: '100%', textAlign: 'right' }}
+                  />
+                )}
+              </Flex>
             </div>
           </div>
         ))}
