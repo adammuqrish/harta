@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import {
   AlertDialog,
   Button,
-  Card,
   Checkbox,
   Flex,
   Heading,
@@ -21,9 +20,9 @@ import { parseAmount } from '../lib/amounts'
 import type { Account, BucketId, Category } from '../data/types'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 import { BUCKETS } from '../lib/buckets'
-import SectionLabel from '../components/SectionLabel'
 import { defaultPerformance } from '../lib/performance'
-import WinIcon from '../components/WinIcon'
+import { Panel } from '../components/fin-ui'
+import { Plus } from 'lucide-react'
 
 interface Form {
   id: string | null
@@ -152,7 +151,7 @@ export default function Accounts() {
             }}
           >
             <Flex gap="2" align="center">
-              <WinIcon name={open ? 'menu' : 'plus'} />
+              <Plus size={16} />
               {open ? 'Tutup' : 'Tambah'}
             </Flex>
           </Button>
@@ -160,7 +159,7 @@ export default function Accounts() {
       </Flex>
 
       {open && (
-        <Card mb="3">
+          <Panel className="mb-3">
           <Heading as="h2" size="3" mb="3">
             {form.id === null ? 'Akaun baru' : 'Ubah akaun'}
           </Heading>
@@ -298,8 +297,8 @@ export default function Accounts() {
               </Flex>
             )}
           </Flex>
-        </Card>
-      )}
+          </Panel>
+        )}
 
       <div className="category-grid">
         {CATEGORIES.map((category) => {
@@ -308,9 +307,9 @@ export default function Accounts() {
           return (
             <div key={category}>
               <div className="section-label" style={{ marginTop: 16, marginBottom: 8 }}>
-                <SectionLabel>{CATEGORY_LABEL[category]}</SectionLabel>
+                <span className="text-sm font-medium text-slate-500">{CATEGORY_LABEL[category]}</span>
               </div>
-              <Card size="1">
+              <Panel>
                 {accounts.map((account, index) => (
                   <div key={account.id}>
                     {index > 0 && <div style={{ borderTop: '1px solid var(--gray-a5)' }} />}
@@ -333,7 +332,7 @@ export default function Accounts() {
                     </Button>
                   </div>
                 ))}
-              </Card>
+              </Panel>
             </div>
           )
         })}
@@ -376,7 +375,7 @@ export default function Accounts() {
       {archived.length > 0 && (
         <>
           <div style={{ marginTop: 16, marginBottom: 8 }}>
-            <SectionLabel>Diarkib</SectionLabel>
+            <span className="text-sm font-medium text-slate-500">Diarkib</span>
           </div>
           {archived.map((account) => (
             <Flex key={account.id} justify="between" align="center" py="3">

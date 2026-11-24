@@ -8,4 +8,12 @@ describe('expenses restyle', () => {
     expect(money).toContain('toAccountId')
     expect(money).toContain('accountId')
   })
+
+  it('restyles investment pages', () => {
+    for (const f of ['Update.tsx', 'Bucket.tsx', 'Accounts.tsx', 'Products.tsx']) {
+      const code = readFileSync(new URL('./pages/' + f, import.meta.url), 'utf8')
+      expect(code).toContain('fin-ui')
+      expect(code).not.toContain('WinIcon')
+    }
+  })
 })

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Badge, Button, Card, Flex, Heading, Link as RadixLink, Text } from '@radix-ui/themes'
+import { Badge, Flex, Link as RadixLink, Text } from '@radix-ui/themes'
+import { RefreshCw } from 'lucide-react'
 import { KIND_LABEL, PLATFORMS, PRODUCTS } from '../data/products'
 import { API_BASE, useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatRM } from '../lib/money'
-import SectionLabel from '../components/SectionLabel'
-import WinIcon from '../components/WinIcon'
+import { Panel, PageHead, FinButton } from '../components/fin-ui'
 
 interface FundPrice {
   code: string
@@ -57,20 +57,12 @@ export default function Products() {
 
   return (
     <>
-      <Flex direction="column" gap="2" mb="2">
-        <Heading as="h1" size="7" m="0" className="page-title">
-          Produk
-        </Heading>
-        <div className="rule" aria-hidden="true" />
-      </Flex>
-      <Flex justify="end" mb="2">
-        <Button variant="soft" size="2" onClick={refresh} disabled={refreshing}>
-          <Flex gap="2" align="center">
-            <WinIcon name="refresh" />
-            {refreshing ? 'Mengambil...' : 'Ambil harga'}
-          </Flex>
-        </Button>
-      </Flex>
+      <PageHead title="Produk" note="Senarai produk pelaburan dan harga terkini." />
+      <div className="mb-2 flex justify-end">
+        <FinButton tone="soft" onClick={refresh} disabled={refreshing}>
+          <RefreshCw size={16} /> {refreshing ? 'Mengambil...' : 'Ambil harga'}
+        </FinButton>
+      </div>
 
       <Text as="p" size="2" color="gray">
         Apa yang setiap platform awak jual, setakat 13 November 2026. Senarai berubah; app mereka
@@ -80,7 +72,7 @@ export default function Products() {
       {PLATFORMS.map((platform) => (
         <div key={platform}>
           <div style={{ marginTop: 16, marginBottom: 8 }}>
-            <SectionLabel>{platform}</SectionLabel>
+            <span className="text-sm font-medium text-slate-500">{platform}</span>
           </div>
           {PRODUCTS.filter((product) => product.platform === platform).map((product) => {
             const account = product.accountId
@@ -90,7 +82,7 @@ export default function Products() {
             const stale = price !== undefined && daysSince(price.date) > 4
 
             return (
-              <Card key={product.id} mb="2">
+              <Panel key={product.id} className="mb-2">
                 <Flex justify="between" align="baseline" gap="2">
                   <Text size="3" weight="bold">
                     {product.name}
@@ -132,7 +124,7 @@ export default function Products() {
                 <RadixLink href={product.source} target="_blank" rel="noreferrer" size="2">
                   Sumber rasmi
                 </RadixLink>
-              </Card>
+              </Panel>
             )
           })}
         </div>

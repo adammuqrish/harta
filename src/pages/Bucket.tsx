@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { Button, Card, Flex, Heading, Text, TextField } from '@radix-ui/themes'
+import { Button, Flex, Text, TextField } from '@radix-ui/themes'
+import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { BUCKETS, allocatePots, bucketAccounts, bucketTotal } from '../lib/buckets'
 import { formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
-import SectionLabel from '../components/SectionLabel'
-import WinIcon from '../components/WinIcon'
+import { PageHead, Panel } from '../components/fin-ui'
 
 export default function Bucket() {
   const { data, dispatch } = useHarta()
@@ -60,15 +60,7 @@ export default function Bucket() {
 
   return (
     <>
-      <Flex direction="column" gap="2" mb="4">
-        <Heading as="h1" size="7" mb="0" className="page-title">
-          Bucket
-        </Heading>
-        <Text size="2" color="gray">
-          {formatMonth(month)}
-        </Text>
-        <div className="rule" aria-hidden="true" />
-      </Flex>
+      <PageHead title="Bucket" note={`Kumpulan wang untuk ${formatMonth(month)}.`} />
 
       {BUCKETS.map((bucket) => {
         const accounts = bucketAccounts(data, bucket.id, month)
@@ -76,9 +68,9 @@ export default function Bucket() {
         const result = allocatePots(pots, total)
 
         return (
-          <Card key={bucket.id} mb="4">
+          <Panel key={bucket.id} className="mb-4">
             <Flex justify="between" align="center" mb="2" wrap="wrap" gap="2">
-              <SectionLabel>{bucket.label}</SectionLabel>
+              <span className="text-sm font-medium text-slate-500">{bucket.label}</span>
               <Text size="3" weight="bold" className="num">
                 {formatRM(total)}
               </Text>
@@ -157,7 +149,7 @@ export default function Bucket() {
                         disabled={index === 0}
                         onClick={() => dispatch({ type: 'movePot', id: row.pot.id, direction: -1 })}
                       >
-                        ↑
+                        <ArrowUp size={14} />
                       </Button>
                       <Button
                         className="w7-mini"
@@ -167,7 +159,7 @@ export default function Bucket() {
                         disabled={index === pots.length - 1}
                         onClick={() => dispatch({ type: 'movePot', id: row.pot.id, direction: 1 })}
                       >
-                        ↓
+                        <ArrowDown size={14} />
                       </Button>
                       <Button
                         className="w7-mini w7-mini-danger"
@@ -223,14 +215,14 @@ export default function Bucket() {
                   </Text>
                   <Button onClick={addPot} disabled={!name.trim()}>
                     <Flex gap="2" align="center">
-                      <WinIcon name="plus" />
+                      <Plus size={16} />
                       Tambah pot
                     </Flex>
                   </Button>
                 </Flex>
               </>
             )}
-          </Card>
+          </Panel>
         )
       })}
     </>

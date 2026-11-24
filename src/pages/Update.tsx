@@ -1,13 +1,14 @@
 import { useState } from 'react'
+import { Flex, Separator, Text, TextField } from '@radix-ui/themes'
 import { Link } from 'react-router-dom'
-import { Button, Card, Flex, Heading, Separator, Text, TextField } from '@radix-ui/themes'
+import { Save } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { accountValue } from '../lib/networth'
 import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { isPerformanceAccount } from '../lib/performance'
-import WinIcon from '../components/WinIcon'
 import { balanceUpdatesToSave } from '../lib/update-plan'
+import { FinButton, PageHead, Panel } from '../components/fin-ui'
 
 export default function Update() {
   const { data, dispatch } = useHarta()
@@ -63,26 +64,12 @@ export default function Update() {
 
   return (
     <>
-      <Heading as="h1" size="7" mb="2" className="page-title">
-        Kemas kini baki
-      </Heading>
-      <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
-      <Text as="p" size="3" color="gray" mb="4">
-        Taip baki baru untuk akaun yang berubah. Yang tak diisi kekal macam bulan lepas.
-      </Text>
+      <PageHead title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
+      <div className="mb-4">
+        <TextField.Root type="month" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[190px]" />
+      </div>
 
-      <Text as="label" size="2" color="gray" style={{ display: 'block', marginBottom: 16 }}>
-        Bulan
-        <TextField.Root
-          type="month"
-          size="3"
-          value={month}
-          onChange={(e) => changeMonth(e.target.value)}
-          style={{ marginTop: 6 }}
-        />
-      </Text>
-
-      <Card>
+      <Panel>
         {active.map((account, index) => (
           <div key={account.id}>
             {index > 0 && <Separator size="4" />}
@@ -128,25 +115,14 @@ export default function Update() {
             </div>
           </div>
         ))}
-      </Card>
+      </Panel>
 
-      <Button
-        size="4"
-        onClick={save}
-        disabled={!month || updates.length === 0}
-        style={{ width: '100%', marginTop: 20 }}
-      >
-        <Flex gap="2" align="center" justify="center">
-          <WinIcon name="save" />
-          {updates.length === 0 ? 'Taip baki atau modal dahulu' : `Simpan ${updates.length} akaun`}
-        </Flex>
-      </Button>
+      <FinButton onClick={save} disabled={!month || updates.length === 0} className="mt-4 w-full">
+        <Save size={16} />
+        {updates.length === 0 ? 'Taip baki atau modal dahulu' : `Simpan ${updates.length} akaun`}
+      </FinButton>
 
-      {saved && (
-        <Text as="p" size="3" color="jade" align="center" mt="3">
-          {saved}
-        </Text>
-      )}
+      {saved && <p className="mt-3 text-center text-sm text-emerald-600">{saved}</p>}
     </>
   )
 }
