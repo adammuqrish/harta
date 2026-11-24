@@ -16,4 +16,13 @@ describe('expenses restyle', () => {
       expect(code).not.toContain('WinIcon')
     }
   })
+
+  it('restyles goals and utilities', () => {
+    for (const f of ['Plan.tsx', 'More.tsx', 'Settings.tsx']) {
+      const code = readFileSync(new URL('./pages/' + f, import.meta.url), 'utf8')
+      expect(code).toContain('fin-ui')
+    }
+    const chart = readFileSync(new URL('./components/NetworthChart.tsx', import.meta.url), 'utf8')
+    expect(chart).not.toContain('#4cc38a')
+  })
 })

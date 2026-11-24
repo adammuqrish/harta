@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import {
   Badge,
   Button,
-  Card,
   Flex,
   Heading,
   Link as RadixLink,
@@ -23,7 +22,8 @@ import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import { checkup } from '../lib/checkup'
 import { performanceForMonth } from '../lib/performance'
 import SectionLabel from '../components/SectionLabel'
-import WinIcon from '../components/WinIcon'
+import { Plus } from 'lucide-react'
+import { PageHead, Panel } from '../components/fin-ui'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -107,13 +107,10 @@ export default function Plan() {
 
   return (
     <>
-      <Heading as="h1" size="7" mb="2" className="page-title">
-        Rancang
-      </Heading>
-      <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
+      <PageHead title="Rancang" note="Zakat, duit tahan dan matlamat." />
 
       {performance.rows.length > 0 && (
-        <Card mb="4">
+        <Panel className="mb-4">
           <SectionLabel>Prestasi pelaburan</SectionLabel>
           <Text size="2" color="gray">
             Jumlah untung {formatMonth(month)}
@@ -140,10 +137,10 @@ export default function Plan() {
           <Text as="p" size="1" color="gray" mb="0">
             Untung = naik baki tolak modal ditambah.
           </Text>
-        </Card>
+        </Panel>
       )}
 
-      <Card mb="4">
+      <Panel className="mb-4">
         <SectionLabel>Semakan</SectionLabel>
         {checkup(data, month, spend).map((finding) => (
           <Flex key={finding.id} direction="column" mt="2">
@@ -162,9 +159,9 @@ export default function Plan() {
         <Text as="p" size="1" color="gray" mb="0">
           Pemerhatian dari nombor awak sendiri, bukan nasihat pelaburan.
         </Text>
-      </Card>
+      </Panel>
 
-      <Card mb="4">
+      <Panel className="mb-4">
         <SectionLabel>Kalkulator zakat</SectionLabel>
         {nisabValue === null ? (
           <Text as="p" size="2" color="gray">
@@ -209,9 +206,9 @@ export default function Plan() {
             </Text>
           </>
         )}
-      </Card>
+      </Panel>
 
-      <Card mb="4">
+      <Panel className="mb-4">
         <SectionLabel>Berapa lama duit tahan</SectionLabel>
         <Heading size="5" className="num" mt="1">
           {months === null ? 'Isi belanja' : `${months.toFixed(1)} bulan`}
@@ -248,14 +245,14 @@ export default function Plan() {
         <Text as="p" size="1" color="gray" mb="0">
           Belanja kosong bermakna app tak boleh kira.
         </Text>
-      </Card>
+      </Panel>
 
-      <Card>
+      <Panel>
         <Flex justify="between" align="center">
           <SectionLabel>Matlamat</SectionLabel>
           <Button variant="ghost" size="1" onClick={() => setGoalOpen(!goalOpen)}>
             <Flex gap="2" align="center">
-              <WinIcon name={goalOpen ? 'menu' : 'plus'} />
+              <Plus size={16} />
               {goalOpen ? 'Tutup' : 'Tambah'}
             </Flex>
           </Button>
@@ -334,7 +331,7 @@ export default function Plan() {
             </Flex>
           )
         })}
-      </Card>
+      </Panel>
 
       <Flex justify="center" mt="4">
         <Badge color="gray" variant="soft">
@@ -344,3 +341,4 @@ export default function Plan() {
     </>
   )
 }
+

@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { AlertDialog, Button, Card, Flex, Heading, Text } from '@radix-ui/themes'
+import { AlertDialog, Button, Flex, Heading, Text } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import type { HartaData } from '../data/types'
 import { downloadJson, downloadText, parseImport } from '../lib/backup'
 import { fetchGold, isStale } from '../lib/gold'
 import { balancesCsv } from '../lib/csv'
 import { dateOf } from '../lib/months'
-import WinIcon from '../components/WinIcon'
+import { Download } from 'lucide-react'
+import { PageHead, Panel } from '../components/fin-ui'
 
 function Label({ children }: { children: string }) {
   return (
@@ -76,12 +77,9 @@ export default function Settings() {
 
   return (
     <>
-      <Heading as="h1" size="7" mb="2" className="page-title">
-        Tetapan
-      </Heading>
-      <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
+      <PageHead title="Tetapan" note="Harga emas dan salinan data." />
 
-      <Card mb="4">
+      <Panel className="mb-4">
         <Label>Harga emas</Label>
         {goldPerGram === null ? (
           <Text as="p" size="2" color="gray">
@@ -110,9 +108,9 @@ export default function Settings() {
             {goldError}
           </Text>
         )}
-      </Card>
+      </Panel>
 
-      <Card>
+      <Panel>
         <Label>Sandaran</Label>
         <Text as="p" size="2" color="gray">
           Data disimpan di komputer ini. Muat turun salinan di sini bila-bila masa.
@@ -120,7 +118,7 @@ export default function Settings() {
         <Flex gap="3" wrap="wrap" mt="3">
           <Button onClick={exportData}>
             <Flex gap="2" align="center">
-              <WinIcon name="export" />
+              <Download size={16} />
               Eksport JSON
             </Flex>
           </Button>
@@ -159,7 +157,7 @@ export default function Settings() {
             ? new Date(data.settings.lastExportAt).toLocaleString('ms-MY')
             : 'belum pernah'}
         </Text>
-      </Card>
+      </Panel>
 
       <AlertDialog.Root open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         <AlertDialog.Content maxWidth="440px">
@@ -185,3 +183,4 @@ export default function Settings() {
     </>
   )
 }
+
