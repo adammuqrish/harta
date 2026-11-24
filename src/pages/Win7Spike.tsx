@@ -29,8 +29,10 @@ export default function Win7Spike() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [pos, setPos] = useState({ x: 40, y: 28 })
+  const [size, setSize] = useState({ w: 760, h: 620 })
   const [now, setNow] = useState(new Date())
   const drag = useRef({ active: false, x: 0, y: 0, left: 0, top: 0 })
+  const resize = useRef({ active: false, x: 0, y: 0, w: 0, h: 0 })
 
   useEffect(() => {
     const tick = () => setNow(new Date())
@@ -66,6 +68,24 @@ export default function Win7Spike() {
     drag.current.active = false
   }
 
+  function onResizeDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (maximized) return
+    resize.current = { active: true, x: event.clientX, y: event.clientY, w: size.w, h: size.h }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function onResizeMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!resize.current.active) return
+    setSize({
+      w: Math.max(360, Math.min(resize.current.w + event.clientX - resize.current.x, window.innerWidth - 20)),
+      h: Math.max(280, Math.min(resize.current.h + event.clientY - resize.current.y, window.innerHeight - 60)),
+    })
+  }
+
+  function onResizeUp() {
+    resize.current.active = false
+  }
+
   const month = lastUpdated(data)
   const change = month === null ? null : monthOverMonth(data, month)
   const accounts = month === null ? [] : data.accounts.filter((a) => a.archivedAt === null || month < a.archivedAt)
@@ -79,7 +99,14 @@ export default function Win7Spike() {
       {visible && (
         <div
           className={`w7-window${maximized ? ' w7-max' : ''}`}
-          style={{ '--w7-x': `${pos.x}px`, '--w7-y': `${pos.y}px` } as CSSProperties}
+          style={
+            {
+              '--w7-x': `${pos.x}px`,
+              '--w7-y': `${pos.y}px`,
+              '--w7-w': `${size.w}px`,
+              '--w7-h': `${size.h}px`,
+            } as CSSProperties
+          }
           role="dialog"
           aria-label="Wang Saya, prototaip Windows 7"
         >
@@ -186,6 +213,17 @@ export default function Win7Spike() {
               </>
             )}
           </div>
+
+          {!maximized && (
+            <div
+              className="w7-resize"
+              aria-hidden="true"
+              onPointerDown={onResizeDown}
+              onPointerMove={onResizeMove}
+              onPointerUp={onResizeUp}
+              onPointerCancel={onResizeUp}
+            />
+          )}
         </div>
       )}
 

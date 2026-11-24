@@ -17,8 +17,8 @@
   position: absolute;
   left: var(--w7-x, 40px);
   top: var(--w7-y, 28px);
-  width: min(760px, calc(100% - 80px));
-  height: min(620px, calc(100% - 110px));
+  width: min(var(--w7-w, 760px), calc(100% - 80px));
+  height: min(var(--w7-h, 620px), calc(100% - 110px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -242,6 +242,22 @@
 .w7-num {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.w7-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0,
+    transparent 3px,
+    rgba(60, 127, 177, 0.55) 3px,
+    rgba(60, 127, 177, 0.55) 5px
+  );
 }
 
 .w7-taskbar {
