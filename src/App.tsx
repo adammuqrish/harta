@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Box, Button, Callout, Flex, Text } from '@radix-ui/themes'
-import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import Update from './pages/Update'
 import Accounts from './pages/Accounts'
@@ -12,6 +11,8 @@ import Products from './pages/Products'
 import More from './pages/More'
 import Budget from './pages/Budget'
 import Bucket from './pages/Bucket'
+import FinShell from './components/FinShell'
+
 import { useHarta } from './data/store'
 
 export default function App() {
@@ -49,7 +50,7 @@ export default function App() {
 
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route element={<FinShell />}>
         <Route index element={<Dashboard />} />
         <Route path="update" element={<Update />} />
         <Route path="accounts" element={<Accounts />} />
