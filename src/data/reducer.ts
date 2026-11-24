@@ -1,4 +1,4 @@
-import type { Account, Bill, Goal, HartaData, Settings, Transaction } from './types'
+import type { Account, Bill, Goal, HartaData, Pot, Settings, Transaction } from './types'
 import { billTransaction, billTransactionId } from '../lib/bills'
 
 export type Action =
@@ -16,6 +16,10 @@ export type Action =
   | { type: 'addBill'; bill: Bill }
   | { type: 'removeBill'; id: string }
   | { type: 'toggleBillPaid'; billId: string; month: string }
+  | { type: 'addPot'; pot: Pot }
+  | { type: 'removePot'; id: string }
+  | { type: 'setPotTarget'; id: string; target: number }
+  | { type: 'movePot'; id: string; direction: -1 | 1 }
   | { type: 'replaceAll'; data: HartaData }
 
 export function reduceHarta(data: HartaData, action: Action): HartaData {
@@ -106,6 +110,26 @@ export function reduceHarta(data: HartaData, action: Action): HartaData {
         billPayments: [...data.billPayments, { billId: action.billId, month: action.month }],
         transactions:
           bill === undefined ? data.transactions : [...data.transactions, billTransaction(bill, action.month)],
+      }
+    }
+    case 'addPot':
+      return { ...data, pots: [...data.pots, action.pot] }
+    case 'removePot':
+      return { ...data, pots: data.pots.filter((p) => p.id !== action.id) }
+    case 'setPotTarget':
+      return {
+        ...data,
+        pots: data.pots.map((p) => (p.id === action.id ? { ...p, target: action.target } : p)),
+      }
+    case 'movePot': {
+      const ordered = [...data.pots].sort((a, b) => a.order - b.order)
+      const index = ordered.findIndex((p) => p.id === action.id)
+      const other = index + action.direction
+      if (index === -1 || other < 0 || other >= ordered.length) return data
+      ;[ordered[index], ordered[other]] = [ordered[other], ordered[index]]
+      return {
+        ...data,
+        pots: ordered.map((pot, i) => ({ ...pot, order: i })),
       }
     }
     case 'replaceAll':

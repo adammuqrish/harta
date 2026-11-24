@@ -152,4 +152,42 @@ describe('reduceHarta', () => {
     expect(removed.transactions).toEqual([])
     expect(removed.billPayments).toEqual([])
   })
+
+  it('adds a pot at the end of the order', () => {
+    const out = reduceHarta(EMPTY_DATA, {
+      type: 'addPot', pot: { id: 'p1', name: 'Hadiah', target: 300, order: 3 },
+    })
+    expect(out.pots).toEqual([{ id: 'p1', name: 'Hadiah', target: 300, order: 3 }])
+  })
+
+  it('removes a pot', () => {
+    const start = {
+      ...EMPTY_DATA,
+      pots: [{ id: 'p1', name: 'Hadiah', target: 300, order: 0 }],
+    }
+    expect(reduceHarta(start, { type: 'removePot', id: 'p1' }).pots).toEqual([])
+  })
+
+  it('sets a pot target without changing its order', () => {
+    const start = {
+      ...EMPTY_DATA,
+      pots: [{ id: 'p1', name: 'Hadiah', target: 300, order: 0 }],
+    }
+    expect(reduceHarta(start, { type: 'setPotTarget', id: 'p1', target: 500 }).pots[0]).toEqual({
+      id: 'p1', name: 'Hadiah', target: 500, order: 0,
+    })
+  })
+
+  it('moves a pot up and renumbers the order', () => {
+    const start = {
+      ...EMPTY_DATA,
+      pots: [
+        { id: 'a', name: 'A', target: 1, order: 0 },
+        { id: 'b', name: 'B', target: 1, order: 1 },
+      ],
+    }
+    const out = reduceHarta(start, { type: 'movePot', id: 'b', direction: -1 })
+    expect(out.pots.map((p) => p.id)).toEqual(['b', 'a'])
+    expect(out.pots.map((p) => p.order)).toEqual([0, 1])
+  })
 })
