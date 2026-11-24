@@ -3,7 +3,7 @@ import type { IconName } from '../data/win-icons'
 
 export default function WinIcon({ name, size }: { name: IconName; size?: number }) {
   const path = ICON_PATHS[name]
-  const gradientId = `win-gloss-${name}`
+  const gradientId = 'win-gloss'
   return (
     <svg
       width={size ?? 18}

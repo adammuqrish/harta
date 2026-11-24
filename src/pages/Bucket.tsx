@@ -61,7 +61,7 @@ export default function Bucket() {
   return (
     <>
       <Flex direction="column" gap="2" mb="4">
-        <Heading as="h1" size="7" mb="0">
+        <Heading as="h1" size="7" mb="0" className="page-title">
           Bucket
         </Heading>
         <Text size="2" color="gray">

@@ -135,7 +135,7 @@ export default function Accounts() {
   return (
     <>
       <Flex direction="column" gap="2" mb="3">
-        <Heading as="h1" size="7" m="0">
+        <Heading as="h1" size="7" m="0" className="page-title">
           Akaun
         </Heading>
         <div className="rule" aria-hidden="true" />

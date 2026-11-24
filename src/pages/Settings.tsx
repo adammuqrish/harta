@@ -76,7 +76,7 @@ export default function Settings() {
 
   return (
     <>
-      <Heading as="h1" size="7" mb="2">
+      <Heading as="h1" size="7" mb="2" className="page-title">
         Tetapan
       </Heading>
       <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />

@@ -58,7 +58,7 @@ export default function Products() {
   return (
     <>
       <Flex direction="column" gap="2" mb="2">
-        <Heading as="h1" size="7" m="0">
+        <Heading as="h1" size="7" m="0" className="page-title">
           Produk
         </Heading>
         <div className="rule" aria-hidden="true" />

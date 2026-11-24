@@ -64,7 +64,7 @@ export default function Dashboard() {
         <Text size="2" color="gray">
           {formatMonth(month)}
         </Text>
-        <Heading as="h1" size="8" mb="0">
+        <Heading as="h1" size="8" mb="0" className="page-title">
           Wang saya
         </Heading>
         <div className="rule" aria-hidden="true" />

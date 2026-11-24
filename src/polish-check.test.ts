@@ -25,4 +25,10 @@ describe('ui polish', () => {
     expect(icon).toContain('linearGradient')
     expect(icon).toContain('highlight')
   })
+
+  it('uses the supplied wallpaper and keeps tab labels readable', () => {
+    const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8')
+    expect(css).toContain('windows-xp.webp')
+    expect(css.toLowerCase()).toContain('rgba(255, 255, 255')
+  })
 })
