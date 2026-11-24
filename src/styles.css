@@ -122,6 +122,13 @@ body {
   color: var(--ink);
 }
 
+.rt-TextFieldInput {
+  min-height: 42px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+}
+
 .rt-Card {
   border: 1px solid var(--line);
   box-shadow: inset 0 1px 0 #ffffff, 0 3px 10px rgba(11, 42, 68, 0.08);
