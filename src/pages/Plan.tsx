@@ -23,7 +23,7 @@ import { checkup } from '../lib/checkup'
 import { performanceForMonth } from '../lib/performance'
 import SectionLabel from '../components/SectionLabel'
 import { Plus } from 'lucide-react'
-import { PageHead, Panel } from '../components/fin-ui'
+import { PageTitle, Card } from '../components/ui'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -107,10 +107,10 @@ export default function Plan() {
 
   return (
     <>
-      <PageHead title="Rancang" note="Zakat, duit tahan dan matlamat." />
+      <PageTitle title="Rancang" note="Zakat, duit tahan dan matlamat." />
 
       {performance.rows.length > 0 && (
-        <Panel className="mb-4">
+        <Card className="mb-4">
           <SectionLabel>Prestasi pelaburan</SectionLabel>
           <Text size="2" color="gray">
             Jumlah untung {formatMonth(month)}
@@ -137,10 +137,10 @@ export default function Plan() {
           <Text as="p" size="1" color="gray" mb="0">
             Untung = naik baki tolak modal ditambah.
           </Text>
-        </Panel>
+        </Card>
       )}
 
-      <Panel className="mb-4">
+      <Card className="mb-4">
         <SectionLabel>Semakan</SectionLabel>
         {checkup(data, month, spend).map((finding) => (
           <Flex key={finding.id} direction="column" mt="2">
@@ -159,9 +159,9 @@ export default function Plan() {
         <Text as="p" size="1" color="gray" mb="0">
           Pemerhatian dari nombor awak sendiri, bukan nasihat pelaburan.
         </Text>
-      </Panel>
+      </Card>
 
-      <Panel className="mb-4">
+      <Card className="mb-4">
         <SectionLabel>Kalkulator zakat</SectionLabel>
         {nisabValue === null ? (
           <Text as="p" size="2" color="gray">
@@ -206,9 +206,9 @@ export default function Plan() {
             </Text>
           </>
         )}
-      </Panel>
+      </Card>
 
-      <Panel className="mb-4">
+      <Card className="mb-4">
         <SectionLabel>Berapa lama duit tahan</SectionLabel>
         <Heading size="5" className="num" mt="1">
           {months === null ? 'Isi belanja' : `${months.toFixed(1)} bulan`}
@@ -245,9 +245,9 @@ export default function Plan() {
         <Text as="p" size="1" color="gray" mb="0">
           Belanja kosong bermakna app tak boleh kira.
         </Text>
-      </Panel>
+      </Card>
 
-      <Panel>
+      <Card>
         <Flex justify="between" align="center">
           <SectionLabel>Matlamat</SectionLabel>
           <Button variant="ghost" size="1" onClick={() => setGoalOpen(!goalOpen)}>
@@ -331,7 +331,7 @@ export default function Plan() {
             </Flex>
           )
         })}
-      </Panel>
+      </Card>
 
       <Flex justify="center" mt="4">
         <Badge color="gray" variant="soft">
@@ -341,4 +341,5 @@ export default function Plan() {
     </>
   )
 }
+
 

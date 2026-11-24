@@ -7,7 +7,7 @@ import { BUCKETS, allocatePots, bucketAccounts, bucketTotal } from '../lib/bucke
 import { formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
-import { PageHead, Panel } from '../components/fin-ui'
+import { PageTitle, Card } from '../components/ui'
 
 export default function Bucket() {
   const { data, dispatch } = useHarta()
@@ -60,7 +60,7 @@ export default function Bucket() {
 
   return (
     <>
-      <PageHead title="Bucket" note={`Kumpulan wang untuk ${formatMonth(month)}.`} />
+      <PageTitle title="Bucket" note={`Kumpulan wang untuk ${formatMonth(month)}.`} />
 
       {BUCKETS.map((bucket) => {
         const accounts = bucketAccounts(data, bucket.id, month)
@@ -68,7 +68,7 @@ export default function Bucket() {
         const result = allocatePots(pots, total)
 
         return (
-          <Panel key={bucket.id} className="mb-4">
+          <Card key={bucket.id} className="mb-4">
             <Flex justify="between" align="center" mb="2" wrap="wrap" gap="2">
               <span className="text-sm font-medium text-slate-500">{bucket.label}</span>
               <Text size="3" weight="bold" className="num">
@@ -222,9 +222,10 @@ export default function Bucket() {
                 </Flex>
               </>
             )}
-          </Panel>
+          </Card>
         )
       })}
     </>
   )
 }
+

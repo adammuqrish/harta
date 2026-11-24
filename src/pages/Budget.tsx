@@ -15,7 +15,7 @@ import {
   spentByCategory,
   spentInMonth,
 } from '../lib/budget'
-import { Bar, Empty, FinButton, Money, PageHead, Panel } from '../components/fin-ui'
+import { Bar, Empty, Button, Money, PageTitle, Card } from '../components/ui'
 
 export default function Budget() {
   const { data, dispatch } = useHarta()
@@ -73,12 +73,12 @@ export default function Budget() {
 
   return (
     <>
-      <PageHead title="Bajet & bil" note={`Had belanja dan bil tetap untuk ${formatMonth(month)}.`} />
+      <PageTitle title="Bajet & bil" note={`Had belanja dan bil tetap untuk ${formatMonth(month)}.`} />
       <div className="mb-4">
         <TextField.Root type="month" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[190px]" />
       </div>
 
-      <Panel className="mb-4">
+      <Card className="mb-4">
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm text-slate-500">Had bulan ini</span>
           <span className="font-semibold"><Money value={total === 0 ? null : total} /></span>
@@ -110,17 +110,17 @@ export default function Budget() {
             )
           })}
         </div>
-      </Panel>
+      </Card>
 
       <div className="mb-2 flex items-center justify-between">
         <h2 className="font-semibold">Bil bulan ini</h2>
-        <FinButton tone="soft" onClick={() => setBillOpen(!billOpen)}>
+        <Button tone="secondary" onClick={() => setBillOpen(!billOpen)}>
           {billOpen ? <X size={16} /> : <Plus size={16} />} {billOpen ? 'Tutup' : 'Bil'}
-        </FinButton>
+        </Button>
       </div>
 
       {billOpen && (
-        <Panel className="mb-3">
+        <Card className="mb-3">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <label className="text-sm text-slate-600">Nama bil
               <TextField.Root value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-1" />
@@ -132,8 +132,8 @@ export default function Budget() {
               <TextField.Root type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-1" />
             </label>
           </div>
-          <div className="mt-4"><FinButton onClick={addBill} disabled={!billName.trim()}>Simpan bil</FinButton></div>
-        </Panel>
+          <div className="mt-4"><Button onClick={addBill} disabled={!billName.trim()}>Simpan bil</Button></div>
+        </Card>
       )}
 
       {data.bills.length === 0 && !billOpen && <Empty>Belum ada bil tetap.</Empty>}
@@ -158,7 +158,7 @@ export default function Budget() {
       )}
 
       <h2 className="mb-2 mt-5 font-semibold">Pelepasan cukai {month.slice(0, 4)}</h2>
-      <Panel className="mb-4">
+      <Card className="mb-4">
         <div className="mb-2 flex justify-between">
           <span className="text-sm text-slate-500">Jumlah terkumpul</span>
           <span className="font-semibold"><Money value={reliefTotal} /></span>
@@ -170,7 +170,8 @@ export default function Budget() {
           </div>
         ))}
         <p className="mt-2 text-xs text-slate-500">Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.</p>
-      </Panel>
+      </Card>
     </>
   )
 }
+

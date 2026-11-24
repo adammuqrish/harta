@@ -5,7 +5,7 @@ import { KIND_LABEL, PLATFORMS, PRODUCTS } from '../data/products'
 import { API_BASE, useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatRM } from '../lib/money'
-import { Panel, PageHead, FinButton } from '../components/fin-ui'
+import { Card, PageTitle, Button } from '../components/ui'
 
 interface FundPrice {
   code: string
@@ -57,11 +57,11 @@ export default function Products() {
 
   return (
     <>
-      <PageHead title="Produk" note="Senarai produk pelaburan dan harga terkini." />
+      <PageTitle title="Produk" note="Senarai produk pelaburan dan harga terkini." />
       <div className="mb-2 flex justify-end">
-        <FinButton tone="soft" onClick={refresh} disabled={refreshing}>
+        <Button tone="secondary" onClick={refresh} disabled={refreshing}>
           <RefreshCw size={16} /> {refreshing ? 'Mengambil...' : 'Ambil harga'}
-        </FinButton>
+        </Button>
       </div>
 
       <Text as="p" size="2" color="gray">
@@ -82,7 +82,7 @@ export default function Products() {
             const stale = price !== undefined && daysSince(price.date) > 4
 
             return (
-              <Panel key={product.id} className="mb-2">
+              <Card key={product.id} className="mb-2">
                 <Flex justify="between" align="baseline" gap="2">
                   <Text size="3" weight="bold">
                     {product.name}
@@ -124,7 +124,7 @@ export default function Products() {
                 <RadixLink href={product.source} target="_blank" rel="noreferrer" size="2">
                   Sumber rasmi
                 </RadixLink>
-              </Panel>
+              </Card>
             )
           })}
         </div>
@@ -132,3 +132,4 @@ export default function Products() {
     </>
   )
 }
+

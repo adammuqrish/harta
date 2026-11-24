@@ -21,7 +21,7 @@ import type { Account, BucketId, Category } from '../data/types'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 import { BUCKETS } from '../lib/buckets'
 import { defaultPerformance } from '../lib/performance'
-import { Panel } from '../components/fin-ui'
+import { Card } from '../components/ui'
 import { Plus } from 'lucide-react'
 
 interface Form {
@@ -159,7 +159,7 @@ export default function Accounts() {
       </Flex>
 
       {open && (
-          <Panel className="mb-3">
+          <Card className="mb-3">
           <Heading as="h2" size="3" mb="3">
             {form.id === null ? 'Akaun baru' : 'Ubah akaun'}
           </Heading>
@@ -297,7 +297,7 @@ export default function Accounts() {
               </Flex>
             )}
           </Flex>
-          </Panel>
+          </Card>
         )}
 
       <div className="category-grid">
@@ -309,7 +309,7 @@ export default function Accounts() {
               <div className="section-label" style={{ marginTop: 16, marginBottom: 8 }}>
                 <span className="text-sm font-medium text-slate-500">{CATEGORY_LABEL[category]}</span>
               </div>
-              <Panel>
+              <Card>
                 {accounts.map((account, index) => (
                   <div key={account.id}>
                     {index > 0 && <div style={{ borderTop: '1px solid var(--gray-a5)' }} />}
@@ -332,7 +332,7 @@ export default function Accounts() {
                     </Button>
                   </div>
                 ))}
-              </Panel>
+              </Card>
             </div>
           )
         })}
@@ -398,3 +398,4 @@ export default function Accounts() {
     </>
   )
 }
+

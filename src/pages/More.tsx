@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PageHead, Panel } from '../components/fin-ui'
+import { PageTitle, Card } from '../components/ui'
 
 const LINKS = [
   { to: '/bucket', label: 'Bucket', note: 'Perbelanjaan, simpanan, pelaburan dan pot' },
@@ -13,15 +13,15 @@ const LINKS = [
 export default function More() {
   return (
     <>
-      <PageHead title="Lagi" note="Alat dan tetapan lain." />
+      <PageTitle title="Lagi" note="Alat dan tetapan lain." />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {LINKS.map((link) => (
-          <Panel key={link.to}>
+          <Card key={link.to}>
             <Link to={link.to} className="font-semibold text-emerald-700 hover:underline">
               {link.label}
             </Link>
             <p className="mt-1 text-sm text-slate-500">{link.note}</p>
-          </Panel>
+          </Card>
         ))}
       </div>
       <p className="mt-4 text-center text-xs text-slate-500">
@@ -30,3 +30,4 @@ export default function More() {
     </>
   )
 }
+

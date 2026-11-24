@@ -7,7 +7,7 @@ import { fetchGold, isStale } from '../lib/gold'
 import { balancesCsv } from '../lib/csv'
 import { dateOf } from '../lib/months'
 import { Download } from 'lucide-react'
-import { PageHead, Panel } from '../components/fin-ui'
+import { PageTitle, Card } from '../components/ui'
 
 function Label({ children }: { children: string }) {
   return (
@@ -77,9 +77,9 @@ export default function Settings() {
 
   return (
     <>
-      <PageHead title="Tetapan" note="Harga emas dan salinan data." />
+      <PageTitle title="Tetapan" note="Harga emas dan salinan data." />
 
-      <Panel className="mb-4">
+      <Card className="mb-4">
         <Label>Harga emas</Label>
         {goldPerGram === null ? (
           <Text as="p" size="2" color="gray">
@@ -108,9 +108,9 @@ export default function Settings() {
             {goldError}
           </Text>
         )}
-      </Panel>
+      </Card>
 
-      <Panel>
+      <Card>
         <Label>Sandaran</Label>
         <Text as="p" size="2" color="gray">
           Data disimpan di komputer ini. Muat turun salinan di sini bila-bila masa.
@@ -157,7 +157,7 @@ export default function Settings() {
             ? new Date(data.settings.lastExportAt).toLocaleString('ms-MY')
             : 'belum pernah'}
         </Text>
-      </Panel>
+      </Card>
 
       <AlertDialog.Root open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         <AlertDialog.Content maxWidth="440px">
@@ -183,4 +183,5 @@ export default function Settings() {
     </>
   )
 }
+
 

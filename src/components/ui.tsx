@@ -111,6 +111,16 @@ export function Divider() {
   return <div className="my-3 h-px bg-[var(--line)]" />
 }
 
+export function Bar({ value, max }: { value: number; max: number }) {
+  const pct = max > 0 ? (value / max) * 100 : 0
+  const tone = pct > 100 ? 'var(--danger)' : pct > 70 ? 'var(--warning)' : 'var(--accent)'
+  return (
+    <div className="h-2 overflow-hidden rounded bg-[var(--panel-raised)]">
+      <div className="h-full rounded" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: tone }} />
+    </div>
+  )
+}
+
 export function Section({
   title,
   action,

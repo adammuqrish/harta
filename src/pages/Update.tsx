@@ -8,7 +8,7 @@ import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { isPerformanceAccount } from '../lib/performance'
 import { balanceUpdatesToSave } from '../lib/update-plan'
-import { FinButton, PageHead, Panel } from '../components/fin-ui'
+import { Button, PageTitle, Card } from '../components/ui'
 
 export default function Update() {
   const { data, dispatch } = useHarta()
@@ -64,12 +64,12 @@ export default function Update() {
 
   return (
     <>
-      <PageHead title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
+      <PageTitle title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
       <div className="mb-4">
         <TextField.Root type="month" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[190px]" />
       </div>
 
-      <Panel>
+      <Card>
         {active.map((account, index) => (
           <div key={account.id}>
             {index > 0 && <Separator size="4" />}
@@ -115,14 +115,15 @@ export default function Update() {
             </div>
           </div>
         ))}
-      </Panel>
+      </Card>
 
-      <FinButton onClick={save} disabled={!month || updates.length === 0} className="mt-4 w-full">
+      <Button onClick={save} disabled={!month || updates.length === 0} className="mt-4 w-full">
         <Save size={16} />
         {updates.length === 0 ? 'Taip baki atau modal dahulu' : `Simpan ${updates.length} akaun`}
-      </FinButton>
+      </Button>
 
       {saved && <p className="mt-3 text-center text-sm text-emerald-600">{saved}</p>}
     </>
   )
 }
+

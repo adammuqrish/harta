@@ -225,3 +225,4 @@ function Card({ title, value, tone, note }: { title: string; value: string; tone
     </div>
   )
 }
+

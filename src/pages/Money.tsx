@@ -10,7 +10,7 @@ import { dateOf, formatMonth, monthOf } from '../lib/months'
 import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 import { isBillTransaction } from '../lib/bills'
-import { Empty, FinButton, Money as MoneyValue, PageHead, Panel } from '../components/fin-ui'
+import { Empty, Button, Money as MoneyValue, PageTitle, Card } from '../components/ui'
 import { filterTransactions } from '../lib/transaction-search'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
@@ -84,9 +84,9 @@ export default function Money() {
 
   return (
     <>
-      <PageHead title="Belanja" note={`Rekod duit masuk dan keluar bulan ${formatMonth(month)}.`} />
+      <PageTitle title="Belanja" note={`Rekod duit masuk dan keluar bulan ${formatMonth(month)}.`} />
 
-      <Panel className="mb-4">
+      <Card className="mb-4">
         <div className="text-sm text-slate-500">Belanja bulan ini</div>
         <div className="mt-1 text-3xl font-semibold text-rose-600">
           <MoneyValue value={spent} />
@@ -102,7 +102,7 @@ export default function Money() {
             {(rate * 100).toFixed(1)}% disimpan
           </Badge>
         )}
-      </Panel>
+      </Card>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <TextField.Root
@@ -117,14 +117,14 @@ export default function Money() {
           <Link to="/bajet" className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             Bajet &amp; bil
           </Link>
-          <FinButton onClick={() => setOpen(!open)}>
+          <Button onClick={() => setOpen(!open)}>
             {open ? <X size={16} /> : <Plus size={16} />} {open ? 'Tutup' : 'Tambah'}
-          </FinButton>
+          </Button>
         </div>
       </div>
 
       {open && (
-        <Panel className="mb-4">
+        <Card className="mb-4">
           <div className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-600">
             <Pencil size={16} /> Rekod baru
           </div>
@@ -205,12 +205,12 @@ export default function Money() {
             </label>
           </div>
           <div className="mt-4">
-            <FinButton onClick={saveTransaction} disabled={!canSave}>Simpan</FinButton>
+            <Button onClick={saveTransaction} disabled={!canSave}>Simpan</Button>
           </div>
-        </Panel>
+        </Card>
       )}
 
-      <Panel>
+      <Card>
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
           <Search size={16} className="text-slate-400" />
           <input
@@ -286,7 +286,8 @@ export default function Money() {
             </tbody>
           </table>
         )}
-      </Panel>
+      </Card>
     </>
   )
 }
+
