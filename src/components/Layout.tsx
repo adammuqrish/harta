@@ -66,7 +66,7 @@ export default function Layout() {
             active={
               pathname === tab.to ||
               (tab.to === '/lagi' &&
-                ['/accounts', '/produk', '/rancang', '/settings', '/bajet'].includes(pathname))
+                ['/accounts', '/produk', '/rancang', '/settings', '/bajet', '/bucket'].includes(pathname))
             }
           >
             <Link to={tab.to}>{tab.label}</Link>

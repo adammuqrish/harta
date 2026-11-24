@@ -2,6 +2,7 @@ import { Card, Flex, Heading, Link as RadixLink, Text } from '@radix-ui/themes'
 import { Link } from 'react-router-dom'
 
 const LINKS = [
+  { to: '/bucket', label: 'Bucket', note: 'Perbelanjaan, simpanan, pelaburan dan pot' },
   { to: '/bajet', label: 'Bajet & bil', note: 'Had belanja, bil bulanan, pelepasan cukai' },
   { to: '/rancang', label: 'Zakat & matlamat', note: 'Nisab emas, duit tahan berapa lama, sasaran' },
   { to: '/accounts', label: 'Urus akaun', note: 'Tambah, ubah atau arkib akaun' },

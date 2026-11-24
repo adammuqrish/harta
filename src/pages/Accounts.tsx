@@ -18,8 +18,9 @@ import { accountValue, latestMonth } from '../lib/networth'
 import { formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
-import type { Account, Category } from '../data/types'
+import type { Account, BucketId, Category } from '../data/types'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
+import { BUCKETS } from '../lib/buckets'
 import SectionLabel from '../components/SectionLabel'
 import { defaultPerformance } from '../lib/performance'
 
@@ -30,9 +31,18 @@ interface Form {
   liquid: boolean
   zakat: boolean
   performance: boolean
+  bucket: BucketId | ''
 }
 
-const BLANK: Form = { id: null, name: '', category: 'cash', liquid: true, zakat: true, performance: false }
+const BLANK: Form = {
+  id: null,
+  name: '',
+  category: 'cash',
+  liquid: true,
+  zakat: true,
+  performance: false,
+  bucket: '',
+}
 
 export default function Accounts() {
   const { data, dispatch } = useHarta()
@@ -65,6 +75,7 @@ export default function Accounts() {
         liquid: form.liquid,
         zakat: form.zakat,
         performance: form.performance,
+        ...(form.bucket === '' ? {} : { bucket: form.bucket }),
         archivedAt: null,
       }
       dispatch({ type: 'addAccount', account })
@@ -85,6 +96,7 @@ export default function Accounts() {
           liquid: form.liquid,
           zakat: form.zakat,
           performance: form.performance,
+          ...(form.bucket === '' ? {} : { bucket: form.bucket }),
         },
       })
     }
@@ -100,6 +112,7 @@ export default function Accounts() {
       liquid: account.liquid,
       zakat: account.zakat,
       performance: account.performance ?? defaultPerformance(account.category),
+      bucket: account.bucket ?? '',
     })
     setOpen(true)
   }
@@ -166,6 +179,24 @@ export default function Accounts() {
                   {CATEGORIES.map((c) => (
                     <Select.Item key={c} value={c}>
                       {CATEGORY_LABEL[c]}
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select.Root>
+            </Text>
+
+            <Text as="label" size="2" color="gray">
+              Bucket
+              <Select.Root
+                value={form.bucket === '' ? 'none' : form.bucket}
+                onValueChange={(v) => setForm({ ...form, bucket: v === 'none' ? '' : (v as BucketId) })}
+              >
+                <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
+                <Select.Content>
+                  <Select.Item value="none">Tiada bucket</Select.Item>
+                  {BUCKETS.map((bucket) => (
+                    <Select.Item key={bucket.id} value={bucket.id}>
+                      {bucket.label}
                     </Select.Item>
                   ))}
                 </Select.Content>
