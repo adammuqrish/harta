@@ -303,6 +303,7 @@ export default function Money() {
               </Text>
               {!isBillTransaction(transaction.id) && (
                 <Button
+                  className="w7-mini w7-mini-danger"
                   variant="ghost"
                   size="1"
                   aria-label={`Buang ${transaction.note || KIND_LABEL[transaction.kind]}`}
