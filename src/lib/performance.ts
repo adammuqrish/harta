@@ -1,0 +1,58 @@
+import type { Account, HartaData } from '../data/types'
+import { accountValue } from './networth'
+import { prevMonth } from './months'
+
+export function defaultPerformance(category: Account['category']): boolean {
+  return category === 'retirement' || category === 'fund'
+}
+
+export function isPerformanceAccount(account: Account): boolean {
+  return account.performance ?? defaultPerformance(account.category)
+}
+
+export interface PerformanceRow {
+  accountId: string
+  name: string
+  change: number
+  contribution: number
+  gain: number
+}
+
+export interface PerformanceSummary {
+  rows: PerformanceRow[]
+  change: number
+  contribution: number
+  gain: number
+}
+
+export function performanceForMonth(data: HartaData, month: string): PerformanceSummary {
+  const previous = prevMonth(month)
+  const rows: PerformanceRow[] = []
+  for (const account of data.accounts) {
+    if (!isPerformanceAccount(account)) continue
+    if (account.archivedAt !== null && month >= account.archivedAt) continue
+    const change = accountValue(data, account, month) - accountValue(data, account, previous)
+    let contribution = 0
+    for (const balance of data.balances) {
+      if (balance.accountId === account.id && balance.month === month) {
+        contribution += balance.contribution ?? 0
+      }
+    }
+    rows.push({
+      accountId: account.id,
+      name: account.name,
+      change,
+      contribution,
+      gain: change - contribution,
+    })
+  }
+  const totals = rows.reduce(
+    (sum, row) => ({
+      change: sum.change + row.change,
+      contribution: sum.contribution + row.contribution,
+      gain: sum.gain + row.gain,
+    }),
+    { change: 0, contribution: 0, gain: 0 },
+  )
+  return { rows, ...totals }
+}

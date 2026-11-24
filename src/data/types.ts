@@ -6,6 +6,7 @@ export interface Account {
   category: Category
   liquid: boolean
   zakat: boolean
+  performance?: boolean
   archivedAt: string | null
 }
 
@@ -13,6 +14,7 @@ export interface Balance {
   accountId: string
   month: string
   amount: number
+  contribution?: number
 }
 
 export interface Goal {
