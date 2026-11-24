@@ -2,7 +2,7 @@ import type { Account, Bill, Goal, HartaData, Settings, Transaction } from './ty
 import { billTransaction, billTransactionId } from '../lib/bills'
 
 export type Action =
-  | { type: 'setBalance'; accountId: string; month: string; amount: number }
+  | { type: 'setBalance'; accountId: string; month: string; amount: number; contribution?: number }
   | { type: 'addAccount'; account: Account }
   | { type: 'updateAccount'; account: Account }
   | { type: 'archiveAccount'; id: string; month: string }
@@ -28,7 +28,12 @@ export function reduceHarta(data: HartaData, action: Action): HartaData {
         ...data,
         balances: [
           ...balances,
-          { accountId: action.accountId, month: action.month, amount: action.amount },
+          {
+            accountId: action.accountId,
+            month: action.month,
+            amount: action.amount,
+            ...(action.contribution !== undefined ? { contribution: action.contribution } : {}),
+          },
         ],
       }
     }

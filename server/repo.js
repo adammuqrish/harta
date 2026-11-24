@@ -15,10 +15,10 @@ function toDate(value) {
 
 export async function readData() {
   const [accounts] = await pool.query(
-    'select id, name, category, liquid, zakat, archived_at from accounts order by created_at, id',
+    'select id, name, category, liquid, zakat, performance, archived_at from accounts order by created_at, id',
   )
   const [balances] = await pool.query(
-    'select account_id, `month`, amount from balances order by `month`, account_id',
+    'select account_id, `month`, amount, contribution from balances order by `month`, account_id',
   )
   const [settingsRows] = await pool.query('select * from settings where id = 1')
   const [goals] = await pool.query('select id, name, target, target_date from goals order by target_date')
@@ -46,12 +46,14 @@ export async function readData() {
       category: a.category,
       liquid: Boolean(a.liquid),
       zakat: Boolean(a.zakat),
+      performance: a.performance == null ? undefined : Boolean(a.performance),
       archivedAt: a.archived_at,
     })),
     balances: balances.map((b) => ({
       accountId: b.account_id,
       month: b.month,
       amount: b.amount,
+      contribution: b.contribution ?? 0,
     })),
     goals: goals.map((g) => ({
       id: g.id,
@@ -105,14 +107,21 @@ export async function writeData(data) {
 
     if (data.accounts.length > 0) {
       await connection.query(
-        'insert into accounts (id, name, category, liquid, zakat, archived_at) values ?',
-        [data.accounts.map((a) => [a.id, a.name, a.category, a.liquid ? 1 : 0, a.zakat ? 1 : 0, a.archivedAt ?? null])],
+        'insert into accounts (id, name, category, liquid, zakat, performance, archived_at) values ?',
+        [
+          data.accounts.map((a) => {
+            const performance =
+              a.performance ?? (a.category === 'retirement' || a.category === 'fund')
+            return [a.id, a.name, a.category, a.liquid ? 1 : 0, a.zakat ? 1 : 0, performance ? 1 : 0, a.archivedAt ?? null]
+          }),
+        ],
       )
     }
     if (data.balances.length > 0) {
-      await connection.query('insert into balances (account_id, `month`, amount) values ?', [
-        data.balances.map((b) => [b.accountId, b.month, b.amount]),
-      ])
+      await connection.query(
+        'insert into balances (account_id, `month`, amount, contribution) values ?',
+        [data.balances.map((b) => [b.accountId, b.month, b.amount, b.contribution ?? 0])],
+      )
     }
     if ((data.goals ?? []).length > 0) {
       await connection.query('insert into goals (id, name, target, target_date) values ?', [

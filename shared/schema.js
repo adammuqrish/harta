@@ -15,6 +15,7 @@ const accountSchema = z.object(
     category: z.enum(CATEGORIES, { error: 'Kategori akaun tak sah.' }),
     liquid: z.boolean({ error: 'Tanda boleh cair mesti boolean.' }),
     zakat: z.boolean({ error: 'Tanda zakat mesti boolean.' }),
+    performance: z.boolean({ error: 'Tanda prestasi mesti boolean.' }).optional(),
     archivedAt: z.string().regex(MONTH, 'Bulan arkib tak sah.').nullable(),
   },
   { error: 'Akaun mesti objek.' },
@@ -25,6 +26,10 @@ const balanceSchema = z.object(
     accountId: z.string({ error: 'Baki merujuk akaun yang tiada.' }),
     month: z.string({ error: 'Bulan baki tak sah.' }).regex(MONTH, 'Bulan baki tak sah.'),
     amount: z.number({ error: 'Jumlah baki mesti nombor.' }).finite('Jumlah baki mesti nombor.'),
+    contribution: z
+      .number({ error: 'Modal ditambah mesti nombor.' })
+      .finite('Modal ditambah mesti nombor.')
+      .optional(),
   },
   { error: 'Baki mesti objek.' },
 )

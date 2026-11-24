@@ -27,6 +27,14 @@ describe('reduceHarta', () => {
     expect(out.balances).toEqual([{ accountId: 'a1', month: '2026-11', amount: 500 }])
   })
 
+  it('setBalance stores an optional contribution', () => {
+    const out = reduceHarta(
+      { ...EMPTY_DATA, accounts: [acc] },
+      { type: 'setBalance', accountId: 'a1', month: '2026-11', amount: 11200, contribution: 1000 },
+    )
+    expect(out.balances[0]).toEqual({ accountId: 'a1', month: '2026-11', amount: 11200, contribution: 1000 })
+  })
+
   it('setBalance overwrites the same month instead of duplicating', () => {
     const start = {
       ...EMPTY_DATA,

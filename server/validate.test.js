@@ -16,6 +16,20 @@ describe('validatePayload', () => {
     expect(validatePayload(valid)).toBeNull()
   })
 
+  it('accepts an optional contribution and performance switch', () => {
+    const withFields = {
+      ...valid,
+      accounts: [{ ...valid.accounts[0], performance: true }],
+      balances: [{ ...valid.balances[0], contribution: 1000 }],
+    }
+    expect(validatePayload(withFields)).toBeNull()
+  })
+
+  it('rejects a non-number contribution', () => {
+    const bad = { ...valid, balances: [{ ...valid.balances[0], contribution: 'x' }] }
+    expect(validatePayload(bad)).toContain('Modal')
+  })
+
   it('rejects an unknown category', () => {
     const bad = { ...valid, accounts: [{ ...valid.accounts[0], category: 'saham' }] }
     expect(validatePayload(bad)).toContain('Kategori')

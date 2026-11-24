@@ -8,6 +8,7 @@ create table if not exists accounts (
   category    enum('retirement','fund','cash','debt') not null,
   liquid      tinyint(1)   not null default 0,
   zakat       tinyint(1)   not null default 1,
+  performance tinyint(1)   null,
   archived_at char(7)      null,
   created_at  datetime     not null default current_timestamp
 ) engine = innodb;
@@ -16,6 +17,7 @@ create table if not exists balances (
   account_id varchar(40)   not null,
   `month`    char(7)       not null,
   amount     decimal(15,2) not null,
+  contribution decimal(15,2) not null default 0,
   primary key (account_id, `month`),
   constraint fk_balances_account foreign key (account_id)
     references accounts (id) on delete cascade
