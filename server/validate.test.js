@@ -30,6 +30,11 @@ describe('validatePayload', () => {
     expect(validatePayload(bad)).toContain('Modal')
   })
 
+  it('rejects a negative contribution', () => {
+    const bad = { ...valid, balances: [{ ...valid.balances[0], contribution: -100 }] }
+    expect(validatePayload(bad)).toContain('sifar atau lebih')
+  })
+
   it('rejects an unknown category', () => {
     const bad = { ...valid, accounts: [{ ...valid.accounts[0], category: 'saham' }] }
     expect(validatePayload(bad)).toContain('Kategori')

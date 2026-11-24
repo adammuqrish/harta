@@ -29,6 +29,7 @@ const balanceSchema = z.object(
     contribution: z
       .number({ error: 'Modal ditambah mesti nombor.' })
       .finite('Modal ditambah mesti nombor.')
+      .min(0, 'Modal ditambah mesti sifar atau lebih.')
       .optional(),
   },
   { error: 'Baki mesti objek.' },

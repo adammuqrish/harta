@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button, Card, Flex, Heading, Separator, Text, TextField } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
-import { parseAmount } from '../lib/amounts'
 import { accountValue } from '../lib/networth'
 import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { isPerformanceAccount } from '../lib/performance'
+import { balanceUpdatesToSave } from '../lib/update-plan'
 
 export default function Update() {
   const { data, dispatch } = useHarta()
@@ -16,7 +16,7 @@ export default function Update() {
   const [saved, setSaved] = useState<string | null>(null)
 
   const active = data.accounts.filter((a) => a.archivedAt === null)
-  const typed = Object.values(edits).filter((value) => parseAmount(value) !== null).length
+  const updates = balanceUpdatesToSave(data, month, active, edits, contributions)
 
   function changeMonth(next: string) {
     if (next === '') return
@@ -43,28 +43,10 @@ export default function Update() {
 
   function save() {
     if (!/^\d{4}-\d{2}$/.test(month)) return
-    let count = 0
-    for (const account of active) {
-      const raw = edits[account.id]
-      // an untouched account keeps last month's balance through carry forward
-      if (raw === undefined) continue
-      const amount = parseAmount(raw)
-      if (amount === null) continue
-      const contribution = isPerformanceAccount(account)
-        ? (parseAmount(contributions[account.id] ?? '') ?? 0)
-        : undefined
-      dispatch({
-        type: 'setBalance',
-        accountId: account.id,
-        month,
-        amount,
-        ...(contribution !== undefined ? { contribution } : {}),
-      })
-      count += 1
-    }
+    for (const update of updates) dispatch({ type: 'setBalance', ...update })
     setEdits({})
     setContributions({})
-    setSaved(`Disimpan ${count} akaun untuk ${formatMonth(month)}.`)
+    setSaved(`Disimpan ${updates.length} akaun untuk ${formatMonth(month)}.`)
   }
 
   if (active.length === 0) {
@@ -125,15 +107,21 @@ export default function Update() {
                   style={{ width: '100%', textAlign: 'right', fontSize: '1.15rem' }}
                 />
                 {isPerformanceAccount(account) && (
-                  <TextField.Root
-                    type="number"
-                    min="0"
-                    size="2"
-                    value={contributionValueOf(account.id)}
-                    onChange={(e) => setContributions({ ...contributions, [account.id]: e.target.value })}
-                    placeholder="Modal ditambah (pilihan)"
-                    style={{ width: '100%', textAlign: 'right' }}
-                  />
+                  <Flex direction="column" gap="1">
+                    <Text as="label" size="1" color="gray" htmlFor={`contribution-${account.id}`}>
+                      Modal ditambah untuk {account.name}
+                    </Text>
+                    <TextField.Root
+                      id={`contribution-${account.id}`}
+                      type="number"
+                      min="0"
+                      size="2"
+                      value={contributionValueOf(account.id)}
+                      onChange={(e) => setContributions({ ...contributions, [account.id]: e.target.value })}
+                      placeholder="Contoh: 1,000"
+                      style={{ width: '100%', textAlign: 'right' }}
+                    />
+                  </Flex>
                 )}
               </Flex>
             </div>
@@ -144,10 +132,10 @@ export default function Update() {
       <Button
         size="4"
         onClick={save}
-        disabled={!month || typed === 0}
+        disabled={!month || updates.length === 0}
         style={{ width: '100%', marginTop: 20 }}
       >
-        {typed === 0 ? 'Taip baki dahulu' : `Simpan ${typed} akaun`}
+        {updates.length === 0 ? 'Taip baki atau modal dahulu' : `Simpan ${updates.length} akaun`}
       </Button>
 
       {saved && (
