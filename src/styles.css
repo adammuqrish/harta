@@ -1,4 +1,5 @@
-:root {
+:root,
+.radix-themes {
   /* Windows 7 Aero skin. Direction is in DESIGN.md. */
   --page-bg: #eaf4fd;
   --accent: #3c7fb1;
@@ -112,8 +113,9 @@ body {
   box-shadow: 0 0 0 2px rgba(169, 216, 247, 0.95), inset 0 1px 0 #ffffff;
 }
 
-.rt-TextFieldInput,
+.rt-TextFieldRoot,
 .rt-SelectTrigger {
+  min-height: 44px;
   background: #ffffff;
   border: 1px solid #707070;
   box-shadow: inset 0 1px 2px rgba(11, 42, 68, 0.12);

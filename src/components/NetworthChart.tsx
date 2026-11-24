@@ -33,8 +33,8 @@ export default function NetworthChart({ months, values }: { months: string[]; va
           <YAxis hide domain={['dataMin', 'dataMax']} />
           <Tooltip
             contentStyle={{
-              background: '#1c1d24',
-              border: '1px solid #2c2e38',
+              background: '#ffffff',
+              border: '1px solid #707070',
               borderRadius: 10,
               fontSize: 12,
             }}
