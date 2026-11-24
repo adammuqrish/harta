@@ -83,7 +83,7 @@ export default function Budget() {
           <span className="text-sm text-[var(--muted)]">Had bulan ini</span>
           <span className="font-semibold"><Money value={total === 0 ? null : total} /></span>
         </div>
-        <p className="mb-3 text-sm text-[var(--muted)]">Dah belanja {formatRM(spent)}.</p>
+        <p className="text-sm text-[var(--muted)]" data-money>Dah belanja {formatRM(spent)}.</p>
         <div className="space-y-3">
           {EXPENSE_CATEGORIES.map((c) => {
             const limit = effective.find((b) => b.category === c.id)?.amount ?? 0
@@ -154,7 +154,7 @@ export default function Budget() {
         </div>
       ))}
       {data.bills.length > 0 && (
-        <p className="text-sm text-[var(--muted)]">Belum bayar {formatRM(bills.unpaid)} daripada {formatRM(bills.total)}.</p>
+        <p className="text-sm text-[var(--muted)]" data-money>Belum bayar {formatRM(bills.unpaid)} daripada {formatRM(bills.total)}.</p>
       )}
 
       <h2 className="mb-2 mt-5 font-semibold">Pelepasan cukai {month.slice(0, 4)}</h2>

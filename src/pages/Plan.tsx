@@ -118,7 +118,7 @@ export default function Plan() {
           <Heading size="6" className="num" mt="1">
             {formatRM(performance.gain)}
           </Heading>
-          <Text as="p" size="2" color="gray">
+          <Text as="p" size="2" color="gray" data-money>
             Naik {formatRM(performance.change)} · Modal {formatRM(performance.contribution)}
           </Text>
           {performance.rows.map((row) => (
@@ -129,7 +129,7 @@ export default function Plan() {
                   {formatRM(row.gain)}
                 </Text>
               </Flex>
-              <Text as="p" size="1" color="gray" mb="0">
+              <Text as="p" size="1" color="gray" mb="0" data-money>
                 Naik {formatRM(row.change)} · Modal {formatRM(row.contribution)}
               </Text>
             </div>
@@ -341,6 +341,7 @@ export default function Plan() {
     </>
   )
 }
+
 
 
 

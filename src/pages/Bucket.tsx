@@ -123,9 +123,7 @@ export default function Bucket() {
                     </Text>
                     <Flex direction="column" style={{ flex: 1, minWidth: 0 }}>
                       <Text size="3">{row.pot.name}</Text>
-                      <Text size="1" color="gray">
-                        Baki {formatRM(row.balance)} · Tinggal {formatRM(row.remaining)}
-                      </Text>
+          <span data-money className="text-xs">Baki {formatRM(row.balance)} · Tinggal {formatRM(row.remaining)}</span>
                       <TextField.Root
                         type="number"
                         min="0"
@@ -142,7 +140,8 @@ export default function Bucket() {
                     </Flex>
                     <Flex gap="1" align="center" style={{ flex: 'none', paddingRight: 4 }}>
                       <Button
-                        className="min-h-8 min-w-8 rounded border border-slate-300 bg-[var(--panel)] text-[var(--text)]"
+                        className="min-h-8 min-w-8"
+                        color="gray"
                         variant="soft"
                         size="1"
                         aria-label={`Naikkan ${row.pot.name}`}
@@ -152,7 +151,8 @@ export default function Bucket() {
                         <ArrowUp size={14} />
                       </Button>
                       <Button
-                        className="min-h-8 min-w-8 rounded border border-slate-300 bg-[var(--panel)] text-[var(--text)]"
+                        className="min-h-8 min-w-8"
+                        color="gray"
                         variant="soft"
                         size="1"
                         aria-label={`Turunkan ${row.pot.name}`}
@@ -162,8 +162,9 @@ export default function Bucket() {
                         <ArrowDown size={14} />
                       </Button>
                       <Button
-                        className="min-h-8 min-w-8 rounded border border-rose-200 bg-rose-50 text-rose-700"
-                        variant="ghost"
+                        className="min-h-8 min-w-8"
+                        color="red"
+                        variant="soft"
                         size="1"
                         aria-label={`Buang ${row.pot.name}`}
                         onClick={() => dispatch({ type: 'removePot', id: row.pot.id })}

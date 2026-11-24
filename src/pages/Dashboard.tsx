@@ -9,7 +9,6 @@ import { lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { EXPENSE_CATEGORIES } from '../data/labels'
 import { Screen } from '../components/ui'
-void Screen
 
 type Range = '1M' | '6M' | 'YTD' | 'ALL'
 
@@ -63,6 +62,7 @@ export default function Dashboard() {
   }
 
   return (
+    <Screen>
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card
@@ -169,7 +169,7 @@ export default function Dashboard() {
                           ))}
                         </select>
                         <input type="number" min="0" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} placeholder="Baki baru" className="w-24 rounded border border-[var(--line)] px-2 py-1 text-xs" />
-                        <button type="button" onClick={saveTopup} className="rounded bg-[var(--accent)] px-2 py-1 text-xs text-white">Simpan</button>
+                        <button type="button" onClick={saveTopup} className="rounded bg-[var(--accent)] px-2 py-1 text-xs text-[#062E22]">Simpan</button>
                       </div>
                     )}
                   </div>
@@ -210,6 +210,7 @@ export default function Dashboard() {
         </section>
       </div>
     </div>
+    </Screen>
   )
 }
 
