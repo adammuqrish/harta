@@ -19,7 +19,10 @@ export interface DashboardKpis {
 export function dashboardKpis(data: HartaData, month: string): DashboardKpis {
   const performance = performanceForMonth(data, month)
   const investmentAccounts = data.accounts.filter(
-    (a) => a.performance ?? (a.category === 'retirement' || a.category === 'fund'),
+    (a) =>
+      a.category !== 'debt' &&
+      (a.bucket === 'investment' ||
+        ((a.performance ?? false) && (a.category === 'retirement' || a.category === 'fund'))),
   )
   const investmentValue = investmentAccounts.reduce(
     (sum, a) => sum + accountValue(data, a, month),

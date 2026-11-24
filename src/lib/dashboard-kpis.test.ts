@@ -38,6 +38,20 @@ describe('dashboardKpis', () => {
     expect(k.roi).toBeCloseTo(0.02)
   })
 
+  it('excludes debt from investment value', () => {
+    const d = {
+      ...EMPTY_DATA,
+      accounts: [
+        { id: 'a', name: 'ASB', category: 'fund' as const, liquid: false, zakat: true, performance: true, bucket: 'saving' as const, archivedAt: null },        { id: 'd', name: 'Loan', category: 'debt' as const, liquid: false, zakat: false, archivedAt: null },
+      ],
+      balances: [
+        { accountId: 'a', month: '2026-11', amount: 1000 },
+        { accountId: 'd', month: '2026-11', amount: 9000 },
+      ],
+    }
+    expect(dashboardKpis(d, '2026-11').investmentValue).toBe(1000)
+  })
+
   it('reports no safe-to-spend when there is no budget', () => {
     const k = dashboardKpis(EMPTY_DATA, '2026-11')
     expect(k.safeToSpend).toBeNull()
