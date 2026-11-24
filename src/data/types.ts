@@ -1,5 +1,7 @@
 export type Category = 'retirement' | 'fund' | 'cash' | 'debt'
 
+export type BucketId = 'spending' | 'saving' | 'investment'
+
 export interface Account {
   id: string
   name: string
@@ -7,6 +9,7 @@ export interface Account {
   liquid: boolean
   zakat: boolean
   performance?: boolean
+  bucket?: BucketId
   archivedAt: string | null
 }
 
@@ -56,6 +59,13 @@ export interface BillPayment {
   month: string
 }
 
+export interface Pot {
+  id: string
+  name: string
+  target: number
+  order: number
+}
+
 export interface Settings {
   goldPerGram: number | null
   goldFetchedAt: string | null
@@ -74,6 +84,7 @@ export interface HartaData {
   budgets: Budget[]
   bills: Bill[]
   billPayments: BillPayment[]
+  pots: Pot[]
 }
 
 export const EMPTY_DATA: HartaData = {
@@ -92,4 +103,5 @@ export const EMPTY_DATA: HartaData = {
   budgets: [],
   bills: [],
   billPayments: [],
+  pots: [],
 }
