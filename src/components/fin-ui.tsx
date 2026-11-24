@@ -18,6 +18,7 @@ export function PageHead({ title, note }: { title: string; note?: string }) {
 export function FinButton({
   children,
   onClick,
+  disabled = false,
   tone = 'primary',
   type = 'button',
   ariaLabel,
@@ -25,6 +26,7 @@ export function FinButton({
 }: {
   children: ReactNode
   onClick?: () => void
+  disabled?: boolean
   tone?: 'primary' | 'soft' | 'danger'
   type?: 'button' | 'submit'
   ariaLabel?: string
@@ -41,7 +43,8 @@ export function FinButton({
       type={type}
       aria-label={ariaLabel}
       onClick={onClick}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition ${styles} ${className}`}
+      disabled={disabled}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
     >
       {children}
     </button>

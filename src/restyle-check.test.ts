@@ -1,0 +1,11 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+describe('expenses restyle', () => {
+  it('uses fin components and full search', () => {
+    const money = readFileSync(new URL('./pages/Money.tsx', import.meta.url), 'utf8')
+    expect(money).toContain('fin-ui')
+    expect(money).toContain('toAccountId')
+    expect(money).toContain('accountId')
+  })
+})

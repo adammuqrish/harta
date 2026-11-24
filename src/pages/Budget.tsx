@@ -1,15 +1,6 @@
 import { useState } from 'react'
-import {
-  Badge,
-  Button,
-  Card,
-  Checkbox,
-  Flex,
-  Heading,
-  Separator,
-  Text,
-  TextField,
-} from '@radix-ui/themes'
+import { Checkbox, TextField } from '@radix-ui/themes'
+import { Plus, X } from 'lucide-react'
 import { useHarta } from '../data/store'
 import type { Bill } from '../data/types'
 import { EXPENSE_CATEGORIES } from '../data/labels'
@@ -24,7 +15,7 @@ import {
   spentByCategory,
   spentInMonth,
 } from '../lib/budget'
-import WinIcon from '../components/WinIcon'
+import { Bar, Empty, FinButton, Money, PageHead, Panel } from '../components/fin-ui'
 
 export default function Budget() {
   const { data, dispatch } = useHarta()
@@ -60,7 +51,6 @@ export default function Budget() {
       return next
     })
     if (edit.trim() === '') {
-      // an empty box means "no limit", not a limit of zero
       dispatch({ type: 'clearBudget', month, category: categoryId })
       return
     }
@@ -83,193 +73,104 @@ export default function Budget() {
 
   return (
     <>
-      <Heading as="h1" size="7" mb="2" className="page-title">
-        Bajet & bil
-      </Heading>
-      <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
+      <PageHead title="Bajet & bil" note={`Had belanja dan bil tetap untuk ${formatMonth(month)}.`} />
+      <div className="mb-4">
+        <TextField.Root type="month" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[190px]" />
+      </div>
 
-      <Text as="label" size="2" color="gray" style={{ display: 'block', marginBottom: 16 }}>
-        Bulan
-        <TextField.Root
-          type="month"
-          size="3"
-          value={month}
-          onChange={(e) => e.target.value !== '' && setMonth(e.target.value)}
-          style={{ marginTop: 6 }}
-        />
-      </Text>
+      <Panel className="mb-4">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-sm text-slate-500">Had bulan ini</span>
+          <span className="font-semibold">{total === 0 ? 'Belum ditetapkan' : formatRM(total)}</span>
+        </div>
+        <p className="mb-3 text-sm text-slate-500">Dah belanja {formatRM(spent)}.</p>
+        <div className="space-y-3">
+          {EXPENSE_CATEGORIES.map((c) => {
+            const limit = effective.find((b) => b.category === c.id)?.amount ?? 0
+            const used = byCategory[c.id] ?? 0
+            return (
+              <div key={c.id}>
+                <div className="mb-1 flex items-center gap-3">
+                  <span className="flex-1 text-sm">{c.name}</span>
+                  <span className={`tabular-nums text-xs ${limit > 0 && used > limit ? 'text-rose-600' : 'text-slate-500'}`}>
+                    {formatRM(used)}{limit > 0 ? ` / ${formatRM(limit)}` : ''}
+                  </span>
+                  <TextField.Root
+                    type="number"
+                    min="0"
+                    value={budgetFor(c.id)}
+                    onChange={(e) => setBudgetEdits({ ...budgetEdits, [c.id]: e.target.value })}
+                    onBlur={() => saveBudget(c.id)}
+                    placeholder="had"
+                    className="w-28"
+                  />
+                </div>
+                {limit > 0 && <Bar value={used} max={limit} />}
+              </div>
+            )
+          })}
+        </div>
+      </Panel>
 
-      <Card mb="4">
-        <Flex justify="between" align="center" mb="2">
-          <Text size="2" color="gray">
-            Had bulan ini
-          </Text>
-          <Text size="3" weight="bold" className="amt">
-            {total === 0 ? 'Belum ditetapkan' : formatRM(total)}
-          </Text>
-        </Flex>
-        <Text as="p" size="2" color="gray" mb="3">
-          Dah belanja {formatRM(spent)}.
-        </Text>
-
-        {EXPENSE_CATEGORIES.map((c, index) => {
-          const limit = effective.find((b) => b.category === c.id)?.amount ?? 0
-          const used = byCategory[c.id] ?? 0
-          const over = limit > 0 && used > limit
-          return (
-            <div key={c.id}>
-              {index > 0 && <Separator size="4" />}
-              <Flex justify="between" align="center" gap="3" py="3">
-                <Text size="3" style={{ flex: 1 }}>
-                  {c.name}
-                </Text>
-                <Text size="2" color={over ? 'red' : 'gray'} className="amt" style={{ minWidth: 110, textAlign: 'right' }}>
-                  {formatRM(used)}
-                  {limit > 0 ? ` / ${formatRM(limit)}` : ''}
-                </Text>
-                <TextField.Root
-                  type="number"
-                  min="0"
-                  size="2"
-                  value={budgetFor(c.id)}
-                  onChange={(e) => setBudgetEdits({ ...budgetEdits, [c.id]: e.target.value })}
-                  onBlur={() => saveBudget(c.id)}
-                  placeholder="had"
-                  style={{ width: 110, textAlign: 'right' }}
-                />
-              </Flex>
-            </div>
-          )
-        })}
-      </Card>
-
-      <Flex justify="between" align="center" mb="2">
-        <Text size="3" weight="bold">
-          Bil bulan ini
-        </Text>
-        <Button variant="ghost" size="2" onClick={() => setBillOpen(!billOpen)}>
-          <Flex gap="2" align="center">
-            <WinIcon name={billOpen ? 'menu' : 'plus'} />
-            {billOpen ? 'Tutup' : 'Bil'}
-          </Flex>
-        </Button>
-      </Flex>
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="font-semibold">Bil bulan ini</h2>
+        <FinButton tone="soft" onClick={() => setBillOpen(!billOpen)}>
+          {billOpen ? <X size={16} /> : <Plus size={16} />} {billOpen ? 'Tutup' : 'Bil'}
+        </FinButton>
+      </div>
 
       {billOpen && (
-        <Card mb="3">
-          <Flex direction="column" gap="3">
-            <Text as="label" size="2" color="gray">
-              Nama bil
-              <TextField.Root
-                size="3"
-                value={billName}
-                onChange={(e) => setBillName(e.target.value)}
-                placeholder="Internet"
-                style={{ marginTop: 6 }}
-              />
-            </Text>
-            <Text as="label" size="2" color="gray">
-              Jumlah (RM)
-              <TextField.Root
-                type="number"
-                min="0"
-                size="3"
-                value={billAmount}
-                onChange={(e) => setBillAmount(e.target.value)}
-                placeholder="120.00"
-                style={{ marginTop: 6 }}
-              />
-            </Text>
-            <Text as="label" size="2" color="gray">
-              Hari bayar
-              <TextField.Root
-                type="number"
-                min="1"
-                max="31"
-                size="3"
-                value={billDay}
-                onChange={(e) => setBillDay(e.target.value)}
-                style={{ marginTop: 6 }}
-              />
-            </Text>
-            <Button size="3" onClick={addBill} disabled={!billName.trim()}>
-              Simpan bil
-            </Button>
-          </Flex>
-        </Card>
+        <Panel className="mb-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <label className="text-sm text-slate-600">Nama bil
+              <TextField.Root value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-1" />
+            </label>
+            <label className="text-sm text-slate-600">Jumlah (RM)
+              <TextField.Root type="number" min="0" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-1" />
+            </label>
+            <label className="text-sm text-slate-600">Hari bayar
+              <TextField.Root type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-1" />
+            </label>
+          </div>
+          <div className="mt-4"><FinButton onClick={addBill} disabled={!billName.trim()}>Simpan bil</FinButton></div>
+        </Panel>
       )}
 
-      {data.bills.length === 0 && !billOpen && (
-        <Text as="p" size="3" color="gray">
-          Belum ada bil tetap.
-        </Text>
-      )}
+      {data.bills.length === 0 && !billOpen && <Empty>Belum ada bil tetap.</Empty>}
       {data.bills.map((bill) => (
-        <Flex key={bill.id} justify="between" align="center" gap="3" py="3">
-          <Text as="label" size="3" style={{ flex: 1 }}>
-            <Flex gap="2" align="center">
-              <Checkbox
-                aria-label={`Tandakan ${bill.name} sudah dibayar`}
-                checked={paidIds.has(bill.id)}
-                onCheckedChange={() => dispatch({ type: 'toggleBillPaid', billId: bill.id, month })}
-              />
-              {bill.name}
-              <Text size="2" color="gray">
-                hari {bill.dueDay}
-              </Text>
-            </Flex>
-          </Text>
-          <Text size="3" className="amt" color={paidIds.has(bill.id) ? 'gray' : undefined}>
-            {formatRM(bill.amount)}
-          </Text>
-          <Button
-            variant="ghost"
-            size="1"
-            aria-label={`Buang bil ${bill.name}`}
-            onClick={() => dispatch({ type: 'removeBill', id: bill.id })}
-          >
-            ×
-          </Button>
-        </Flex>
+        <div key={bill.id} className="flex items-center gap-3 border-t border-slate-100 py-3">
+          <label className="flex flex-1 items-center gap-2 text-sm">
+            <Checkbox
+              aria-label={`Tandakan ${bill.name} sudah dibayar`}
+              checked={paidIds.has(bill.id)}
+              onCheckedChange={() => dispatch({ type: 'toggleBillPaid', billId: bill.id, month })}
+            />
+            {bill.name} <span className="text-xs text-slate-500">hari {bill.dueDay}</span>
+          </label>
+          <Money value={bill.amount} className={paidIds.has(bill.id) ? 'text-slate-400' : ''} />
+          <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => dispatch({ type: 'removeBill', id: bill.id })} className="rounded border border-slate-200 p-1 text-slate-500 hover:bg-slate-50">
+            <X size={14} />
+          </button>
+        </div>
       ))}
       {data.bills.length > 0 && (
-        <Text as="p" size="3" color="gray">
-          Belum bayar {formatRM(bills.unpaid)} daripada {formatRM(bills.total)}.
-        </Text>
+        <p className="text-sm text-slate-500">Belum bayar {formatRM(bills.unpaid)} daripada {formatRM(bills.total)}.</p>
       )}
 
-      <Text as="p" size="3" weight="bold" mt="5" mb="2">
-        Pelepasan cukai {month.slice(0, 4)}
-      </Text>
-      <Card mb="4">
-        <Flex justify="between" align="center" mb="2">
-          <Text size="2" color="gray">
-            Jumlah terkumpul
-          </Text>
-          <Text size="3" weight="bold" className="amt">
-            {formatRM(reliefTotal)}
-          </Text>
-        </Flex>
-        {reliefs.map((reliefRow) => (
-          <Flex key={reliefRow.id} justify="between" py="2">
-            <Text size="2" color="gray">
-              {reliefRow.name}
-            </Text>
-            <Text size="2" className="amt" color={reliefRow.spent > 0 ? undefined : 'gray'}>
-              {formatRM(reliefRow.spent)} / {formatRM(reliefRow.cap)}
-            </Text>
-          </Flex>
+      <h2 className="mb-2 mt-5 font-semibold">Pelepasan cukai {month.slice(0, 4)}</h2>
+      <Panel className="mb-4">
+        <div className="mb-2 flex justify-between">
+          <span className="text-sm text-slate-500">Jumlah terkumpul</span>
+          <span className="font-semibold"><Money value={reliefTotal} /></span>
+        </div>
+        {reliefs.map((row) => (
+          <div key={row.id} className="flex justify-between border-t border-slate-100 py-2 text-sm">
+            <span className="text-slate-600">{row.name}</span>
+            <span className="tabular-nums">{formatRM(row.spent)} / {formatRM(row.cap)}</span>
+          </div>
         ))}
-        <Text as="p" size="1" color="gray" mb="0">
-          Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.
-        </Text>
-      </Card>
-
-      <Flex justify="center">
-        <Badge color="gray" variant="soft">
-          {formatMonth(month)}
-        </Badge>
-      </Flex>
+        <p className="mt-2 text-xs text-slate-500">Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.</p>
+      </Panel>
     </>
   )
 }
