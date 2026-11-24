@@ -190,4 +190,13 @@ describe('reduceHarta', () => {
     expect(out.pots.map((p) => p.id)).toEqual(['b', 'a'])
     expect(out.pots.map((p) => p.order)).toEqual([0, 1])
   })
+
+  it('updateAccount can clear a bucket when the form selects none', () => {
+    const existing = { ...acc, bucket: 'saving' as const }
+    const start = { ...EMPTY_DATA, accounts: [existing] }
+    const formBucket = ''
+    const account = { ...existing, name: acc.name, ...(formBucket === '' ? {} : { bucket: formBucket as 'saving' }) }
+    const out = reduceHarta(start, { type: 'updateAccount', account, clearBucket: true })
+    expect(out.accounts[0].bucket).toBeUndefined()
+  })
 })

@@ -49,6 +49,15 @@ describe('buckets', () => {
     expect(allocatePots(reordered, 1200).rows.map((r) => r.balance)).toEqual([500, 700])
   })
 
+  it('rounds away floating dust in the leftover', () => {
+    const three: Pot[] = [
+      { id: 'x', name: 'X', target: 0.1, order: 0 },
+      { id: 'y', name: 'Y', target: 0.1, order: 1 },
+      { id: 'z', name: 'Z', target: 0.1, order: 2 },
+    ]
+    expect(allocatePots(three, 0.1 + 0.2).extra).toBe(0)
+  })
+
   it('only includes accounts tagged with that bucket', () => {
     const data = {
       ...EMPTY_DATA,

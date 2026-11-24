@@ -98,6 +98,7 @@ export default function Accounts() {
           performance: form.performance,
           ...(form.bucket === '' ? {} : { bucket: form.bucket }),
         },
+        clearBucket: form.bucket === '',
       })
     }
     setForm(BLANK)

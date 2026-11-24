@@ -45,5 +45,5 @@ export function allocatePots(pots: Pot[], total: number): PotResult {
     }
     rows.push({ pot, balance, remaining: Math.max(0, pot.target - balance) })
   }
-  return { rows, extra: left, total }
+  return { rows, extra: Number(left.toFixed(2)), total }
 }

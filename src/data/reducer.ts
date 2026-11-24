@@ -4,7 +4,7 @@ import { billTransaction, billTransactionId } from '../lib/bills'
 export type Action =
   | { type: 'setBalance'; accountId: string; month: string; amount: number; contribution?: number }
   | { type: 'addAccount'; account: Account }
-  | { type: 'updateAccount'; account: Account }
+  | { type: 'updateAccount'; account: Account; clearBucket?: boolean }
   | { type: 'archiveAccount'; id: string; month: string }
   | { type: 'updateSettings'; patch: Partial<Settings> }
   | { type: 'addGoal'; goal: Goal }
@@ -46,7 +46,12 @@ export function reduceHarta(data: HartaData, action: Action): HartaData {
     case 'updateAccount':
       return {
         ...data,
-        accounts: data.accounts.map((a) => (a.id === action.account.id ? action.account : a)),
+        accounts: data.accounts.map((a) => {
+          if (a.id !== action.account.id) return a
+          if (action.clearBucket !== true) return action.account
+          const { bucket: _bucket, ...withoutBucket } = action.account
+          return withoutBucket
+        }),
       }
     case 'archiveAccount':
       return {

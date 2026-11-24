@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { validatePayload } from './validate.js'
 
 const valid = {
@@ -128,5 +129,12 @@ describe('validatePayload', () => {
   it('rejects a bill due day outside 1 to 31', () => {
     const bad = { ...valid, bills: [{ id: 'b1', name: 'Air', amount: 40, dueDay: 40 }] }
     expect(validatePayload(bad)).toContain('Hari bil')
+  })
+
+  it('seeds buckets and the three original pots', () => {
+    const seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url), 'utf8'))
+    expect(seed.accounts.some((a) => a.bucket)).toBe(true)
+    expect(seed.pots.map((p) => p.name)).toEqual(['Kecemasan', 'Kahwin', 'Deposit Rumah'])
+    expect(seed.pots.every((p) => p.target === 0)).toBe(true)
   })
 })
