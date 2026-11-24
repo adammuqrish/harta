@@ -30,7 +30,7 @@ const MENU = [
     to: '/bucket',
     icon: TrendingUp,
     sub: [
-      { label: 'Kemas kini baki', to: '/update' },
+      { label: 'Baki bulanan', to: '/update' },
       { label: 'Urus akaun', to: '/accounts' },
       { label: 'Produk', to: '/produk' },
     ],
@@ -145,20 +145,6 @@ export default function FinShell() {
           )}
           <Outlet />
         </main>
-        {pathname !== '/' && (
-          <nav className="fixed bottom-0 left-0 right-0 z-20 flex border-t border-slate-200 bg-white">
-            {[
-              { to: '/', label: 'Wang Saya' },
-              { to: '/update', label: 'Kemas kini' },
-              { to: '/duit', label: 'Belanja' },
-              { to: '/lagi', label: 'Lagi' },
-            ].map((t) => (
-              <Link key={t.to} to={t.to} className="flex-1 py-3 text-center text-xs text-slate-600 hover:text-emerald-700">
-                {t.label}
-              </Link>
-            ))}
-          </nav>
-        )}
       </div>
       <QuickRecord open={quickOpen} onClose={() => setQuickOpen(false)} />
     </div>

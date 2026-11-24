@@ -1,313 +1,49 @@
-:root,
-.radix-themes {
-  /* Windows 7 Aero skin. Direction is in DESIGN.md. */
-  --page-bg: #eaf4fd;
-  --accent: #3c7fb1;
-  --accent-light: #a9d8f7;
-  --ink: #0b2a44;
-  --line: #9cc9e8;
-
-  /* Radix overrides: approximate Aero, exact hex not required */
-  --accent-9: #3c7fb1;
-  --accent-10: #2f6d9c;
-  --accent-11: #245a85;
-  --accent-a3: rgba(169, 216, 247, 0.45);
-  --accent-a8: rgba(60, 127, 177, 0.75);
-  --gray-12: #0b2a44;
-  --gray-11: #214666;
-  --gray-a5: rgba(60, 127, 177, 0.28);
-  --color-panel-solid: #ffffff;
-  --radius-4: 6px;
+:root {
+  --page-bg: #f8fafc;
+  --card: #ffffff;
+  --line: #e2e8f0;
+  --ink: #0f172a;
+  --accent: #10b981;
 }
 
 html,
 body,
 .radix-themes {
-  /* Owner-supplied Windows XP hill wallpaper. Fixed so it does not scroll with content. */
-  background: url('./assets/windows-xp.webp') center center / cover fixed;
-  margin: 0;
+  background: var(--page-bg);
   color: var(--ink);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
 }
 
-.page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 18px 18px 104px;
-}
-
-/* Keep the app name and page title readable over the light sky of the wallpaper. */
-.page > div:first-child {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 1px 6px rgba(11, 42, 68, 0.15);
-}
-
-.page-title {
-  display: block;
-  width: 100%;
+* {
   box-sizing: border-box;
-  padding: 6px 10px;
-  margin-top: 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 1px 6px rgba(11, 42, 68, 0.15);
 }
 
-@media (min-width: 1100px) {
-  .page {
-    max-width: 920px;
-    padding: 24px 24px 112px;
-  }
-}
-
-/* One glass-like surface, the page hero. A soft blue gradient lifts it off the desktop. */
-.hero {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(233, 244, 254, 0.96));
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: inset 0 1px 0 #ffffff, 0 8px 22px rgba(11, 42, 68, 0.16);
-}
-
-.total {
-  font-size: clamp(2rem, 8vw, 4.5rem);
-  white-space: nowrap;
-}
-
-.rule {
-  width: 44px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-
-.rule-sm {
-  width: 18px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-  flex: none;
-}
-
-/* A glossy blue Aero strip. Glass stays on this one surface only. */
-.bottom-nav {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 0;
-  width: 100%;
-  max-width: 760px;
-  background: linear-gradient(180deg, #a9d8f7 0%, #5ba0d0 46%, #3c7fb1 100%);
-  border-top: 1px solid #ffffff;
-  border-bottom: 2px solid #245a85;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 -6px 18px rgba(11, 42, 68, 0.25);
-}
-
-.bottom-nav .rt-TabNavLink {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  font-size: 0.95rem;
-  color: #0b2a44;
-  background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.7));
-  border-radius: 5px;
-  transition: background 140ms ease, box-shadow 140ms ease;
-}
-
-.bottom-nav .rt-TabNavLink[data-state='active'],
-.bottom-nav .rt-TabNavLink[aria-current='page'] {
-  background: linear-gradient(180deg, #ffffff 0%, #dceeff 100%);
-  box-shadow: inset 0 1px 0 #ffffff, 0 1px 4px rgba(11, 42, 68, 0.3);
-}
-
-@media (min-width: 1100px) {
-  .bottom-nav {
-    max-width: 920px;
-  }
-}
-
-/* Aero callout replaces the flat yellow banner. */
-.rt-CalloutRoot {
-  background: linear-gradient(180deg, #ffffff 0%, #e9f5ff 100%);
-  border: 1px solid #3c7fb1;
-  box-shadow: inset 0 1px 0 #ffffff, 0 3px 10px rgba(11, 42, 68, 0.12);
-  color: var(--ink);
-}
-
-/* Glossy beveled controls with a 140ms hover glow. */
-.rt-Button {
-  min-height: 44px;
-  background: linear-gradient(#f2f2f2, #cfcfcf);
-  border: 1px solid #707070;
-  box-shadow: inset 0 1px 0 #ffffff;
-  color: var(--ink);
-  transition: box-shadow 140ms ease, background 140ms ease;
-}
-
-.rt-Button:hover {
-  background: linear-gradient(#ffffff, #dceeff);
-  box-shadow: 0 0 0 2px rgba(169, 216, 247, 0.95), inset 0 1px 0 #ffffff;
-}
-
-.rt-TextFieldRoot,
-.rt-SelectTrigger {
-  min-height: 44px;
-  background: #ffffff;
-  border: 1px solid #707070;
-  box-shadow: inset 0 1px 2px rgba(11, 42, 68, 0.12);
-  color: var(--ink);
-}
-
-.rt-TextFieldInput {
-  min-height: 42px;
-  border: none;
-  background: transparent;
-  color: var(--ink);
-}
-
-.rt-Card {
-  border: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 #ffffff, 0 3px 10px rgba(11, 42, 68, 0.08);
-}
-
-/* Small glossy square buttons for secondary delete and reorder actions. */
-.w7-mini {
-  min-width: 32px;
-  width: 32px;
-  min-height: 32px;
-  height: 32px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #707070;
-  border-radius: 4px;
-  background: linear-gradient(#f2f2f2, #cfcfcf);
-  box-shadow: inset 0 1px 0 #ffffff;
-  color: #0b2a44;
-  font: 600 13px 'Segoe UI', Tahoma, sans-serif;
-  cursor: pointer;
-  transition: box-shadow 140ms ease, background 140ms ease;
-}
-
-.w7-mini:hover:not(:disabled) {
-  background: linear-gradient(#ffffff, #dceeff);
-  box-shadow: 0 0 0 2px rgba(169, 216, 247, 0.95), inset 0 1px 0 #ffffff;
-}
-
-.w7-mini-danger {
-  color: #8b1a12;
-  background: linear-gradient(#fff6f4, #f2d6d2);
-}
-
-.w7-mini-danger:hover:not(:disabled) {
-  background: linear-gradient(#fff3f1, #f2c8c2);
-  box-shadow: 0 0 0 2px rgba(214, 52, 39, 0.35), inset 0 1px 0 #ffffff;
-}
-
-.win-icon {
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.95));
-  flex: none;
-}
-
-.num {
+.tabular-nums,
+.num,
+.amt {
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
 }
 
 .amt {
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* A visible focus ring keeps keyboard use clear. */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Native pickers: icon at the far right. */
-input[type='month'],
-input[type='date'] {
-  position: relative;
-  padding-left: 12px;
-  padding-right: 38px;
-}
-
-input[type='month']::-webkit-calendar-picker-indicator,
-input[type='date']::-webkit-calendar-picker-indicator {
-  position: absolute;
-  right: 12px;
-  left: auto;
-  cursor: pointer;
-  opacity: 0.75;
-}
-
-/* Layout helpers stay as they were; the skin changes only appearance. */
-.category-grid {
-  display: grid;
-  gap: 4px 28px;
-}
-
-@media (min-width: 900px) {
-  .category-grid {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-}
-
-.section-label {
-  padding-left: 20px;
-}
-
-@media (max-width: 560px) {
-  .section-label {
-    padding-left: 14px;
-  }
-}
-
-.balance-row {
-  display: grid;
-  grid-template-columns: 1fr 200px;
-  gap: 12px;
-  align-items: center;
-  padding: 16px 0;
-}
-
-.balance-row:first-child {
-  padding-top: 4px;
-}
-
-.balance-row:last-child {
-  padding-bottom: 4px;
-}
-
-@media (max-width: 560px) {
-  .balance-row {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 14px 0;
-  }
-}
-
-.list-row {
-  padding-top: 16px;
-  padding-bottom: 16px;
-}
-
-.list-row:first-child {
-  padding-top: 4px;
-}
-
-.list-row:last-child {
-  padding-bottom: 4px;
+::selection {
+  background: #d1fae5;
+  color: #064e3b;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rt-Button {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
