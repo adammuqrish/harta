@@ -52,7 +52,10 @@ export default function Dashboard() {
   function saveTopup() {
     const amount = Number(topupAmount)
     if (!topupAccount || !Number.isFinite(amount) || amount <= 0) return
-    dispatch({ type: 'setBalance', accountId: topupAccount, month, amount })
+    const contribution = data.balances.find(
+      (b) => b.accountId === topupAccount && b.month === month,
+    )?.contribution
+    dispatch({ type: 'setBalance', accountId: topupAccount, month, amount, contribution })
     setTopupGoal(null)
     setTopupAmount('')
   }
@@ -60,10 +63,26 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Card title="Total Net Worth" value={emptyText(kpis.netWorth)} tone={kpis.netWorth < 0 ? 'bad' : 'good'} note={kpis.netChange === null ? undefined : `${kpis.netChange >= 0 ? '+' : ''}${formatRM(kpis.netChange)} dari bulan lepas`} />
+        <Card
+          title="Total Net Worth"
+          value={emptyText(kpis.netWorth)}
+          tone={kpis.netWorth < 0 ? 'bad' : 'good'}
+          note={
+            kpis.netWorth < 0
+              ? 'Nilai negatif kerana hutang'
+              : kpis.netChange === null
+                ? undefined
+                : `${kpis.netChange >= 0 ? '+' : ''}${formatRM(kpis.netChange)} dari bulan lepas`
+          }
+        />
         <Card title="Monthly Cash Flow" value={emptyText(kpis.income - kpis.spent)} tone={kpis.income - kpis.spent < 0 ? 'bad' : 'good'} note={`Masuk ${formatRM(kpis.income)} · Keluar ${formatRM(kpis.spent)}`} />
         <Card title="Investment Value" value={emptyText(kpis.investmentValue)} tone="neutral" note={kpis.roi === null ? 'Belum ada ROI' : `ROI ${(kpis.roi * 100).toFixed(1)}%`} />
-        <Card title="Safe-to-Spend / day" value={kpis.safeToSpend === null ? 'Belum ada bajet' : formatRM(kpis.safeToSpend)} tone={kpis.safeToSpend === null ? 'warn' : 'neutral'} note={kpis.hasBudget ? `Baki ${formatRM(Math.max(0, kpis.income - kpis.spent))}` : undefined} />
+        <Card
+          title="Safe-to-Spend / day"
+          value={kpis.safeToSpend === null ? 'Belum ada bajet' : formatRM(kpis.safeToSpend)}
+          tone={kpis.safeToSpend === null ? 'warn' : 'neutral'}
+          note={kpis.hasBudget ? undefined : 'Belum ada bajet'}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[65fr_35fr]">
@@ -86,7 +105,7 @@ export default function Dashboard() {
                 <AreaChart data={chartData}>
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis hide />
-                  <Tooltip formatter={(v) => formatRM(Number(v))} />
+                  <Tooltip formatter={(v) => <span data-money>{formatRM(Number(v))}</span>} />
                   <Area type="monotone" dataKey="value" stroke="#10B981" fill="#ECFDF5" strokeWidth={2} />
                 </AreaChart>
               </ResponsiveContainer>
@@ -202,7 +221,7 @@ function Card({ title, value, tone, note }: { title: string; value: string; tone
         <Icon size={16} className={color} />
       </div>
       <div className={`text-xl font-semibold tabular-nums ${color}`} data-money>{value}</div>
-      {note && <div className="mt-1 text-xs text-slate-500">{note}</div>}
+      {note && <div data-money className="mt-1 text-xs text-slate-500">{note}</div>}
     </div>
   )
 }

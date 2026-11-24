@@ -33,7 +33,10 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
     if (tab === 'Investment') {
       if (accountId === '') return
       const month = lastUpdated(data) ?? monthOf(new Date())
-      dispatch({ type: 'setBalance', accountId, month, amount: value })
+      const contribution = data.balances.find(
+        (b) => b.accountId === accountId && b.month === month,
+      )?.contribution
+      dispatch({ type: 'setBalance', accountId, month, amount: value, contribution })
     } else {
       const transaction: Transaction = {
         id: crypto.randomUUID(),

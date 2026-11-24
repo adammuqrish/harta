@@ -1,8 +1,8 @@
 import dayjs from 'dayjs'
 import type { HartaData } from '../data/types'
 import { accountValue, monthOverMonth, networthAt } from './networth'
-import { prevMonth } from './months'
-import { incomeInMonth, spentInMonth, budgetLeft, monthlyBudgetTotal } from './budget'
+import { monthOf, prevMonth } from './months'
+import { carriedBudgets, incomeInMonth, spentInMonth } from './budget'
 import { performanceForMonth } from './performance'
 
 export interface DashboardKpis {
@@ -32,12 +32,20 @@ export function dashboardKpis(data: HartaData, month: string): DashboardKpis {
     (sum, a) => sum + accountValue(data, a, prevMonth(month)),
     0,
   )
-  const roi = previousBalance > 0 ? performance.gain / previousBalance : null
+  const investmentIds = new Set(investmentAccounts.map((a) => a.id))
+  const gain = performance.rows
+    .filter((row) => investmentIds.has(row.accountId))
+    .reduce((sum, row) => sum + row.gain, 0)
+  const roi = previousBalance > 0 ? gain / previousBalance : null
 
-  const hasBudget = monthlyBudgetTotal(data.budgets, month) > 0
-  const left = budgetLeft(data.budgets, data.transactions, month)
+  const budgets = carriedBudgets(data.budgets, month)
+  const hasBudget = budgets.reduce((sum, b) => sum + b.amount, 0) > 0
+  const spentThisMonth = spentInMonth(data.transactions, month)
+  const left = budgets.reduce((sum, b) => sum + b.amount, 0) - spentThisMonth
   const daysInMonth = dayjs(`${month}-01`).daysInMonth()
-  const safeToSpend = hasBudget ? Math.max(0, left) / daysInMonth : null
+  const daysLeft =
+    month === monthOf(new Date()) ? daysInMonth - dayjs().date() + 1 : daysInMonth
+  const safeToSpend = hasBudget ? Math.max(0, left) / daysLeft : null
 
   return {
     netWorth: networthAt(data, month),

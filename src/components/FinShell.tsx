@@ -12,7 +12,8 @@ import {
   Wrench,
 } from 'lucide-react'
 import { useHarta } from '../data/store'
-import { formatMonth } from '../lib/months'
+import { formatMonth, monthOf } from '../lib/months'
+import { lastUpdated } from '../lib/networth'
 import { formatRM } from '../lib/money'
 import { fetchGold, isStale } from '../lib/gold'
 
@@ -39,7 +40,7 @@ const MENU = [
 ]
 
 export default function FinShell() {
-  const { data, dispatch } = useHarta()
+  const { data, dispatch, saveError, conflict, reload } = useHarta()
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [privateMode, setPrivateMode] = useState(false)
@@ -55,7 +56,7 @@ export default function FinShell() {
   }, [])
 
   const gold = data.settings.goldPerGram
-  const month = pathname === '/' ? formatMonth(new Date().toISOString().slice(0, 7)) : ''
+  const month = pathname === '/' ? formatMonth(lastUpdated(data) ?? monthOf(new Date())) : ''
 
   return (
     <div className={`flex min-h-screen bg-[#F8FAFC] text-slate-900 ${privateMode ? 'money-blur' : ''}`}>
@@ -106,7 +107,7 @@ export default function FinShell() {
           <span className="font-semibold">{pathname === '/' ? 'Dashboard' : 'Harta'}</span>
           {month && <span className="rounded border border-slate-200 px-2 py-1 text-xs text-slate-600">{month}</span>}
           <div className="ml-auto flex items-center gap-2">
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs text-amber-700">
+            <span data-money className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs text-amber-700">
               Gold 999: {gold === null ? 'Belum ada' : formatRM(gold)}/g
             </span>
             <button
@@ -129,8 +130,35 @@ export default function FinShell() {
         </header>
 
         <main className="p-5">
+          {saveError && (
+            <div className="mb-3 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+              Data terakhir tak dapat disimpan. Sambungan ke penyimpanan terganggu.
+            </div>
+          )}
+          {conflict && (
+            <div className="mb-3 rounded border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800">
+              Data ini telah diubah di tempat lain. Perubahan terakhir awak tak disimpan.
+              <button type="button" onClick={() => void reload()} className="ml-2 underline">
+                Muat semula
+              </button>
+            </div>
+          )}
           <Outlet />
         </main>
+        {pathname !== '/' && (
+          <nav className="fixed bottom-0 left-0 right-0 z-20 flex border-t border-slate-200 bg-white">
+            {[
+              { to: '/', label: 'Wang Saya' },
+              { to: '/update', label: 'Kemas kini' },
+              { to: '/duit', label: 'Belanja' },
+              { to: '/lagi', label: 'Lagi' },
+            ].map((t) => (
+              <Link key={t.to} to={t.to} className="flex-1 py-3 text-center text-xs text-slate-600 hover:text-emerald-700">
+                {t.label}
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
       <QuickRecord open={quickOpen} onClose={() => setQuickOpen(false)} />
     </div>
