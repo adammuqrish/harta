@@ -9,6 +9,7 @@ create table if not exists accounts (
   liquid      tinyint(1)   not null default 0,
   zakat       tinyint(1)   not null default 1,
   performance tinyint(1)   null,
+  bucket      varchar(20)  null,
   archived_at char(7)      null,
   created_at  datetime     not null default current_timestamp
 ) engine = innodb;
@@ -56,6 +57,13 @@ create table if not exists bill_payments (
   primary key (bill_id, `month`),
   constraint fk_payments_bill foreign key (bill_id)
     references bills (id) on delete cascade
+) engine = innodb;
+
+create table if not exists pots (
+  id         varchar(40)   not null primary key,
+  name       varchar(80)   not null,
+  target     decimal(15,2) not null,
+  sort_order int           not null
 ) engine = innodb;
 
 create table if not exists fund_prices (

@@ -35,6 +35,28 @@ describe('validatePayload', () => {
     expect(validatePayload(bad)).toContain('sifar atau lebih')
   })
 
+  it('accepts pots and a bucket on an account', () => {
+    const withPot = {
+      ...valid,
+      accounts: [{ ...valid.accounts[0], bucket: 'saving' }],
+      pots: [{ id: 'p1', name: 'Kecemasan', target: 1000, order: 0 }],
+    }
+    expect(validatePayload(withPot)).toBeNull()
+  })
+
+  it('rejects a pot target that is not a number', () => {
+    const bad = {
+      ...valid,
+      pots: [{ id: 'p1', name: 'Kecemasan', target: 'lots', order: 0 }],
+    }
+    expect(validatePayload(bad)).toContain('Sasaran pot')
+  })
+
+  it('rejects an unknown bucket', () => {
+    const bad = { ...valid, accounts: [{ ...valid.accounts[0], bucket: 'hidden' }] }
+    expect(validatePayload(bad)).toContain('Bucket')
+  })
+
   it('rejects an unknown category', () => {
     const bad = { ...valid, accounts: [{ ...valid.accounts[0], category: 'saham' }] }
     expect(validatePayload(bad)).toContain('Kategori')

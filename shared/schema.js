@@ -16,6 +16,7 @@ const accountSchema = z.object(
     liquid: z.boolean({ error: 'Tanda boleh cair mesti boolean.' }),
     zakat: z.boolean({ error: 'Tanda zakat mesti boolean.' }),
     performance: z.boolean({ error: 'Tanda prestasi mesti boolean.' }).optional(),
+    bucket: z.enum(['spending', 'saving', 'investment'], { error: 'Bucket akaun tak sah.' }).optional(),
     archivedAt: z.string().regex(MONTH, 'Bulan arkib tak sah.').nullable(),
   },
   { error: 'Akaun mesti objek.' },
@@ -102,6 +103,20 @@ const paymentSchema = z.object(
   { error: 'Bayaran bil mesti objek.' },
 )
 
+const potSchema = z.object(
+  {
+    id: z.string({ error: 'Pot perlu id.' }).min(1, 'Pot perlu id.'),
+    name: z
+      .string({ error: 'Pot perlu nama.' })
+      .trim()
+      .min(1, 'Pot perlu nama.')
+      .max(80, 'Nama pot terlalu panjang.'),
+    target: z.number({ error: 'Sasaran pot mesti nombor.' }).finite('Sasaran pot mesti nombor.'),
+    order: z.number().int().min(0),
+  },
+  { error: 'Pot mesti objek.' },
+)
+
 export const hartaSchema = z
   .object({
     version: z.literal(1, { error: 'Versi data tak dikenali.' }),
@@ -122,6 +137,7 @@ export const hartaSchema = z
     budgets: z.array(budgetSchema, { error: 'Senarai bajet tak sah.' }).optional(),
     bills: z.array(billSchema, { error: 'Senarai bil tak sah.' }).optional(),
     billPayments: z.array(paymentSchema, { error: 'Senarai bayaran bil tak sah.' }).optional(),
+    pots: z.array(potSchema, { error: 'Senarai pot tak sah.' }).optional(),
   })
   .superRefine((data, ctx) => {
     const accountIds = new Set()

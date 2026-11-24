@@ -15,7 +15,7 @@ function toDate(value) {
 
 export async function readData() {
   const [accounts] = await pool.query(
-    'select id, name, category, liquid, zakat, performance, archived_at from accounts order by created_at, id',
+    'select id, name, category, liquid, zakat, performance, bucket, archived_at from accounts order by created_at, id',
   )
   const [balances] = await pool.query(
     'select account_id, `month`, amount, contribution from balances order by `month`, account_id',
@@ -28,6 +28,7 @@ export async function readData() {
   const [budgets] = await pool.query('select `month`, category, amount from budgets')
   const [bills] = await pool.query('select id, name, amount, due_day from bills order by due_day, name')
   const [payments] = await pool.query('select bill_id, `month` from bill_payments order by `month`')
+  const [pots] = await pool.query('select id, name, target, sort_order from pots order by sort_order')
   const s = settingsRows[0] ?? {}
 
   return {
@@ -47,6 +48,7 @@ export async function readData() {
       liquid: Boolean(a.liquid),
       zakat: Boolean(a.zakat),
       performance: a.performance == null ? undefined : Boolean(a.performance),
+      bucket: a.bucket ?? undefined,
       archivedAt: a.archived_at,
     })),
     balances: balances.map((b) => ({
@@ -75,6 +77,12 @@ export async function readData() {
     budgets: budgets.map((b) => ({ month: b.month, category: b.category, amount: b.amount })),
     bills: bills.map((b) => ({ id: b.id, name: b.name, amount: b.amount, dueDay: b.due_day })),
     billPayments: payments.map((p) => ({ billId: p.bill_id, month: p.month })),
+    pots: pots.map((p, index) => ({
+      id: p.id,
+      name: p.name,
+      target: p.target,
+      order: p.sort_order ?? index,
+    })),
   }
 }
 
@@ -99,6 +107,7 @@ export async function writeData(data) {
 
     await connection.query('delete from bill_payments')
     await connection.query('delete from bills')
+    await connection.query('delete from pots')
     await connection.query('delete from budgets')
     await connection.query('delete from transactions')
     await connection.query('delete from balances')
@@ -107,12 +116,12 @@ export async function writeData(data) {
 
     if (data.accounts.length > 0) {
       await connection.query(
-        'insert into accounts (id, name, category, liquid, zakat, performance, archived_at) values ?',
+        'insert into accounts (id, name, category, liquid, zakat, performance, bucket, archived_at) values ?',
         [
           data.accounts.map((a) => {
             const performance =
               a.performance ?? (a.category === 'retirement' || a.category === 'fund')
-            return [a.id, a.name, a.category, a.liquid ? 1 : 0, a.zakat ? 1 : 0, performance ? 1 : 0, a.archivedAt ?? null]
+            return [a.id, a.name, a.category, a.liquid ? 1 : 0, a.zakat ? 1 : 0, performance ? 1 : 0, a.bucket ?? null, a.archivedAt ?? null]
           }),
         ],
       )
@@ -159,6 +168,11 @@ export async function writeData(data) {
     if ((data.billPayments ?? []).length > 0) {
       await connection.query('insert into bill_payments (bill_id, `month`) values ?', [
         data.billPayments.map((p) => [p.billId, p.month]),
+      ])
+    }
+    if ((data.pots ?? []).length > 0) {
+      await connection.query('insert into pots (id, name, target, sort_order) values ?', [
+        data.pots.map((p) => [p.id, p.name, p.target, p.order]),
       ])
     }
 
