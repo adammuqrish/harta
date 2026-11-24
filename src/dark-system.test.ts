@@ -20,4 +20,11 @@ describe('dark system', () => {
     expect(main).toContain('appearance="dark"')
     expect(main).toContain('theme="dark"')
   })
+
+  it('has active parent and collapsible submenus', () => {
+    const shell = readFileSync(new URL('./components/FinShell.tsx', import.meta.url), 'utf8')
+    expect(shell).toContain('openGroups')
+    expect(shell).toContain('ChevronDown')
+    expect(shell).toContain('bg-[var(--accent)]/10')
+  })
 })
