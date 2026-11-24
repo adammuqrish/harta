@@ -6,6 +6,7 @@ import { accountValue } from '../lib/networth'
 import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { isPerformanceAccount } from '../lib/performance'
+import WinIcon from '../components/WinIcon'
 import { balanceUpdatesToSave } from '../lib/update-plan'
 
 export default function Update() {
@@ -135,7 +136,10 @@ export default function Update() {
         disabled={!month || updates.length === 0}
         style={{ width: '100%', marginTop: 20 }}
       >
-        {updates.length === 0 ? 'Taip baki atau modal dahulu' : `Simpan ${updates.length} akaun`}
+        <Flex gap="2" align="center" justify="center">
+          <WinIcon name="save" />
+          {updates.length === 0 ? 'Taip baki atau modal dahulu' : `Simpan ${updates.length} akaun`}
+        </Flex>
       </Button>
 
       {saved && (

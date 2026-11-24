@@ -21,6 +21,7 @@ import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 import { isBillTransaction } from '../lib/bills'
 import SectionLabel from '../components/SectionLabel'
+import WinIcon from '../components/WinIcon'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
   EXPENSE_CATEGORIES.map((c) => [c.id, c.name]),
@@ -127,7 +128,10 @@ export default function Money() {
             <Link to="/bajet">Bajet & bil</Link>
           </Button>
           <Button size="3" onClick={() => setOpen(!open)}>
-            {open ? 'Tutup' : '+ Tambah'}
+            <Flex gap="2" align="center">
+              <WinIcon name={open ? 'menu' : 'plus'} />
+              {open ? 'Tutup' : 'Tambah'}
+            </Flex>
           </Button>
         </Flex>
       </Flex>

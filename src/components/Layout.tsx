@@ -3,12 +3,14 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Box, Button, Callout, Flex, TabNav, Text } from '@radix-ui/themes'
 import { fetchGold, isStale } from '../lib/gold'
 import { useHarta } from '../data/store'
+import WinIcon from './WinIcon'
+import type { IconName } from '../data/win-icons'
 
 const TABS = [
-  { to: '/', label: 'Wang Saya' },
-  { to: '/update', label: 'Kemas kini' },
-  { to: '/duit', label: 'Belanja' },
-  { to: '/lagi', label: 'Lagi' },
+  { to: '/', label: 'Wang Saya', icon: 'home' as IconName },
+  { to: '/update', label: 'Kemas kini', icon: 'edit' as IconName },
+  { to: '/duit', label: 'Belanja', icon: 'wallet' as IconName },
+  { to: '/lagi', label: 'Lagi', icon: 'menu' as IconName },
 ]
 
 export default function Layout() {
@@ -69,7 +71,12 @@ export default function Layout() {
                 ['/accounts', '/produk', '/rancang', '/settings', '/bajet', '/bucket'].includes(pathname))
             }
           >
-            <Link to={tab.to}>{tab.label}</Link>
+            <Link to={tab.to}>
+              <Flex direction="column" align="center" gap="1">
+                <WinIcon name={tab.icon} size={20} />
+                <span>{tab.label}</span>
+              </Flex>
+            </Link>
           </TabNav.Link>
         ))}
       </TabNav.Root>

@@ -24,6 +24,7 @@ import {
   spentByCategory,
   spentInMonth,
 } from '../lib/budget'
+import WinIcon from '../components/WinIcon'
 
 export default function Budget() {
   const { data, dispatch } = useHarta()
@@ -147,7 +148,10 @@ export default function Budget() {
           Bil bulan ini
         </Text>
         <Button variant="ghost" size="2" onClick={() => setBillOpen(!billOpen)}>
-          {billOpen ? 'Tutup' : '+ Bil'}
+          <Flex gap="2" align="center">
+            <WinIcon name={billOpen ? 'menu' : 'plus'} />
+            {billOpen ? 'Tutup' : 'Bil'}
+          </Flex>
         </Button>
       </Flex>
 

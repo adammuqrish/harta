@@ -16,6 +16,7 @@ import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import NetworthChart from '../components/NetworthChart'
 import BackupBanner from '../components/BackupBanner'
 import SectionLabel from '../components/SectionLabel'
+import WinIcon from '../components/WinIcon'
 
 export default function Dashboard() {
   const { data } = useHarta()
@@ -95,7 +96,12 @@ export default function Dashboard() {
       </Card>
 
       <Button asChild size="4" mt="3" mb="4" style={{ width: '100%' }}>
-        <Link to="/update">Kemas kini baki</Link>
+        <Link to="/update">
+          <Flex gap="2" align="center" justify="center">
+            <WinIcon name="edit" />
+            Kemas kini baki
+          </Flex>
+        </Link>
       </Button>
 
       <div className="category-grid">

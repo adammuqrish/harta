@@ -23,6 +23,7 @@ import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 import { BUCKETS } from '../lib/buckets'
 import SectionLabel from '../components/SectionLabel'
 import { defaultPerformance } from '../lib/performance'
+import WinIcon from '../components/WinIcon'
 
 interface Form {
   id: string | null
@@ -150,7 +151,10 @@ export default function Accounts() {
               setOpen(!open)
             }}
           >
-            {open ? 'Tutup' : 'Tambah'}
+            <Flex gap="2" align="center">
+              <WinIcon name={open ? 'menu' : 'plus'} />
+              {open ? 'Tutup' : 'Tambah'}
+            </Flex>
           </Button>
         </Flex>
       </Flex>

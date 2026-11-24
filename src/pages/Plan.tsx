@@ -23,6 +23,7 @@ import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import { checkup } from '../lib/checkup'
 import { performanceForMonth } from '../lib/performance'
 import SectionLabel from '../components/SectionLabel'
+import WinIcon from '../components/WinIcon'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -253,7 +254,10 @@ export default function Plan() {
         <Flex justify="between" align="center">
           <SectionLabel>Matlamat</SectionLabel>
           <Button variant="ghost" size="1" onClick={() => setGoalOpen(!goalOpen)}>
-            {goalOpen ? 'Tutup' : 'Tambah'}
+            <Flex gap="2" align="center">
+              <WinIcon name={goalOpen ? 'menu' : 'plus'} />
+              {goalOpen ? 'Tutup' : 'Tambah'}
+            </Flex>
           </Button>
         </Flex>
 

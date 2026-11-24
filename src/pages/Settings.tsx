@@ -6,6 +6,7 @@ import { downloadJson, downloadText, parseImport } from '../lib/backup'
 import { fetchGold, isStale } from '../lib/gold'
 import { balancesCsv } from '../lib/csv'
 import { dateOf } from '../lib/months'
+import WinIcon from '../components/WinIcon'
 
 function Label({ children }: { children: string }) {
   return (
@@ -117,7 +118,12 @@ export default function Settings() {
           Data disimpan di komputer ini. Muat turun salinan di sini bila-bila masa.
         </Text>
         <Flex gap="3" wrap="wrap" mt="3">
-          <Button onClick={exportData}>Eksport JSON</Button>
+          <Button onClick={exportData}>
+            <Flex gap="2" align="center">
+              <WinIcon name="export" />
+              Eksport JSON
+            </Flex>
+          </Button>
           <Button variant="soft" onClick={exportCsv}>
             Eksport CSV
           </Button>

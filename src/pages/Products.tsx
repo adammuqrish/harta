@@ -5,6 +5,7 @@ import { API_BASE, useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatRM } from '../lib/money'
 import SectionLabel from '../components/SectionLabel'
+import WinIcon from '../components/WinIcon'
 
 interface FundPrice {
   code: string
@@ -64,7 +65,10 @@ export default function Products() {
       </Flex>
       <Flex justify="end" mb="2">
         <Button variant="soft" size="2" onClick={refresh} disabled={refreshing}>
-          {refreshing ? 'Mengambil...' : 'Ambil harga'}
+          <Flex gap="2" align="center">
+            <WinIcon name="refresh" />
+            {refreshing ? 'Mengambil...' : 'Ambil harga'}
+          </Flex>
         </Button>
       </Flex>
 

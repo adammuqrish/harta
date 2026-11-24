@@ -7,6 +7,7 @@ import { formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import SectionLabel from '../components/SectionLabel'
+import WinIcon from '../components/WinIcon'
 
 export default function Bucket() {
   const { data, dispatch } = useHarta()
@@ -218,7 +219,10 @@ export default function Bucket() {
                     />
                   </Text>
                   <Button onClick={addPot} disabled={!name.trim()}>
-                    Tambah pot
+                    <Flex gap="2" align="center">
+                      <WinIcon name="plus" />
+                      Tambah pot
+                    </Flex>
                   </Button>
                 </Flex>
               </>
