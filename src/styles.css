@@ -107,6 +107,19 @@ body {
   }
 }
 
+/* Aero callout replaces the flat yellow banner. */
+.rt-CalloutRoot {
+  background: linear-gradient(180deg, #ffffff 0%, #e9f5ff 100%);
+  border: 1px solid #3c7fb1;
+  box-shadow: inset 0 1px 0 #ffffff, 0 3px 10px rgba(11, 42, 68, 0.12);
+  color: var(--ink);
+}
+
+.rt-CalloutRoot[data-color='amber'] {
+  background: linear-gradient(180deg, #ffffff 0%, #e9f5ff 100%);
+  border-color: #3c7fb1;
+}
+
 /* Glossy beveled controls with a 140ms hover glow. */
 .rt-Button {
   min-height: 44px;
