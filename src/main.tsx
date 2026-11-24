@@ -9,11 +9,11 @@ import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Theme appearance="dark" accentColor="jade" grayColor="slate" radius="large" panelBackground="translucent" scaling="110%">
+    <Theme appearance="light" accentColor="blue" grayColor="slate" radius="medium" panelBackground="solid" scaling="110%">
       <BrowserRouter>
         <App />
       </BrowserRouter>
-      <Toaster theme="dark" position="bottom-center" />
+      <Toaster theme="light" position="bottom-center" />
     </Theme>
   </StrictMode>,
 )
