@@ -55,6 +55,15 @@ describe('performance', () => {
     expect(out.rows[0].gain).toBe(0)
   })
 
+  it('skips a first-ever balance when no contribution is recorded', () => {
+    const out = performanceForMonth(
+      data([kwsp], [{ accountId: 'k', month: '2026-11', amount: 10000 }]),
+      '2026-11',
+    )
+    expect(out.rows).toEqual([])
+    expect(out.gain).toBe(0)
+  })
+
   it('keeps a loss negative', () => {
     const out = performanceForMonth(
       data([kwsp], [

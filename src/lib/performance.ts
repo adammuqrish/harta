@@ -31,13 +31,18 @@ export function performanceForMonth(data: HartaData, month: string): Performance
   for (const account of data.accounts) {
     if (!isPerformanceAccount(account)) continue
     if (account.archivedAt !== null && month >= account.archivedAt) continue
-    const change = accountValue(data, account, month) - accountValue(data, account, previous)
     let contribution = 0
     for (const balance of data.balances) {
       if (balance.accountId === account.id && balance.month === month) {
         contribution += balance.contribution ?? 0
       }
     }
+    const hasPrevious = data.balances.some(
+      (balance) => balance.accountId === account.id && balance.month <= previous,
+    )
+    // a first-ever balance is not a gain unless the funding is recorded
+    if (!hasPrevious && contribution === 0) continue
+    const change = accountValue(data, account, month) - accountValue(data, account, previous)
     rows.push({
       accountId: account.id,
       name: account.name,

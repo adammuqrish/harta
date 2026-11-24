@@ -21,6 +21,7 @@ import { monthlyGrowth, monthsToTarget, goalProgress, projectedMonth } from '../
 import { fireNumber, liquidTotal, runwayMonths } from '../lib/runway'
 import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import { checkup } from '../lib/checkup'
+import { performanceForMonth } from '../lib/performance'
 import SectionLabel from '../components/SectionLabel'
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -55,6 +56,7 @@ export default function Plan() {
   }
 
   const worth = networthAt(data, month)
+  const performance = performanceForMonth(data, month)
   const gold = data.settings.goldPerGram
   const nisabValue = gold === null ? null : nisab(gold)
   const base = zakatBase(data, month)
@@ -108,6 +110,37 @@ export default function Plan() {
         Rancang
       </Heading>
       <div className="rule" aria-hidden="true" style={{ marginBottom: 16 }} />
+
+      {performance.rows.length > 0 && (
+        <Card mb="4">
+          <SectionLabel>Prestasi pelaburan</SectionLabel>
+          <Text size="2" color="gray">
+            Jumlah untung {formatMonth(month)}
+          </Text>
+          <Heading size="6" className="num" mt="1">
+            {formatRM(performance.gain)}
+          </Heading>
+          <Text as="p" size="2" color="gray">
+            Naik {formatRM(performance.change)} · Modal {formatRM(performance.contribution)}
+          </Text>
+          {performance.rows.map((row) => (
+            <div key={row.accountId}>
+              <Flex justify="between" align="baseline" mt="3">
+                <Text size="3">{row.name}</Text>
+                <Text size="3" className="amt">
+                  {formatRM(row.gain)}
+                </Text>
+              </Flex>
+              <Text as="p" size="1" color="gray" mb="0">
+                Naik {formatRM(row.change)} · Modal {formatRM(row.contribution)}
+              </Text>
+            </div>
+          ))}
+          <Text as="p" size="1" color="gray" mb="0">
+            Untung = naik baki tolak modal ditambah.
+          </Text>
+        </Card>
+      )}
 
       <Card mb="4">
         <SectionLabel>Semakan</SectionLabel>
