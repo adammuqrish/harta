@@ -12,6 +12,7 @@ import Products from './pages/Products'
 import More from './pages/More'
 import Budget from './pages/Budget'
 import Bucket from './pages/Bucket'
+import Win7Spike from './pages/Win7Spike'
 import { useHarta } from './data/store'
 
 export default function App() {
@@ -49,6 +50,7 @@ export default function App() {
 
   return (
     <Routes>
+      <Route path="win7" element={<Win7Spike />} />
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="update" element={<Update />} />

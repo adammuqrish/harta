@@ -1,0 +1,437 @@
+/* Prototype only. Direction comes from the owner's Windows 7 brief, not a default.
+   Glass is used on exactly two surfaces: the window and the taskbar. */
+
+.w7-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #0b2a44;
+  background:
+    radial-gradient(circle at 70% 18%, rgba(169, 216, 247, 0.85), transparent 45%),
+    radial-gradient(circle at 20% 70%, rgba(60, 127, 177, 0.55), transparent 55%),
+    linear-gradient(160deg, #1d5b96 0%, #3c7fb1 48%, #0e3a68 100%);
+}
+
+.w7-window {
+  position: absolute;
+  left: var(--w7-x, 40px);
+  top: var(--w7-y, 28px);
+  width: min(760px, calc(100% - 80px));
+  height: min(620px, calc(100% - 110px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px 8px 4px 4px;
+  background: rgba(247, 251, 255, 0.94);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+.w7-window.w7-max {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100% - 40px);
+  border-radius: 0;
+}
+
+.w7-title {
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 12px;
+  background: linear-gradient(#e3f1fc 0%, #a9d8f7 48%, #7bb7e2 100%);
+  border-bottom: 1px solid #6aa3cd;
+  cursor: move;
+  user-select: none;
+}
+
+.w7-title-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: linear-gradient(#ffffff, #6fa8d6);
+  border: 1px solid #3c7fb1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.w7-title-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0b2a44;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.w7-tag {
+  font-size: 11px;
+  color: #2c5f87;
+  border: 1px solid #9cc9e8;
+  border-radius: 3px;
+  padding: 1px 5px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.w7-controls {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.w7-control {
+  width: 28px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid #707070;
+  background: linear-gradient(#f2f2f2, #cfcfcf);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  font: 600 13px 'Segoe UI', Tahoma, sans-serif;
+  color: #183a55;
+  cursor: pointer;
+  transition: box-shadow 140ms ease, background 140ms ease;
+}
+
+.w7-control:hover {
+  box-shadow: 0 0 0 2px rgba(169, 216, 247, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.w7-control.w7-close:hover {
+  background: linear-gradient(#ff9d92, #d63427);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(214, 52, 39, 0.75);
+}
+
+.w7-address {
+  height: 38px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: linear-gradient(#ffffff, #e8f2fb);
+  border-bottom: 1px solid #b8d4ea;
+}
+
+.w7-crumb {
+  font-size: 13px;
+  color: #0b2a44;
+  text-decoration: none;
+}
+
+.w7-crumb:hover {
+  text-decoration: underline;
+}
+
+.w7-sep {
+  color: #7fa6c4;
+}
+
+.w7-search {
+  margin-left: auto;
+  width: 190px;
+  min-height: 26px;
+  padding: 2px 8px;
+  border: 1px solid #707070;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+  font: 13px 'Segoe UI', Tahoma, sans-serif;
+  color: #0b2a44;
+}
+
+.w7-content {
+  flex: 1;
+  overflow: auto;
+  padding: 18px;
+}
+
+.w7-month {
+  font-size: 13px;
+  color: #3c6484;
+}
+
+.w7-title-main {
+  font-size: 26px;
+  font-weight: 600;
+  margin: 2px 0 10px;
+  color: #0b2a44;
+}
+
+.w7-rule {
+  width: 44px;
+  height: 3px;
+  border-radius: 2px;
+  background: #3c7fb1;
+  margin-bottom: 14px;
+}
+
+.w7-total {
+  border: 1px solid #9ec6e3;
+  border-radius: 4px;
+  background: linear-gradient(#ffffff, #eef6fd);
+  padding: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.w7-label {
+  font-size: 12px;
+  color: #3c6484;
+}
+
+.w7-amount {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #103e66;
+  font-variant-numeric: tabular-nums;
+}
+
+.w7-change {
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.w7-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 3px;
+  border: 1px solid #707070;
+  background: linear-gradient(#f2f2f2, #cfcfcf);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #0b2a44;
+  font: 600 14px 'Segoe UI', Tahoma, sans-serif;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: box-shadow 140ms ease;
+}
+
+.w7-btn:hover {
+  box-shadow: 0 0 0 2px rgba(169, 216, 247, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.w7-group-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3c6484;
+  margin: 16px 0 6px;
+}
+
+.w7-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  background: #ffffff;
+  border: 1px solid #c9dced;
+  border-bottom: none;
+  font-size: 14px;
+  color: #0b2a44;
+}
+
+.w7-row:last-child {
+  border-bottom: 1px solid #c9dced;
+}
+
+.w7-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.w7-taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  background: rgba(9, 32, 58, 0.86);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(12px) saturate(150%);
+  z-index: 20;
+}
+
+.w7-orb {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: radial-gradient(circle at 35% 30%, #d8f0ff, #3c7fb1 55%, #134d80);
+  box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: box-shadow 140ms ease;
+}
+
+.w7-orb:hover {
+  box-shadow: 0 0 14px rgba(169, 216, 247, 0.95), inset 0 1px 4px rgba(255, 255, 255, 0.9);
+}
+
+.w7-task {
+  min-width: 38px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #eaf5ff;
+  font: 12px 'Segoe UI', Tahoma, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: box-shadow 140ms ease, background 140ms ease;
+}
+
+.w7-task:hover {
+  background: rgba(169, 216, 247, 0.28);
+  box-shadow: 0 0 10px rgba(169, 216, 247, 0.6);
+}
+
+.w7-tray {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #eaf5ff;
+  font-size: 12px;
+}
+
+.w7-sliver {
+  width: 8px;
+  height: 32px;
+  margin-left: 4px;
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(169, 216, 247, 0.18);
+  cursor: pointer;
+}
+
+.w7-sliver:hover {
+  background: rgba(169, 216, 247, 0.5);
+}
+
+.w7-menu {
+  position: fixed;
+  left: 4px;
+  bottom: 42px;
+  width: 520px;
+  max-width: calc(100% - 8px);
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 6px 6px 0 0;
+  background: #ffffff;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+  z-index: 30;
+}
+
+.w7-menu-left {
+  padding: 12px;
+  background: #ffffff;
+}
+
+.w7-menu-right {
+  padding: 12px;
+  background: linear-gradient(160deg, rgba(60, 127, 177, 0.95), rgba(9, 32, 58, 0.96));
+  color: #eaf5ff;
+}
+
+.w7-menu-head {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3c6484;
+  margin-bottom: 8px;
+}
+
+.w7-menu-right .w7-menu-head {
+  color: #cfe8ff;
+}
+
+.w7-menu-item {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 3px;
+  color: #0b2a44;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.w7-menu-item:hover {
+  background: #dcefff;
+  box-shadow: 0 0 0 1px #a9d8f7;
+}
+
+.w7-menu-right .w7-menu-item {
+  color: #eaf5ff;
+}
+
+.w7-menu-right .w7-menu-item:hover {
+  background: rgba(169, 216, 247, 0.25);
+}
+
+.w7-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.w7-user-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(#d8f0ff, #3c7fb1);
+  border: 1px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0b2a44;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .w7-window {
+    left: 6px !important;
+    top: 6px !important;
+    width: calc(100% - 12px) !important;
+    height: calc(100% - 52px) !important;
+  }
+
+  .w7-tag,
+  .w7-search {
+    display: none;
+  }
+
+  .w7-menu {
+    grid-template-columns: 1fr;
+  }
+
+  .w7-menu-right {
+    display: none;
+  }
+
+  .w7-task span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w7-control,
+  .w7-btn,
+  .w7-orb,
+  .w7-task {
+    transition: none;
+  }
+}
