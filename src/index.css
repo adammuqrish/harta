@@ -1,1 +1,15 @@
+@import "tailwindcss";
 
+/* Privacy mode blurs money values without changing them. */
+.money-blur .amt,
+.money-blur .num,
+.money-blur [data-money] {
+  filter: blur(6px);
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
