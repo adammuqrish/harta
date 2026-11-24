@@ -13,4 +13,10 @@ describe('ui polish', () => {
     expect(css).toContain('.w7-mini')
     expect(css).toContain('#707070')
   })
+
+  it('makes the bottom bar a glossy blue Aero strip', () => {
+    const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8')
+    expect(css).toContain('.bottom-nav')
+    expect(css).toMatch(/\.bottom-nav[\s\S]*#3c7fb1/i)
+  })
 })
