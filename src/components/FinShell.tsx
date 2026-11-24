@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import QuickRecord from './QuickRecord'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import {
   ChevronLeft,
@@ -14,7 +15,6 @@ import { useHarta } from '../data/store'
 import { formatMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { fetchGold, isStale } from '../lib/gold'
-import { useEffect } from 'react'
 
 const MENU = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard, sub: [] as { label: string; to: string }[] },
@@ -43,6 +43,7 @@ export default function FinShell() {
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [privateMode, setPrivateMode] = useState(false)
+  const [quickOpen, setQuickOpen] = useState(false)
 
   useEffect(() => {
     if (!isStale(data.settings.goldFetchedAt, new Date())) return
@@ -119,7 +120,8 @@ export default function FinShell() {
             </button>
             <button
               type="button"
-              className="flex items-center gap-1 rounded bg-emerald-500 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-600"
+              onClick={() => setQuickOpen(true)}
+            className="flex items-center gap-1 rounded bg-emerald-500 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-600"
             >
               <Plus size={16} /> Quick Record
             </button>
@@ -130,6 +132,7 @@ export default function FinShell() {
           <Outlet />
         </main>
       </div>
+      <QuickRecord open={quickOpen} onClose={() => setQuickOpen(false)} />
     </div>
   )
 }
