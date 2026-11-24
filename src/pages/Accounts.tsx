@@ -21,6 +21,7 @@ import { parseAmount } from '../lib/amounts'
 import type { Account, Category } from '../data/types'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 import SectionLabel from '../components/SectionLabel'
+import { defaultPerformance } from '../lib/performance'
 
 interface Form {
   id: string | null
@@ -28,9 +29,10 @@ interface Form {
   category: Category
   liquid: boolean
   zakat: boolean
+  performance: boolean
 }
 
-const BLANK: Form = { id: null, name: '', category: 'cash', liquid: true, zakat: true }
+const BLANK: Form = { id: null, name: '', category: 'cash', liquid: true, zakat: true, performance: false }
 
 export default function Accounts() {
   const { data, dispatch } = useHarta()
@@ -43,7 +45,13 @@ export default function Accounts() {
   const archived = data.accounts.filter((a) => a.archivedAt !== null)
 
   function pickCategory(category: Category) {
-    setForm({ ...form, category, liquid: category === 'cash', zakat: category !== 'debt' })
+    setForm({
+      ...form,
+      category,
+      liquid: category === 'cash',
+      zakat: category !== 'debt',
+      performance: defaultPerformance(category),
+    })
   }
 
   function submit() {
@@ -56,6 +64,7 @@ export default function Accounts() {
         category: form.category,
         liquid: form.liquid,
         zakat: form.zakat,
+        performance: form.performance,
         archivedAt: null,
       }
       dispatch({ type: 'addAccount', account })
@@ -75,6 +84,7 @@ export default function Accounts() {
           category: form.category,
           liquid: form.liquid,
           zakat: form.zakat,
+          performance: form.performance,
         },
       })
     }
@@ -89,6 +99,7 @@ export default function Accounts() {
       category: account.category,
       liquid: account.liquid,
       zakat: account.zakat,
+      performance: account.performance ?? defaultPerformance(account.category),
     })
     setOpen(true)
   }
@@ -179,6 +190,19 @@ export default function Accounts() {
                 />
                 Dikira dalam zakat
               </Flex>
+            </Text>
+
+            <Text as="label" size="2">
+              <Flex gap="2" align="center">
+                <Checkbox
+                  checked={form.performance}
+                  onCheckedChange={(v) => setForm({ ...form, performance: v === true })}
+                />
+                Kira untung pelaburan
+              </Flex>
+            </Text>
+            <Text as="p" size="1" color="gray" mb="0">
+              Termasuk dalam kad Prestasi pelaburan di Rancang.
             </Text>
 
             {form.id === null && latestMonth(data) !== null && (
