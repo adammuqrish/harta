@@ -3,9 +3,9 @@ import { Area, AreaChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 
-// SVG presentation attributes cannot read css variables, so the jade scale is written out
-const LINE = '#4cc38a'
-const FILL = 'rgba(76, 195, 138, 0.18)'
+// SVG presentation attributes cannot read css variables, so the Aero blue is written out
+const LINE = '#3c7fb1'
+const FILL = 'rgba(169, 216, 247, 0.4)'
 const HEIGHT = 90
 
 export default function NetworthChart({ months, values }: { months: string[]; values: number[] }) {
