@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Badge, Select, TextField } from '@radix-ui/themes'
-import { CalendarDays, Pencil, Plus, Search, X } from 'lucide-react'
+
 import { Link } from 'react-router-dom'
+import { Pencil, Plus, Search, X } from 'lucide-react'
 import { useHarta } from '../data/store'
 import type { Transaction, TransactionKind } from '../data/types'
 import { EXPENSE_CATEGORIES, RELIEFS } from '../data/labels'
@@ -87,13 +88,13 @@ export default function Money() {
       <PageTitle title="Belanja" note={`Rekod duit masuk dan keluar bulan ${formatMonth(month)}.`} />
 
       <Card className="mb-4">
-        <div className="text-sm text-slate-500">Belanja bulan ini</div>
-        <div className="mt-1 text-3xl font-semibold text-rose-600">
+        <div className="text-sm text-[var(--muted)]">Belanja bulan ini</div>
+        <div className="mt-1 text-3xl font-semibold text-[var(--danger)]">
           <MoneyValue value={spent} />
         </div>
-        <div className="mt-2 flex flex-wrap gap-4 text-sm text-slate-600">
+        <div className="mt-2 flex flex-wrap gap-4 text-sm text-[var(--text)]">
           <span>Masuk <MoneyValue value={income} /></span>
-          <span className={income - spent < 0 ? 'text-rose-600' : 'text-emerald-600'}>
+          <span className={income - spent < 0 ? 'text-[var(--danger)]' : 'text-[var(--accent)]'}>
             Tinggal <MoneyValue value={income - spent} />
           </span>
         </div>
@@ -109,15 +110,13 @@ export default function Money() {
           type="month"
           value={month}
           onChange={(e) => changeMonth(e.target.value)}
-          className="w-[190px]"
-        >
-          <TextField.Slot><CalendarDays size={14} /></TextField.Slot>
-        </TextField.Root>
+          className="w-[220px]"
+        />
         <div className="ml-auto flex items-center gap-2">
-          <Link to="/bajet" className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <Link to="/bajet" className="inline-flex min-h-10 items-center rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel)] px-4 text-sm font-medium text-[var(--text)] hover:bg-[var(--panel-raised)]">
             Bajet &amp; bil
           </Link>
-          <Button onClick={() => setOpen(!open)}>
+          <Button size="md" onClick={() => setOpen(!open)}>
             {open ? <X size={16} /> : <Plus size={16} />} {open ? 'Tutup' : 'Tambah'}
           </Button>
         </div>
@@ -125,11 +124,11 @@ export default function Money() {
 
       {open && (
         <Card className="mb-4">
-          <div className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-600">
+          <div className="mb-3 flex items-center gap-2 text-sm font-medium text-[var(--text)]">
             <Pencil size={16} /> Rekod baru
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <label className="text-sm text-slate-600">
+            <label className="text-sm text-[var(--text)]">
               Jenis
               <Select.Root value={kind} onValueChange={(v) => setKind(v as TransactionKind)}>
                 <Select.Trigger className="mt-1 w-full" />
@@ -140,7 +139,7 @@ export default function Money() {
                 </Select.Content>
               </Select.Root>
             </label>
-            <label className="text-sm text-slate-600">
+            <label className="text-sm text-[var(--text)]">
               Akaun (pilihan)
               <Select.Root
                 value={accountId === '' ? 'none' : accountId}
@@ -156,7 +155,7 @@ export default function Money() {
               </Select.Root>
             </label>
             {kind === 'transfer' && (
-              <label className="text-sm text-slate-600">
+              <label className="text-sm text-[var(--text)]">
                 Ke akaun
                 <Select.Root value={toAccountId} onValueChange={setToAccountId}>
                   <Select.Trigger className="mt-1 w-full" placeholder="Pilih akaun" />
@@ -168,17 +167,17 @@ export default function Money() {
                 </Select.Root>
               </label>
             )}
-            <label className="text-sm text-slate-600">
+            <label className="text-sm text-[var(--text)]">
               Jumlah (RM)
               <TextField.Root type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="mt-1" />
             </label>
-            <label className="text-sm text-slate-600">
+            <label className="text-sm text-[var(--text)]">
               Tarikh
               <TextField.Root type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1" />
             </label>
             {kind === 'expense' && (
               <>
-                <label className="text-sm text-slate-600">
+                <label className="text-sm text-[var(--text)]">
                   Kategori
                   <Select.Root value={category} onValueChange={setCategory}>
                     <Select.Trigger className="mt-1 w-full" />
@@ -187,7 +186,7 @@ export default function Money() {
                     </Select.Content>
                   </Select.Root>
                 </label>
-                <label className="text-sm text-slate-600">
+                <label className="text-sm text-[var(--text)]">
                   Pelepasan cukai (pilihan)
                   <Select.Root value={relief} onValueChange={setRelief}>
                     <Select.Trigger className="mt-1 w-full" />
@@ -199,7 +198,7 @@ export default function Money() {
                 </label>
               </>
             )}
-            <label className="text-sm text-slate-600 md:col-span-2">
+            <label className="text-sm text-[var(--text)] md:col-span-2">
               Nota
               <TextField.Root value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nasi lemak" className="mt-1" />
             </label>
@@ -211,13 +210,13 @@ export default function Money() {
       )}
 
       <Card>
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
-          <Search size={16} className="text-slate-400" />
+        <div className="mb-3 flex items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-2">
+          <Search size={16} className="text-[var(--muted)]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nota, kategori, akaun atau jumlah"
-            className="w-full text-sm outline-none"
+            className="max-w-[360px] w-full text-sm outline-none"
           />
         </div>
         {filtered.length === 0 ? (
@@ -227,7 +226,7 @@ export default function Money() {
             <tbody>
               {filtered.map((transaction) => {
                 return (
-                  <tr key={transaction.id} className="border-t border-slate-100">
+                  <tr key={transaction.id} className="border-t border-[var(--line)]">
                     <td className="py-3 pr-2">
                       <Badge
                         color={
@@ -246,7 +245,7 @@ export default function Money() {
                       <div data-money className="font-medium">
                         {transaction.note || (transaction.category ? CATEGORY_NAME[transaction.category] : '') || KIND_LABEL[transaction.kind]}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-[var(--muted)]">
                         {transaction.date.slice(8, 10)}/{transaction.date.slice(5, 7)} ·{' '}
                         {transaction.kind === 'transfer'
                           ? `${nameOf(transaction.accountId)} → ${nameOf(transaction.toAccountId)}`
@@ -256,7 +255,7 @@ export default function Money() {
                     <td className="py-3 text-right font-medium">
                       <MoneyValue
                         value={transaction.kind === 'expense' ? -transaction.amount : transaction.amount}
-                        className={transaction.kind === 'income' ? 'text-emerald-600' : 'text-rose-600'}
+                        className={transaction.kind === 'income' ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}
                       />
                     </td>
                     <td className="py-3 pl-2">
@@ -274,7 +273,7 @@ export default function Money() {
                               duration: 15000,
                             })
                           }}
-                          className="rounded border border-slate-200 p-1 text-slate-500 hover:bg-slate-50"
+                          className="rounded border border-[var(--line)] p-1 text-[var(--muted)] hover:bg-[var(--panel-raised)]"
                         >
                           <X size={14} />
                         </button>
@@ -290,4 +289,5 @@ export default function Money() {
     </>
   )
 }
+
 

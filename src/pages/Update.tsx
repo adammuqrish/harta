@@ -122,8 +122,9 @@ export default function Update() {
         {updates.length === 0 ? 'Taip baki atau modal dahulu' : `Simpan ${updates.length} akaun`}
       </Button>
 
-      {saved && <p className="mt-3 text-center text-sm text-emerald-600">{saved}</p>}
+      {saved && <p className="mt-3 text-center text-sm text-[var(--accent)]">{saved}</p>}
     </>
   )
 }
+
 

@@ -80,10 +80,10 @@ export default function Budget() {
 
       <Card className="mb-4">
         <div className="mb-3 flex items-center justify-between">
-          <span className="text-sm text-slate-500">Had bulan ini</span>
+          <span className="text-sm text-[var(--muted)]">Had bulan ini</span>
           <span className="font-semibold"><Money value={total === 0 ? null : total} /></span>
         </div>
-        <p className="mb-3 text-sm text-slate-500">Dah belanja {formatRM(spent)}.</p>
+        <p className="mb-3 text-sm text-[var(--muted)]">Dah belanja {formatRM(spent)}.</p>
         <div className="space-y-3">
           {EXPENSE_CATEGORIES.map((c) => {
             const limit = effective.find((b) => b.category === c.id)?.amount ?? 0
@@ -122,13 +122,13 @@ export default function Budget() {
       {billOpen && (
         <Card className="mb-3">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <label className="text-sm text-slate-600">Nama bil
+            <label className="text-sm text-[var(--text)]">Nama bil
               <TextField.Root value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-1" />
             </label>
-            <label className="text-sm text-slate-600">Jumlah (RM)
+            <label className="text-sm text-[var(--text)]">Jumlah (RM)
               <TextField.Root type="number" min="0" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-1" />
             </label>
-            <label className="text-sm text-slate-600">Hari bayar
+            <label className="text-sm text-[var(--text)]">Hari bayar
               <TextField.Root type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-1" />
             </label>
           </div>
@@ -138,40 +138,41 @@ export default function Budget() {
 
       {data.bills.length === 0 && !billOpen && <Empty>Belum ada bil tetap.</Empty>}
       {data.bills.map((bill) => (
-        <div key={bill.id} className="flex items-center gap-3 border-t border-slate-100 py-3">
+        <div key={bill.id} className="flex items-center gap-3 border-t border-[var(--line)] py-3">
           <label className="flex flex-1 items-center gap-2 text-sm">
             <Checkbox
               aria-label={`Tandakan ${bill.name} sudah dibayar`}
               checked={paidIds.has(bill.id)}
               onCheckedChange={() => dispatch({ type: 'toggleBillPaid', billId: bill.id, month })}
             />
-            {bill.name} <span className="text-xs text-slate-500">hari {bill.dueDay}</span>
+            {bill.name} <span className="text-xs text-[var(--muted)]">hari {bill.dueDay}</span>
           </label>
-          <Money value={bill.amount} className={paidIds.has(bill.id) ? 'text-slate-400' : ''} />
-          <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => dispatch({ type: 'removeBill', id: bill.id })} className="rounded border border-slate-200 p-1 text-slate-500 hover:bg-slate-50">
+          <Money value={bill.amount} className={paidIds.has(bill.id) ? 'text-[var(--muted)]' : ''} />
+          <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => dispatch({ type: 'removeBill', id: bill.id })} className="rounded border border-[var(--line)] p-1 text-[var(--muted)] hover:bg-[var(--panel-raised)]">
             <X size={14} />
           </button>
         </div>
       ))}
       {data.bills.length > 0 && (
-        <p className="text-sm text-slate-500">Belum bayar {formatRM(bills.unpaid)} daripada {formatRM(bills.total)}.</p>
+        <p className="text-sm text-[var(--muted)]">Belum bayar {formatRM(bills.unpaid)} daripada {formatRM(bills.total)}.</p>
       )}
 
       <h2 className="mb-2 mt-5 font-semibold">Pelepasan cukai {month.slice(0, 4)}</h2>
       <Card className="mb-4">
         <div className="mb-2 flex justify-between">
-          <span className="text-sm text-slate-500">Jumlah terkumpul</span>
+          <span className="text-sm text-[var(--muted)]">Jumlah terkumpul</span>
           <span className="font-semibold"><Money value={reliefTotal} /></span>
         </div>
         {reliefs.map((row) => (
-          <div key={row.id} className="flex justify-between border-t border-slate-100 py-2 text-sm">
-            <span className="text-slate-600">{row.name}</span>
+          <div key={row.id} className="flex justify-between border-t border-[var(--line)] py-2 text-sm">
+            <span className="text-[var(--text)]">{row.name}</span>
             <span className="tabular-nums"><Money value={row.spent} /> / {formatRM(row.cap)}</span>
           </div>
         ))}
-        <p className="mt-2 text-xs text-slate-500">Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.</p>
+        <p className="mt-2 text-xs text-[var(--muted)]">Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.</p>
       </Card>
     </>
   )
 }
+
 

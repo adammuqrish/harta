@@ -307,7 +307,7 @@ export default function Accounts() {
           return (
             <div key={category}>
               <div className="section-label" style={{ marginTop: 16, marginBottom: 8 }}>
-                <span className="text-sm font-medium text-slate-500">{CATEGORY_LABEL[category]}</span>
+                <span className="text-sm font-medium text-[var(--muted)]">{CATEGORY_LABEL[category]}</span>
               </div>
               <Card>
                 {accounts.map((account, index) => (
@@ -375,7 +375,7 @@ export default function Accounts() {
       {archived.length > 0 && (
         <>
           <div style={{ marginTop: 16, marginBottom: 8 }}>
-            <span className="text-sm font-medium text-slate-500">Diarkib</span>
+            <span className="text-sm font-medium text-[var(--muted)]">Diarkib</span>
           </div>
           {archived.map((account) => (
             <Flex key={account.id} justify="between" align="center" py="3">
@@ -398,4 +398,5 @@ export default function Accounts() {
     </>
   )
 }
+
 

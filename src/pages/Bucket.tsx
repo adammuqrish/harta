@@ -70,7 +70,7 @@ export default function Bucket() {
         return (
           <Card key={bucket.id} className="mb-4">
             <Flex justify="between" align="center" mb="2" wrap="wrap" gap="2">
-              <span className="text-sm font-medium text-slate-500">{bucket.label}</span>
+              <span className="text-sm font-medium text-[var(--muted)]">{bucket.label}</span>
               <Text size="3" weight="bold" className="num">
                 {formatRM(total)}
               </Text>
@@ -142,7 +142,7 @@ export default function Bucket() {
                     </Flex>
                     <Flex gap="1" align="center" style={{ flex: 'none', paddingRight: 4 }}>
                       <Button
-                        className="min-h-8 min-w-8 rounded border border-slate-300 bg-white text-slate-700"
+                        className="min-h-8 min-w-8 rounded border border-slate-300 bg-[var(--panel)] text-[var(--text)]"
                         variant="soft"
                         size="1"
                         aria-label={`Naikkan ${row.pot.name}`}
@@ -152,7 +152,7 @@ export default function Bucket() {
                         <ArrowUp size={14} />
                       </Button>
                       <Button
-                        className="min-h-8 min-w-8 rounded border border-slate-300 bg-white text-slate-700"
+                        className="min-h-8 min-w-8 rounded border border-slate-300 bg-[var(--panel)] text-[var(--text)]"
                         variant="soft"
                         size="1"
                         aria-label={`Turunkan ${row.pot.name}`}
@@ -228,4 +228,5 @@ export default function Bucket() {
     </>
   )
 }
+
 

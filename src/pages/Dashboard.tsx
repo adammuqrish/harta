@@ -8,6 +8,8 @@ import { accountValue, firstMonth, lastUpdated, networthSeries } from '../lib/ne
 import { lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { EXPENSE_CATEGORIES } from '../data/labels'
+import { Screen } from '../components/ui'
+void Screen
 
 type Range = '1M' | '6M' | 'YTD' | 'ALL'
 
@@ -86,19 +88,19 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[65fr_35fr]">
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <section className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold">Portfolio &amp; Net Worth Growth</h2>
             <div className="flex gap-1">
               {(['1M', '6M', 'YTD', 'ALL'] as Range[]).map((r) => (
-                <button key={r} type="button" onClick={() => setRange(r)} className={`rounded px-2 py-1 text-xs ${range === r ? 'bg-emerald-50 text-emerald-700' : 'text-slate-500 hover:bg-slate-50'}`}>
+                <button key={r} type="button" onClick={() => setRange(r)} className={`rounded px-2 py-1 text-xs ${range === r ? 'bg-[var(--accent)]/10 text-[var(--accent)]' : 'text-[var(--muted)] hover:bg-[var(--panel-raised)]'}`}>
                   {r}
                 </button>
               ))}
             </div>
           </div>
           {chartData.length < 2 ? (
-            <p className="py-10 text-center text-sm text-slate-500">Belum cukup bulan untuk carta</p>
+            <p className="py-10 text-center text-sm text-[var(--muted)]">Belum cukup bulan untuk carta</p>
           ) : (
             <div className="h-52">
               <ResponsiveContainer width="100%" height="100%">
@@ -113,22 +115,22 @@ export default function Dashboard() {
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <section className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
           <h2 className="mb-3 text-sm font-semibold">Monthly Budget &amp; Categories</h2>
           {categories.length === 0 ? (
-            <p className="text-sm text-slate-500">Belum ada bajet atau belanja bulan ini</p>
+            <p className="text-sm text-[var(--muted)]">Belum ada bajet atau belanja bulan ini</p>
           ) : (
             <div className="space-y-3">
               {categories.map((c) => (
                 <div key={c.id}>
                   <div className="mb-1 flex justify-between text-xs">
                     <span>{c.name}</span>
-                    <span data-money className={c.pct > 100 ? 'text-rose-600' : c.pct > 70 ? 'text-amber-600' : 'text-emerald-600'}>
+                    <span data-money className={c.pct > 100 ? 'text-[var(--danger)]' : c.pct > 70 ? 'text-[var(--warning)]' : 'text-[var(--accent)]'}>
                       {formatRM(c.used)} / {formatRM(c.limit)}
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded bg-slate-100">
-                    <div className={`h-full rounded ${c.pct > 100 ? 'bg-rose-500' : c.pct > 70 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(100, c.pct)}%` }} />
+                  <div className="h-2 overflow-hidden rounded bg-[var(--panel-raised)]">
+                    <div className={`h-full rounded ${c.pct > 100 ? 'bg-rose-500' : c.pct > 70 ? 'bg-amber-500' : 'bg-[var(--accent)]'}`} style={{ width: `${Math.min(100, c.pct)}%` }} />
                   </div>
                 </div>
               ))}
@@ -138,36 +140,36 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[40fr_60fr]">
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <section className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
           <h2 className="mb-3 text-sm font-semibold">Financial Goals</h2>
           {data.goals.length === 0 ? (
-            <p className="text-sm text-slate-500">Belum ada matlamat</p>
+            <p className="text-sm text-[var(--muted)]">Belum ada matlamat</p>
           ) : (
             <div className="space-y-3">
               {data.goals.map((g) => {
                 const pct = g.target > 0 ? Math.min(100, (kpis.netWorth / g.target) * 100) : 0
                 return (
-                  <div key={g.id} className="rounded-lg border border-slate-100 p-3">
+                  <div key={g.id} className="rounded-lg border border-[var(--line)] p-3">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium">{g.name}</span>
-                      <span className="text-xs text-slate-500" data-money>{formatRM(g.target)}</span>
+                      <span className="text-xs text-[var(--muted)]" data-money>{formatRM(g.target)}</span>
                     </div>
-                    <div className="my-2 h-2 overflow-hidden rounded bg-slate-100">
-                      <div className="h-full rounded bg-emerald-500" style={{ width: `${Math.max(0, pct)}%` }} />
+                    <div className="my-2 h-2 overflow-hidden rounded bg-[var(--panel-raised)]">
+                      <div className="h-full rounded bg-[var(--accent)]" style={{ width: `${Math.max(0, pct)}%` }} />
                     </div>
-                    <button type="button" onClick={() => setTopupGoal(g.id)} className="flex items-center gap-1 text-xs text-emerald-700 hover:underline">
+                    <button type="button" onClick={() => setTopupGoal(g.id)} className="flex items-center gap-1 text-xs text-[var(--accent)] hover:underline">
                       <Plus size={12} /> Topup
                     </button>
                     {topupGoal === g.id && (
                       <div className="mt-2 flex gap-2">
-                        <select value={topupAccount} onChange={(e) => setTopupAccount(e.target.value)} className="min-w-0 flex-1 rounded border border-slate-200 px-2 py-1 text-xs">
+                        <select value={topupAccount} onChange={(e) => setTopupAccount(e.target.value)} className="min-w-0 flex-1 rounded border border-[var(--line)] px-2 py-1 text-xs">
                           <option value="">Pilih akaun</option>
                           {data.accounts.filter((a) => a.archivedAt === null).map((a) => (
                             <option key={a.id} value={a.id}>{a.name} · {formatRM(accountValue(data, a, month))}</option>
                           ))}
                         </select>
-                        <input type="number" min="0" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} placeholder="Baki baru" className="w-24 rounded border border-slate-200 px-2 py-1 text-xs" />
-                        <button type="button" onClick={saveTopup} className="rounded bg-emerald-500 px-2 py-1 text-xs text-white">Simpan</button>
+                        <input type="number" min="0" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} placeholder="Baki baru" className="w-24 rounded border border-[var(--line)] px-2 py-1 text-xs" />
+                        <button type="button" onClick={saveTopup} className="rounded bg-[var(--accent)] px-2 py-1 text-xs text-white">Simpan</button>
                       </div>
                     )}
                   </div>
@@ -177,27 +179,27 @@ export default function Dashboard() {
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <section className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold">Recent Transactions</h2>
-            <div className="flex items-center gap-1 rounded border border-slate-200 px-2 py-1">
+            <div className="flex items-center gap-1 rounded border border-[var(--line)] px-2 py-1">
               <Search size={12} />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari" className="w-28 text-xs outline-none" />
             </div>
           </div>
           {transactions.length === 0 ? (
-            <p className="text-sm text-slate-500">Belum ada transaksi bulan ini</p>
+            <p className="text-sm text-[var(--muted)]">Belum ada transaksi bulan ini</p>
           ) : (
             <table className="w-full text-sm">
               <tbody>
                 {transactions.map((t) => (
-                  <tr key={t.id} className="border-t border-slate-100">
+                  <tr key={t.id} className="border-t border-[var(--line)]">
                     <td className="py-2">
                       <div className="font-medium">{t.note || t.category || t.kind}</div>
-                      <div className="text-xs text-slate-500">{t.date}</div>
+                      <div className="text-xs text-[var(--muted)]">{t.date}</div>
                     </td>
-                    <td className="py-2 text-xs text-slate-500">{t.kind}</td>
-                    <td className={`py-2 text-right tabular-nums ${t.kind === 'income' ? 'text-emerald-600' : 'text-rose-600'}`} data-money>
+                    <td className="py-2 text-xs text-[var(--muted)]">{t.kind}</td>
+                    <td className={`py-2 text-right tabular-nums ${t.kind === 'income' ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}`} data-money>
                       {t.kind === 'income' ? '+' : '−'}{formatRM(t.amount)}
                     </td>
                   </tr>
@@ -213,16 +215,17 @@ export default function Dashboard() {
 
 function Card({ title, value, tone, note }: { title: string; value: string; tone: 'good' | 'bad' | 'warn' | 'neutral'; note?: string }) {
   const Icon = tone === 'good' ? TrendingUp : tone === 'bad' ? ArrowDownRight : tone === 'warn' ? ShieldCheck : Coins
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-rose-600' : tone === 'warn' ? 'text-amber-600' : 'text-slate-700'
+  const color = tone === 'good' ? 'text-[var(--accent)]' : tone === 'bad' ? 'text-[var(--danger)]' : tone === 'warn' ? 'text-[var(--warning)]' : 'text-[var(--text)]'
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 transition hover:shadow-md">
-      <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4 transition hover:shadow-md">
+      <div className="mb-2 flex items-center justify-between text-xs text-[var(--muted)]">
         <span>{title}</span>
         <Icon size={16} className={color} />
       </div>
       <div className={`text-xl font-semibold tabular-nums ${color}`} data-money>{value}</div>
-      {note && <div data-money className="mt-1 text-xs text-slate-500">{note}</div>}
+      {note && <div data-money className="mt-1 text-xs text-[var(--muted)]">{note}</div>}
     </div>
   )
 }
+
 

@@ -27,4 +27,18 @@ describe('dark system', () => {
     expect(shell).toContain('ChevronDown')
     expect(shell).toContain('bg-[var(--accent)]/10')
   })
+
+  it('migrates all pages to the dark system', () => {
+    const pages = ['Dashboard.tsx','Update.tsx','Bucket.tsx','Accounts.tsx','Products.tsx','Plan.tsx','More.tsx','Settings.tsx','Money.tsx','Budget.tsx']
+    for (const f of pages) {
+      const code = readFileSync(new URL('./pages/' + f, import.meta.url), 'utf8')
+      expect(code).toContain("from '../components/ui'")
+      expect(code).not.toContain('fin-ui')
+    }
+  })
+
+  it('uses dark chart colours', () => {
+    const chart = readFileSync(new URL('./components/NetworthChart.tsx', import.meta.url), 'utf8')
+    expect(chart).toContain('#34D399')
+  })
 })

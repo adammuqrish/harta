@@ -4,8 +4,8 @@ import { formatMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 
 // SVG presentation attributes cannot read css variables, so the Aero blue is written out
-const LINE = '#10b981'
-const FILL = 'rgba(16, 185, 129, 0.18)'
+const LINE = '#34D399'
+const FILL = 'rgba(52, 211, 153, 0.18)'
 const HEIGHT = 90
 
 export default function NetworthChart({ months, values }: { months: string[]; values: number[] }) {

@@ -72,7 +72,7 @@ export default function Products() {
       {PLATFORMS.map((platform) => (
         <div key={platform}>
           <div style={{ marginTop: 16, marginBottom: 8 }}>
-            <span className="text-sm font-medium text-slate-500">{platform}</span>
+            <span className="text-sm font-medium text-[var(--muted)]">{platform}</span>
           </div>
           {PRODUCTS.filter((product) => product.platform === platform).map((product) => {
             const account = product.accountId
@@ -132,4 +132,5 @@ export default function Products() {
     </>
   )
 }
+
 
