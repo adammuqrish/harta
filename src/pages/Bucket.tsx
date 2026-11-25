@@ -62,14 +62,19 @@ export default function Bucket() {
     <>
       <PageTitle title="Bucket" note={`Kumpulan wang untuk ${formatMonth(month)}.`} />
 
-      <div className="flex flex-wrap gap-4">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
       {BUCKETS.map((bucket) => {
         const accounts = bucketAccounts(data, bucket.id, month)
         const total = bucketTotal(data, bucket.id, month)
         const result = allocatePots(pots, total)
+        const layoutClass = bucket.id === 'spending'
+          ? 'lg:col-span-4 lg:row-start-1'
+          : bucket.id === 'saving'
+            ? 'lg:col-span-8 lg:row-start-1 lg:row-span-2'
+            : 'lg:col-span-4 lg:row-start-2'
 
         return (
-          <div key={bucket.id} className="w-full self-start lg:w-[calc(50%-0.5rem)]">
+          <div key={bucket.id} className={layoutClass}>
           <Card>
             <Flex justify="between" align="center" mb="2" wrap="wrap" gap="2">
               <span className="text-sm font-medium text-[var(--muted)]">{bucket.label}</span>

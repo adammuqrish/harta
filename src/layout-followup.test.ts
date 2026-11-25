@@ -29,4 +29,14 @@ describe('layout follow-up', () => {
     expect(money).toContain('min-w-0 py-3 pr-2')
     expect(money).toContain('whitespace-nowrap py-3 text-right')
   })
+
+  it('fills the bucket layout without empty row gaps', () => {
+    const bucket = src('./pages/Bucket.tsx')
+
+    expect(bucket).toContain('lg:grid-cols-12')
+    expect(bucket).toContain('lg:col-span-4')
+    expect(bucket).toContain('lg:col-span-8')
+    expect(bucket).toContain('lg:row-span-2')
+    expect(bucket).toContain('lg:row-start-2')
+  })
 })

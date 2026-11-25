@@ -20,8 +20,8 @@ describe('layout corrections', () => {
   it('uses wrapping cards for account and bucket cards', () => {
     expect(src('./pages/Accounts.tsx')).toContain('flex flex-wrap gap-4')
     expect(src('./pages/Accounts.tsx')).toContain('self-start')
-    expect(src('./pages/Bucket.tsx')).toContain('flex flex-wrap gap-4')
-    expect(src('./pages/Bucket.tsx')).toContain('self-start')
+    expect(src('./pages/Bucket.tsx')).toContain('lg:grid-cols-12')
+    expect(src('./pages/Bucket.tsx')).toContain('lg:row-span-2')
   })
 
   it('centres input text with dark native controls', () => {
@@ -34,7 +34,7 @@ describe('layout corrections', () => {
 
   it('prevents stretched cards and tight tab rows', () => {
     expect(src('./pages/Accounts.tsx')).toContain('self-start')
-    expect(src('./pages/Bucket.tsx')).toContain('self-start')
+    expect(src('./pages/Bucket.tsx')).toContain('items-start')
     expect(src('./pages/Plan.tsx')).toContain('items-start')
     expect(src('./pages/Settings.tsx')).toContain('items-start')
     expect(src('./pages/Products.tsx')).toContain('mt-3 flex flex-wrap gap-2')
