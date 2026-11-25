@@ -80,7 +80,7 @@ export function Badge({
           : tone === 'info'
             ? 'bg-blue-500/15 text-blue-300'
             : 'bg-white/5 text-[var(--muted)]'
-  return <span className={`ui-badge ${toneClass} ${className}`}>{children}</span>
+  return <span className={`inline-flex ui-badge ${toneClass} ${className}`}>{children}</span>
 }
 
 export function Money({ value, className = '' }: { value: number | null | undefined; className?: string }) {

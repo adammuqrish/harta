@@ -34,4 +34,50 @@ describe('global design system', () => {
     expect(src('./pages/Update.tsx')).not.toContain('className="h-full"')
     expect(src('./pages/Dashboard.tsx')).toContain('items-start')
   })
+
+  it('keeps responsive badges hidden when needed', () => {
+    const css = src('./index.css')
+    const badgeRule = css.match(/\.ui-badge\s*\{([^}]*)\}/s)?.[1] ?? ''
+
+    expect(badgeRule).not.toContain('display:')
+    expect(src('./components/ui.tsx')).toContain('inline-flex ui-badge')
+    expect(src('./components/FinShell.tsx')).toContain('ui-badge inline-flex')
+  })
+
+  it('uses compact search and small controls consistently', () => {
+    const css = src('./index.css')
+    const searchRule = css.match(/\.ui-search\s*\{([^}]*)\}/s)?.[1] ?? ''
+
+    expect(searchRule).toContain('height: var(--control-height-sm)')
+    expect(css).toContain(':not(.ui-control-sm)')
+    expect(css).toContain('cursor: pointer')
+    expect(css).toContain('.ui-button:hover')
+  })
+
+  it('keeps mobile tables and inputs inside their containers', () => {
+    expect(src('./pages/Money.tsx')).toContain('table-fixed')
+    expect(src('./pages/Money.tsx')).toContain('<colgroup>')
+    expect(src('./pages/Money.tsx')).toContain('truncate')
+    expect(src('./pages/Update.tsx')).toContain('shrink-0')
+    expect(src('./pages/Bucket.tsx')).toContain('w-[min(130px,100%)]')
+  })
+
+  it('provides visible focus and named search fields', () => {
+    const css = src('./index.css')
+    const searchInputRule = css.match(/\.ui-search input\s*\{([^}]*)\}/s)?.[1] ?? ''
+
+    expect(searchInputRule).not.toContain('outline: none')
+    expect(css).toContain('outline: 2px solid var(--accent)')
+    expect(src('./pages/Money.tsx')).toContain('aria-label="Cari transaksi"')
+    expect(src('./pages/Dashboard.tsx')).toContain('aria-label="Cari transaksi"')
+  })
+
+  it('uses a focus-trapped native dialog for Quick Record', () => {
+    const quick = src('./components/QuickRecord.tsx')
+
+    expect(quick).toContain('<dialog')
+    expect(quick).toContain('showModal()')
+    expect(quick).not.toContain('absolute inset-0')
+    expect(quick).not.toContain('Dialog.Root')
+  })
 })

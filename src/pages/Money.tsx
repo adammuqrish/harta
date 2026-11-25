@@ -213,6 +213,7 @@ export default function Money() {
         <div className="ui-search mb-3">
           <Search size={16} className="shrink-0 text-[var(--muted)]" />
           <input
+            aria-label="Cari transaksi"
             data-compact-input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -222,7 +223,13 @@ export default function Money() {
         {filtered.length === 0 ? (
           <Empty>Belum ada rekod bulan ini.</Empty>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm">
+            <colgroup>
+              <col className="w-14" />
+              <col />
+              <col className="w-20" />
+              <col className="w-10" />
+            </colgroup>
             <tbody>
               {filtered.map((transaction) => {
                 return (
@@ -244,7 +251,7 @@ export default function Money() {
                       <div data-money className="truncate font-medium">
                         {transaction.note || (transaction.category ? CATEGORY_NAME[transaction.category] : '') || KIND_LABEL[transaction.kind]}
                       </div>
-                      <div className="text-xs text-[var(--muted)]">
+                      <div className="truncate text-xs text-[var(--muted)]">
                         {transaction.date.slice(8, 10)}/{transaction.date.slice(5, 7)} ·{' '}
                         {transaction.kind === 'transfer'
                           ? `${nameOf(transaction.accountId)} → ${nameOf(transaction.toAccountId)}`

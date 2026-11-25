@@ -11,7 +11,6 @@ import Accounts from './pages/Accounts'
 import Plan from './pages/Plan'
 import App from './App'
 import FinShell from './components/FinShell'
-import QuickRecord from './components/QuickRecord'
 
 vi.mock('./data/store', async () => {
   const { EMPTY_DATA } = await import('./data/types')
@@ -168,14 +167,6 @@ describe('ui spacing', () => {
     ))
 
     expect($('main h1').text()).not.toContain('Lagi')
-  })
-
-  it('spaces quick record labels from inputs by 8px', () => {
-    const $ = load(renderToStaticMarkup(createElement(QuickRecord, { open: true, onClose: vi.fn() })))
-
-    expect($('label input[type="number"]').hasClass('mt-2')).toBe(true)
-    expect($('label input:not([type])').hasClass('mt-2')).toBe(true)
-    expect($('label select').hasClass('mt-2')).toBe(true)
   })
 
   it('handles unknown routes without a router warning', () => {

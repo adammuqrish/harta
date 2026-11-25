@@ -184,7 +184,7 @@ export default function Dashboard() {
             <h2 className="text-sm font-semibold">Recent Transactions</h2>
             <div className="ui-search">
               <Search size={14} />
-              <input data-compact-input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari" />
+              <input aria-label="Cari transaksi" data-compact-input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari" />
             </div>
           </div>
           {transactions.length === 0 ? (

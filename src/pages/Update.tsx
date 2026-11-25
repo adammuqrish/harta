@@ -102,7 +102,7 @@ export default function Update() {
                       value={valueOf(account.id)}
                       onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
                       placeholder="Baki baru"
-                      className="w-[140px] [&_input]:text-right"
+                      className="w-[140px] shrink-0 [&_input]:text-right"
                     />
                   </div>
                   {isPerformanceAccount(account) && (

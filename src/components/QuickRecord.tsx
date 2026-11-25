@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { useHarta } from '../data/store'
 import type { Transaction } from '../data/types'
@@ -16,17 +16,14 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
   const [accountId, setAccountId] = useState('')
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
-
-  if (!open) return null
+    const dialog = dialogRef.current
+    if (dialog === null) return
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
+  }, [open])
 
   function save() {
     const value = parseAmount(amount)
@@ -58,53 +55,65 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60">
-      <button type="button" aria-label="Tutup Quick Record" onClick={onClose} className="absolute inset-0" />
-      <aside role="dialog" aria-modal="true" aria-label="Quick Record" className="relative h-full w-full max-w-sm bg-[var(--panel)] p-4 shadow-xl sm:p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Quick Record</h2>
-          <button type="button" onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 items-center justify-center rounded hover:bg-[var(--panel-raised)]">
-            <X size={18} />
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="quick-record-title"
+      aria-describedby="quick-record-description"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+      className="fixed inset-y-0 right-0 left-auto m-0 h-full w-full max-w-sm overflow-y-auto border-0 border-l border-[var(--line)] bg-[var(--panel)] p-4 text-[var(--text)] shadow-xl backdrop:bg-black/60 sm:p-5"
+    >
+      <p id="quick-record-description" className="sr-only">
+        Rekod pantas untuk transaksi atau baki pelaburan.
+      </p>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 id="quick-record-title" className="text-lg font-semibold">Quick Record</h2>
+        <button type="button" onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 items-center justify-center rounded hover:bg-[var(--panel-raised)]">
+          <X size={18} />
+        </button>
+      </div>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {(['Expense', 'Income', 'Investment'] as Tab[]).map((t) => (
+          <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={`ui-button ui-button-sm ${tab === t ? 'ui-button-primary' : 'ui-button-secondary'}`}>
+            {t}
           </button>
-        </div>
-        <div className="mb-4 flex flex-wrap gap-2">
-          {(['Expense', 'Income', 'Investment'] as Tab[]).map((t) => (
-            <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={`ui-button ui-button-sm ${tab === t ? 'ui-button-primary' : 'ui-button-secondary'}`}>
-              {t}
-            </button>
-          ))}
-        </div>
-        <div className="space-y-3">
+        ))}
+      </div>
+      <div className="space-y-3">
+        <label className="block text-sm">
+          Jumlah (RM)
+          <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]" />
+        </label>
+        {tab !== 'Investment' && (
           <label className="block text-sm">
-            Jumlah (RM)
-            <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]" />
+            Nota
+            <input value={note} onChange={(e) => setNote(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]" />
           </label>
-          {tab !== 'Investment' && (
-            <label className="block text-sm">
-              Nota
-              <input value={note} onChange={(e) => setNote(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]" />
-            </label>
-          )}
-          <label className="block text-sm">
-            Akaun
-            <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]">
-              <option value="">Tanpa akaun</option>
-              {data.accounts.filter((a) => a.archivedAt === null).map((a) => (
-                <option key={a.id} value={a.id}>{a.name}</option>
-              ))}
-            </select>
-          </label>
-          {tab === 'Investment' && (
-            <p className="rounded bg-amber-500/10 p-3 text-xs leading-5 text-amber-300">
-              Ini menggantikan baki akaun bulan itu, bukan menambah. Semak sebelum simpan.
-            </p>
-          )}
-          <Button onClick={save} className="w-full">
-            Simpan <span data-money>{tab === 'Investment' ? formatRM(parseAmount(amount) ?? 0) : ''}</span>
-          </Button>
-        </div>
-      </aside>
-    </div>
+        )}
+        <label className="block text-sm">
+          Akaun
+          <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]">
+            <option value="">Tanpa akaun</option>
+            {data.accounts.filter((a) => a.archivedAt === null).map((a) => (
+              <option key={a.id} value={a.id}>{a.name}</option>
+            ))}
+          </select>
+        </label>
+        {tab === 'Investment' && (
+          <p className="rounded bg-amber-500/10 p-3 text-xs leading-5 text-amber-300">
+            Ini menggantikan baki akaun bulan itu, bukan menambah. Semak sebelum simpan.
+          </p>
+        )}
+        <Button onClick={save} className="w-full">
+          Simpan <span data-money>{tab === 'Investment' ? formatRM(parseAmount(amount) ?? 0) : ''}</span>
+        </Button>
+      </div>
+    </dialog>
   )
 }
 

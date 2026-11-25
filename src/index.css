@@ -85,6 +85,22 @@ body,
   line-height: 16px;
 }
 
+.ui-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.ui-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ui-button {
+  cursor: pointer;
+}
+
+.ui-button:disabled {
+  cursor: not-allowed;
+}
+
 .ui-button-primary {
   background: var(--accent);
   color: #062E22;
@@ -116,7 +132,6 @@ body,
 }
 
 .ui-badge {
-  display: inline-flex;
   min-height: 24px;
   align-items: center;
   justify-content: center;
@@ -130,7 +145,7 @@ body,
 
 .ui-search {
   display: flex;
-  height: var(--control-height);
+  height: var(--control-height-sm);
   align-items: center;
   gap: var(--harta-space-2);
   padding: 0 var(--harta-space-3);
@@ -146,20 +161,19 @@ body,
   min-height: 0;
   padding: 0;
   border: 0;
-  outline: none;
   background: transparent;
   font-size: var(--control-font-size);
   line-height: var(--control-line-height);
 }
 
 :focus-visible {
-  outline: 2px solid rgba(52, 211, 153, 0.45);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
-input:not([type='checkbox']):not([type='radio']):not([type='file']):not([data-compact-input]),
-select,
-textarea {
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([data-compact-input]):not(.ui-control-sm),
+select:not(.ui-control-sm),
+textarea:not(.ui-control-sm) {
   height: var(--control-height);
   min-height: var(--control-height);
   padding: 0 var(--control-padding-x);

@@ -132,12 +132,12 @@ export default function Bucket() {
                         }
                         onBlur={() => saveTarget(row.pot.id)}
                         placeholder="Sasaran RM"
-                        className="mt-2 w-[130px]"
+                        className="mt-2 w-[min(130px,100%)]"
                       />
                     </Flex>
                     <Flex gap="1" align="center" className="shrink-0 pr-1">
                       <Button
-                        className="min-h-8 min-w-8"
+                        className="ui-icon-button"
                         color="gray"
                         variant="soft"
                         size="1"
@@ -148,7 +148,7 @@ export default function Bucket() {
                         <ArrowUp size={14} />
                       </Button>
                       <Button
-                        className="min-h-8 min-w-8"
+                        className="ui-icon-button"
                         color="gray"
                         variant="soft"
                         size="1"
@@ -159,7 +159,7 @@ export default function Bucket() {
                         <ArrowDown size={14} />
                       </Button>
                       <Button
-                        className="min-h-8 min-w-8"
+                        className="ui-icon-button"
                         color="red"
                         variant="soft"
                         size="1"
