@@ -127,7 +127,7 @@ export default function Money() {
           <div className="mb-3 flex items-center gap-2 text-sm font-medium text-[var(--text)]">
             <Pencil size={16} /> Rekod baru
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className="text-sm text-[var(--text)]">
               Jenis
               <Select.Root value={kind} onValueChange={(v) => setKind(v as TransactionKind)}>
@@ -203,7 +203,7 @@ export default function Money() {
               <TextField.Root value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nasi lemak" className="mt-2" />
             </label>
           </div>
-          <div className="mt-4">
+          <div className="mt-3">
             <Button onClick={saveTransaction} disabled={!canSave}>Simpan</Button>
           </div>
         </Card>

@@ -17,4 +17,13 @@ describe('compact layout', () => {
     expect(dashboard).not.toContain('space-y-4')
     expect(dashboard).toContain('h-[180px]')
   })
+
+  it('uses compact grids in budget and money', () => {
+    const budget = readFileSync(new URL('./pages/Budget.tsx', import.meta.url), 'utf8')
+    const money = readFileSync(new URL('./pages/Money.tsx', import.meta.url), 'utf8')
+
+    expect(budget).toContain('md:grid-cols-2')
+    expect(budget).toContain('lg:grid-cols-2')
+    expect(money).toContain('gap-3')
+  })
 })

@@ -84,7 +84,7 @@ export default function Budget() {
           <span className="font-semibold"><Money value={total === 0 ? null : total} /></span>
         </div>
         <p className="text-sm text-[var(--muted)]" data-money>Dah belanja {formatRM(spent)}.</p>
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {EXPENSE_CATEGORIES.map((c) => {
             const limit = effective.find((b) => b.category === c.id)?.amount ?? 0
             const used = byCategory[c.id] ?? 0
@@ -112,6 +112,7 @@ export default function Budget() {
         </div>
       </Card>
 
+      <div className="grid gap-4 lg:grid-cols-2">
       <Section
         title="Bil bulan ini"
         action={
@@ -185,6 +186,7 @@ export default function Budget() {
           <p className="mt-2 text-xs text-[var(--muted)]">Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.</p>
         </Card>
       </Section>
+      </div>
     </>
   )
 }
