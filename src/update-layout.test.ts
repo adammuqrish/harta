@@ -50,7 +50,7 @@ describe('update layout', () => {
 
     expect(html).toContain('ASB')
     expect(html).toContain('Maybank')
-    expect(html).toContain('sm:grid-cols-2')
+    expect(html).toContain('lg:grid-cols-2')
     expect((html.match(/id="contribution-account-1"/g) || []).length).toBe(1)
     expect(html).not.toContain('id="contribution-account-2"')
   })

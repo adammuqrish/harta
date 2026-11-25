@@ -234,7 +234,7 @@ export default function Money() {
               {filtered.map((transaction) => {
                 return (
                   <tr key={transaction.id} className="border-t border-[var(--line)]">
-                    <td className="min-w-0 py-3 pr-2">
+                    <td className="min-w-0 py-3 pr-0">
                       <Badge
                         tone={
                           transaction.kind === 'income'
@@ -243,6 +243,7 @@ export default function Money() {
                               ? 'danger'
                               : 'info'
                         }
+                        className="w-full"
                       >
                         {KIND_LABEL[transaction.kind]}
                       </Badge>

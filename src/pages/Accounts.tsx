@@ -139,6 +139,7 @@ export default function Accounts() {
             <Link to="/produk">Produk</Link>
           </RadixLink>
           <Button
+            className="account-form-action"
             onClick={() => {
               setForm(BLANK)
               setOpen(!open)
@@ -252,14 +253,14 @@ export default function Accounts() {
               )}
 
               <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
-                <Button onClick={submit} disabled={!form.name.trim()} className="w-full sm:w-auto">
+                <Button onClick={submit} disabled={!form.name.trim()} className="account-form-action w-full sm:w-auto">
                   {form.id === null ? 'Tambah akaun' : 'Simpan'}
                 </Button>
                 {form.id !== null && (
                   <>
                     <AlertDialog.Root>
                       <AlertDialog.Trigger>
-                        <Button variant="ghost" color="red">Arkib akaun ini</Button>
+                        <Button variant="ghost" color="red" className="account-form-action">Arkib akaun ini</Button>
                       </AlertDialog.Trigger>
                       <AlertDialog.Content maxWidth="420px">
                         <AlertDialog.Title>Arkib {form.name}?</AlertDialog.Title>
@@ -268,16 +269,17 @@ export default function Accounts() {
                         </AlertDialog.Description>
                         <Flex gap="3" mt="4" justify="end">
                           <AlertDialog.Cancel>
-                            <Button variant="soft" color="gray">Batal</Button>
+                            <Button variant="soft" color="gray" className="account-form-action">Batal</Button>
                           </AlertDialog.Cancel>
                           <AlertDialog.Action>
-                            <Button color="red" onClick={archiveEditing}>Arkib</Button>
+                            <Button color="red" onClick={archiveEditing} className="account-form-action">Arkib</Button>
                           </AlertDialog.Action>
                         </Flex>
                       </AlertDialog.Content>
                     </AlertDialog.Root>
                     <Button
                       variant="ghost"
+                      className="account-form-action"
                       onClick={() => {
                         setForm(BLANK)
                         setOpen(false)
@@ -311,7 +313,7 @@ export default function Accounts() {
                         variant="ghost"
                         color="gray"
                         onClick={() => edit(account)}
-                        className="w-full justify-between px-2 py-3"
+                        className="account-row-button w-full justify-between px-2 py-3"
                       >
                         <Text size="3" className="min-w-0 truncate">{account.name}</Text>
                         <Text size="3" className="amt whitespace-nowrap">

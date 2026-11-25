@@ -62,7 +62,7 @@ export default function Bucket() {
     <>
       <PageTitle title="Bucket" note={`Kumpulan wang untuk ${formatMonth(month)}.`} />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
       {BUCKETS.map((bucket) => {
         const accounts = bucketAccounts(data, bucket.id, month)
         const total = bucketTotal(data, bucket.id, month)

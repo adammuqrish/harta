@@ -77,7 +77,7 @@ export default function Update() {
           </Button>
         }
       >
-        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {active.map((account) => (
               <Card key={account.id}>
                 <div className="flex h-full flex-col justify-between gap-3">

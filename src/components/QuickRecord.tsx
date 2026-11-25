@@ -67,7 +67,7 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
       onClick={(event) => {
         if (isOutsideRect(event, event.currentTarget.getBoundingClientRect())) onClose()
       }}
-      className="fixed inset-y-0 right-0 left-auto m-0 flex h-[100dvh] max-h-[100dvh] w-full max-w-sm flex-col overflow-hidden border-0 border-l border-[var(--line)] bg-[var(--panel)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--text)] shadow-xl backdrop:bg-black/60 sm:p-5 sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+      className="fixed inset-y-0 right-0 left-auto m-0 open:flex h-[100dvh] max-h-[100dvh] w-full max-w-sm flex-col overflow-hidden border-0 border-l border-[var(--line)] bg-[var(--panel)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--text)] shadow-xl backdrop:bg-black/60 sm:p-5 sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
     >
       <p id="quick-record-description" className="sr-only">
         Rekod pantas untuk transaksi atau baki pelaburan.
