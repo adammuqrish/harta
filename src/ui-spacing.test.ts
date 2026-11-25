@@ -152,6 +152,7 @@ describe('ui spacing', () => {
     expect($('nav a[href="/settings"]').length).toBe(1)
     expect($('nav a[href="/lagi"]').length).toBe(0)
     expect($('nav').text()).not.toContain('Utilities')
+    expect($('header button[aria-label="Buka menu"]').length).toBe(1)
   })
 
   it('removes the Lagi route', () => {
@@ -160,5 +161,18 @@ describe('ui spacing', () => {
     ))
 
     expect($('main h1').text()).not.toContain('Lagi')
+  })
+
+  it('handles unknown routes without a router warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      renderToStaticMarkup(
+        createElement(MemoryRouter, { initialEntries: ['/lagi'] }, createElement(App)),
+      )
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      warn.mockRestore()
+    }
   })
 })

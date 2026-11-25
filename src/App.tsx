@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { Box, Button, Callout, Flex, Text } from '@radix-ui/themes'
 import Dashboard from './pages/Dashboard'
 import Update from './pages/Update'
@@ -59,6 +59,7 @@ export default function App() {
         <Route path="bucket" element={<Bucket />} />
         <Route path="produk" element={<Products />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   )
