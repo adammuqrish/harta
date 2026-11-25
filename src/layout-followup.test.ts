@@ -58,7 +58,8 @@ describe('layout follow-up', () => {
     expect(accounts).toContain('break-inside-avoid')
     expect(accounts).toContain('account-row-button')
     expect(accounts).toContain('account-form-action')
-    expect(accounts).toContain('grid grid-cols-1 gap-4 lg:grid-cols-2')
+    expect(accounts).toContain('account-form-footer')
+    expect(accounts).toContain('account-form-pair grid grid-cols-1 gap-3 sm:grid-cols-2')
     expect(rowRule).toContain('min-width: 0')
   })
 

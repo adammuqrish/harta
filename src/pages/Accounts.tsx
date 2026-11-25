@@ -155,11 +155,23 @@ export default function Accounts() {
 
       {open && (
         <Card className="mb-4">
-          <Heading as="h2" size="3" mb="3">
-            {form.id === null ? 'Akaun baharu' : 'Ubah akaun'}
-          </Heading>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="space-y-3">
+          <div className="mb-4">
+            <Heading as="h2" size="3">
+              {form.id === null ? 'Akaun baharu' : 'Ubah akaun'}
+            </Heading>
+            {form.id !== null && (
+              <Text as="p" size="1" color="gray" mt="1">
+                Kemas kini maklumat {form.name}.
+              </Text>
+            )}
+          </div>
+
+          <div className="account-form-section border-t border-[var(--line)] pt-3">
+            <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-[var(--accent)]">
+              <span className="h-0.5 w-4 bg-[var(--accent)]" aria-hidden="true" />
+              Butiran asas
+            </div>
+            <div className="account-form-primary">
               <Text as="label" size="1" color="gray">
                 Nama
                 <TextField.Root
@@ -170,7 +182,8 @@ export default function Accounts() {
                   className="mt-2"
                 />
               </Text>
-
+            </div>
+            <div className="account-form-pair grid grid-cols-1 gap-3 sm:grid-cols-2 mt-3">
               <Text as="label" size="1" color="gray">
                 Kategori
                 <Select.Root value={form.category} onValueChange={(v) => pickCategory(v as Category)}>
@@ -203,94 +216,106 @@ export default function Accounts() {
                 </Select.Root>
               </Text>
             </div>
+          </div>
 
-            <div className="space-y-3">
-              <Text as="label" size="2">
-                <Flex gap="2" align="center">
-                  <Checkbox
-                    checked={form.liquid}
-                    onCheckedChange={(v) => setForm({ ...form, liquid: v === true })}
-                  />
-                  Duit boleh cair
-                </Flex>
-              </Text>
-
-              <Text as="label" size="2">
-                <Flex gap="2" align="center">
-                  <Checkbox
-                    checked={form.zakat}
-                    onCheckedChange={(v) => setForm({ ...form, zakat: v === true })}
-                  />
-                  Dikira dalam zakat
-                </Flex>
-              </Text>
-
-              <Text as="label" size="2">
-                <Flex gap="2" align="center">
-                  <Checkbox
-                    checked={form.performance}
-                    onCheckedChange={(v) => setForm({ ...form, performance: v === true })}
-                  />
-                  Kira untung pelaburan
-                </Flex>
-              </Text>
-              <Text as="p" size="1" color="gray" mb="0">
-                Termasuk dalam kad Prestasi pelaburan di Rancang.
-              </Text>
-
-              {form.id === null && latestMonth(data) !== null && (
-                <Text as="label" size="1" color="gray">
-                  Baki pada {formatMonth(latestMonth(data) ?? month)} (kosongkan kalau akaun ini betul-betul baharu)
-                  <TextField.Root
-                    type="number"
-                    min="0"
-                    value={openingBalance}
-                    onChange={(e) => setOpeningBalance(e.target.value)}
-                    placeholder="0.00"
-                    className="mt-2"
-                  />
-                </Text>
-              )}
-
-              <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
-                <Button onClick={submit} disabled={!form.name.trim()} className="account-form-action w-full sm:w-auto">
-                  {form.id === null ? 'Tambah akaun' : 'Simpan'}
-                </Button>
-                {form.id !== null && (
-                  <>
-                    <AlertDialog.Root>
-                      <AlertDialog.Trigger>
-                        <Button variant="ghost" color="red" className="account-form-action">Arkib akaun ini</Button>
-                      </AlertDialog.Trigger>
-                      <AlertDialog.Content maxWidth="420px">
-                        <AlertDialog.Title>Arkib {form.name}?</AlertDialog.Title>
-                        <AlertDialog.Description size="2">
-                          Baki lama kekal dalam sejarah. Akaun ini tak lagi dikira dari bulan ini.
-                        </AlertDialog.Description>
-                        <Flex gap="3" mt="4" justify="end">
-                          <AlertDialog.Cancel>
-                            <Button variant="soft" color="gray" className="account-form-action">Batal</Button>
-                          </AlertDialog.Cancel>
-                          <AlertDialog.Action>
-                            <Button color="red" onClick={archiveEditing} className="account-form-action">Arkib</Button>
-                          </AlertDialog.Action>
-                        </Flex>
-                      </AlertDialog.Content>
-                    </AlertDialog.Root>
-                    <Button
-                      variant="ghost"
-                      className="account-form-action"
-                      onClick={() => {
-                        setForm(BLANK)
-                        setOpen(false)
-                      }}
-                    >
-                      Batal
-                    </Button>
-                  </>
-                )}
-              </div>
+          <div className="account-form-section mt-4 border-t border-[var(--line)] pt-3">
+            <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-[var(--accent)]">
+              <span className="h-0.5 w-4 bg-[var(--accent)]" aria-hidden="true" />
+              Perlakuan
             </div>
+            <div className="account-form-options flex flex-wrap gap-2">
+              <Text
+                as="label"
+                size="2"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel-raised)] px-3"
+              >
+                <Checkbox
+                  checked={form.liquid}
+                  onCheckedChange={(v) => setForm({ ...form, liquid: v === true })}
+                />
+                Duit boleh cair
+              </Text>
+
+              <Text
+                as="label"
+                size="2"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel-raised)] px-3"
+              >
+                <Checkbox
+                  checked={form.zakat}
+                  onCheckedChange={(v) => setForm({ ...form, zakat: v === true })}
+                />
+                Dikira dalam zakat
+              </Text>
+
+              <Text
+                as="label"
+                size="2"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel-raised)] px-3"
+              >
+                <Checkbox
+                  checked={form.performance}
+                  onCheckedChange={(v) => setForm({ ...form, performance: v === true })}
+                />
+                Kira untung pelaburan
+              </Text>
+            </div>
+            <Text as="p" size="1" color="gray" mt="2">
+              Termasuk dalam kad Prestasi pelaburan di Rancang.
+            </Text>
+
+            {form.id === null && latestMonth(data) !== null && (
+              <Text as="label" size="1" color="gray" className="mt-3 block">
+                Baki pada {formatMonth(latestMonth(data) ?? month)} (kosongkan kalau akaun ini betul-betul baharu)
+                <TextField.Root
+                  type="number"
+                  min="0"
+                  value={openingBalance}
+                  onChange={(e) => setOpeningBalance(e.target.value)}
+                  placeholder="0.00"
+                  className="mt-2"
+                />
+              </Text>
+            )}
+          </div>
+
+          <div className="account-form-footer mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--line)] pt-3">
+            <Button onClick={submit} disabled={!form.name.trim()} className="account-form-action w-full sm:w-auto">
+              {form.id === null ? 'Tambah akaun' : 'Simpan'}
+            </Button>
+            {form.id !== null && (
+              <>
+                <AlertDialog.Root>
+                  <AlertDialog.Trigger>
+                    <Button variant="ghost" color="red" className="account-form-action">Arkib akaun ini</Button>
+                  </AlertDialog.Trigger>
+                  <AlertDialog.Content maxWidth="420px">
+                    <AlertDialog.Title>Arkib {form.name}?</AlertDialog.Title>
+                    <AlertDialog.Description size="2">
+                      Baki lama kekal dalam sejarah. Akaun ini tak lagi dikira dari bulan ini.
+                    </AlertDialog.Description>
+                    <Flex gap="3" mt="4" justify="end">
+                      <AlertDialog.Cancel>
+                        <Button variant="soft" color="gray" className="account-form-action">Batal</Button>
+                      </AlertDialog.Cancel>
+                      <AlertDialog.Action>
+                        <Button color="red" onClick={archiveEditing} className="account-form-action">Arkib</Button>
+                      </AlertDialog.Action>
+                    </Flex>
+                  </AlertDialog.Content>
+                </AlertDialog.Root>
+                <Button
+                  variant="ghost"
+                  className="account-form-action"
+                  onClick={() => {
+                    setForm(BLANK)
+                    setOpen(false)
+                  }}
+                >
+                  Batal
+                </Button>
+              </>
+            )}
           </div>
         </Card>
       )}
