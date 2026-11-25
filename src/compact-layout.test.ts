@@ -26,4 +26,14 @@ describe('compact layout', () => {
     expect(budget).toContain('lg:grid-cols-2')
     expect(money).toContain('gap-3')
   })
+
+  it('uses wider grids for account, bucket and update cards', () => {
+    const accounts = readFileSync(new URL('./pages/Accounts.tsx', import.meta.url), 'utf8')
+    const bucket = readFileSync(new URL('./pages/Bucket.tsx', import.meta.url), 'utf8')
+    const update = readFileSync(new URL('./pages/Update.tsx', import.meta.url), 'utf8')
+
+    expect(accounts).toContain('xl:grid-cols-3')
+    expect(bucket).toContain('lg:grid-cols-2')
+    expect(update).toContain('2xl:grid-cols-4')
+  })
 })

@@ -294,7 +294,7 @@ export default function Accounts() {
           </Card>
         )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {CATEGORIES.map((category) => {
           const accounts = active.filter((a) => a.category === category)
           if (accounts.length === 0) return null

@@ -62,13 +62,14 @@ export default function Bucket() {
     <>
       <PageTitle title="Bucket" note={`Kumpulan wang untuk ${formatMonth(month)}.`} />
 
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {BUCKETS.map((bucket) => {
         const accounts = bucketAccounts(data, bucket.id, month)
         const total = bucketTotal(data, bucket.id, month)
         const result = allocatePots(pots, total)
 
         return (
-          <Card key={bucket.id} className="mb-4">
+          <Card key={bucket.id}>
             <Flex justify="between" align="center" mb="2" wrap="wrap" gap="2">
               <span className="text-sm font-medium text-[var(--muted)]">{bucket.label}</span>
               <Text size="3" weight="bold" className="num">
@@ -226,6 +227,7 @@ export default function Bucket() {
           </Card>
         )
       })}
+      </div>
     </>
   )
 }
