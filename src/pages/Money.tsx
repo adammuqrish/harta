@@ -209,7 +209,7 @@ export default function Money() {
         </Card>
       )}
 
-      <Card>
+      <Card className="max-w-[760px]">
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-2">
           <Search size={16} className="text-[var(--muted)]" />
           <input

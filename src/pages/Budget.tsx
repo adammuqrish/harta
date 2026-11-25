@@ -15,7 +15,7 @@ import {
   spentByCategory,
   spentInMonth,
 } from '../lib/budget'
-import { Bar, Empty, Button, Money, PageTitle, Card } from '../components/ui'
+import { Bar, Empty, Button, Money, PageTitle, Card, Divider, Section } from '../components/ui'
 
 export default function Budget() {
   const { data, dispatch } = useHarta()
@@ -112,65 +112,79 @@ export default function Budget() {
         </div>
       </Card>
 
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-semibold">Bil bulan ini</h2>
-        <Button tone="secondary" onClick={() => setBillOpen(!billOpen)}>
-          {billOpen ? <X size={16} /> : <Plus size={16} />} {billOpen ? 'Tutup' : 'Bil'}
-        </Button>
-      </div>
+      <Section
+        title="Bil bulan ini"
+        action={
+          <Button size="sm" tone="secondary" onClick={() => setBillOpen(!billOpen)}>
+            {billOpen ? <X size={16} /> : <Plus size={16} />} {billOpen ? 'Tutup' : 'Bil'}
+          </Button>
+        }
+      >
+        {billOpen && (
+          <Card className="mb-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <label className="text-sm text-[var(--text)]">Nama bil
+                <TextField.Root value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-1" />
+              </label>
+              <label className="text-sm text-[var(--text)]">Jumlah (RM)
+                <TextField.Root type="number" min="0" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-1" />
+              </label>
+              <label className="text-sm text-[var(--text)]">Hari bayar
+                <TextField.Root type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-1" />
+              </label>
+            </div>
+            <div className="mt-4"><Button onClick={addBill} disabled={!billName.trim()}>Simpan bil</Button></div>
+          </Card>
+        )}
 
-      {billOpen && (
-        <Card className="mb-3">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <label className="text-sm text-[var(--text)]">Nama bil
-              <TextField.Root value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-1" />
-            </label>
-            <label className="text-sm text-[var(--text)]">Jumlah (RM)
-              <TextField.Root type="number" min="0" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-1" />
-            </label>
-            <label className="text-sm text-[var(--text)]">Hari bayar
-              <TextField.Root type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-1" />
-            </label>
-          </div>
-          <div className="mt-4"><Button onClick={addBill} disabled={!billName.trim()}>Simpan bil</Button></div>
+        <Card>
+          {data.bills.length === 0 ? (
+            <Empty>Belum ada bil tetap.</Empty>
+          ) : (
+            data.bills.map((bill, index) => (
+              <div key={bill.id}>
+                {index > 0 && <Divider />}
+                <div className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 hover:bg-[var(--panel-raised)]">
+                  <label className="flex flex-1 items-center gap-2 text-sm">
+                    <Checkbox
+                      aria-label={`Tandakan ${bill.name} sudah dibayar`}
+                      checked={paidIds.has(bill.id)}
+                      onCheckedChange={() => dispatch({ type: 'toggleBillPaid', billId: bill.id, month })}
+                    />
+                    {bill.name} <span className="text-xs text-[var(--muted)]">hari {bill.dueDay}</span>
+                  </label>
+                  <Money value={bill.amount} className={paidIds.has(bill.id) ? 'text-[var(--muted)]' : ''} />
+                  <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => dispatch({ type: 'removeBill', id: bill.id })} className="rounded border border-[var(--line)] p-1 text-[var(--muted)] hover:bg-[var(--panel-raised)]">
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+          {data.bills.length > 0 && (
+            <p className="mt-3 text-sm text-[var(--muted)]" data-money>Belum bayar {formatRM(bills.unpaid)} daripada {formatRM(bills.total)}.</p>
+          )}
         </Card>
-      )}
+      </Section>
 
-      {data.bills.length === 0 && !billOpen && <Empty>Belum ada bil tetap.</Empty>}
-      {data.bills.map((bill) => (
-        <div key={bill.id} className="flex items-center gap-3 border-t border-[var(--line)] py-3">
-          <label className="flex flex-1 items-center gap-2 text-sm">
-            <Checkbox
-              aria-label={`Tandakan ${bill.name} sudah dibayar`}
-              checked={paidIds.has(bill.id)}
-              onCheckedChange={() => dispatch({ type: 'toggleBillPaid', billId: bill.id, month })}
-            />
-            {bill.name} <span className="text-xs text-[var(--muted)]">hari {bill.dueDay}</span>
-          </label>
-          <Money value={bill.amount} className={paidIds.has(bill.id) ? 'text-[var(--muted)]' : ''} />
-          <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => dispatch({ type: 'removeBill', id: bill.id })} className="rounded border border-[var(--line)] p-1 text-[var(--muted)] hover:bg-[var(--panel-raised)]">
-            <X size={14} />
-          </button>
-        </div>
-      ))}
-      {data.bills.length > 0 && (
-        <p className="text-sm text-[var(--muted)]" data-money>Belum bayar {formatRM(bills.unpaid)} daripada {formatRM(bills.total)}.</p>
-      )}
-
-      <h2 className="mb-2 mt-5 font-semibold">Pelepasan cukai {month.slice(0, 4)}</h2>
-      <Card className="mb-4">
-        <div className="mb-2 flex justify-between">
-          <span className="text-sm text-[var(--muted)]">Jumlah terkumpul</span>
-          <span className="font-semibold"><Money value={reliefTotal} /></span>
-        </div>
-        {reliefs.map((row) => (
-          <div key={row.id} className="flex justify-between border-t border-[var(--line)] py-2 text-sm">
-            <span className="text-[var(--text)]">{row.name}</span>
-            <span className="tabular-nums"><Money value={row.spent} /> / {formatRM(row.cap)}</span>
+      <Section title={`Pelepasan cukai ${month.slice(0, 4)}`}>
+        <Card>
+          <div className="mb-2 flex justify-between">
+            <span className="text-sm text-[var(--muted)]">Jumlah terkumpul</span>
+            <span className="font-semibold"><Money value={reliefTotal} /></span>
           </div>
-        ))}
-        <p className="mt-2 text-xs text-[var(--muted)]">Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.</p>
-      </Card>
+          {reliefs.map((row, index) => (
+            <div key={row.id}>
+              {index > 0 && <Divider />}
+              <div className="flex justify-between py-2 text-sm">
+                <span className="text-[var(--text)]">{row.name}</span>
+                <span className="tabular-nums"><Money value={row.spent} /> / {formatRM(row.cap)}</span>
+              </div>
+            </div>
+          ))}
+          <p className="mt-2 text-xs text-[var(--muted)]">Had ikut senarai LHDN biasa. Sahkan sebelum e-Filing.</p>
+        </Card>
+      </Section>
     </>
   )
 }
