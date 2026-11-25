@@ -8,7 +8,7 @@ import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { isPerformanceAccount } from '../lib/performance'
 import { balanceUpdatesToSave } from '../lib/update-plan'
-import { Button, PageTitle, Card, Divider, Section } from '../components/ui'
+import { Button, PageTitle, Card, Section } from '../components/ui'
 
 export default function Update() {
   const { data, dispatch } = useHarta()
@@ -77,12 +77,20 @@ export default function Update() {
           </Button>
         }
       >
-        <Card>
-          {active.map((account, index) => (
-            <div key={account.id}>
-              {index > 0 && <Divider />}
-              <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <Flex direction="column" gap="1" className="min-w-0 flex-1">
+        {active.length === 0 ? (
+          <Card>
+            <Flex direction="column" align="center" gap="2" p="6">
+              <Text size="3" color="gray">
+                Tiada akaun lagi.
+              </Text>
+              <Link to="/accounts">Tambah akaun</Link>
+            </Flex>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {active.map((account) => (
+              <Card key={account.id} className="h-full">
+                <div className="flex h-full flex-col gap-3">
                   <Text as="label" size="3" htmlFor={`balance-${account.id}`}>
                     {account.name}
                   </Text>
@@ -93,8 +101,6 @@ export default function Update() {
                       ? `Bulan lepas: ${formatRM(accountValue(data, account, prevMonth(month)))}`
                       : 'Belum ada baki sebelum ini'}
                   </Text>
-                </Flex>
-                <Flex direction="column" gap="2" className="w-full sm:w-[180px]">
                   <TextField.Root
                     id={`balance-${account.id}`}
                     type="number"
@@ -106,7 +112,7 @@ export default function Update() {
                     style={{ width: '100%', textAlign: 'right', fontSize: '1.15rem' }}
                   />
                   {isPerformanceAccount(account) && (
-                    <Flex direction="column" gap="2">
+                    <div className="flex flex-col gap-2">
                       <Text as="label" size="1" color="gray" htmlFor={`contribution-${account.id}`}>
                         Modal ditambah untuk {account.name}
                       </Text>
@@ -120,13 +126,13 @@ export default function Update() {
                         placeholder="Contoh: 1,000"
                         style={{ width: '100%', textAlign: 'right' }}
                       />
-                    </Flex>
+                    </div>
                   )}
-                </Flex>
-              </div>
-            </div>
-          ))}
-        </Card>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </Section>
 
       {saved && <p className="mt-3 text-right text-sm text-[var(--accent)]">{saved}</p>}

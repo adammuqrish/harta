@@ -121,7 +121,6 @@ describe('ui spacing', () => {
     expect(heading.length).toBe(1)
     expect(save.length).toBe(1)
     expect(save.hasClass('w-full')).toBe(false)
-    expect($('.my-3').length).toBeGreaterThanOrEqual(1)
     expect($('input[type=month]').closest('.rt-TextFieldRoot').hasClass('w-[220px]')).toBe(true)
   })
 
