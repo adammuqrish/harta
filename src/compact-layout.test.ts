@@ -30,7 +30,7 @@ describe('compact layout', () => {
     const bucket = readFileSync(new URL('./pages/Bucket.tsx', import.meta.url), 'utf8')
     const update = readFileSync(new URL('./pages/Update.tsx', import.meta.url), 'utf8')
 
-    expect(accounts).toContain('flex flex-wrap gap-4')
+    expect(accounts).toContain('columns-1 gap-4 md:columns-2 xl:columns-3')
     expect(bucket).toContain('lg:grid-cols-12')
     expect(update).toContain('2xl:grid-cols-4')
   })

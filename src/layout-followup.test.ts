@@ -47,4 +47,13 @@ describe('layout follow-up', () => {
     expect(update).toContain('truncate')
     expect(update).toContain('break-words')
   })
+
+  it('uses flowing category cards and a two-column account form', () => {
+    const accounts = src('./pages/Accounts.tsx')
+
+    expect(accounts).toContain('columns-1 gap-4 md:columns-2 xl:columns-3')
+    expect(accounts).toContain('break-inside-avoid')
+    expect(accounts).not.toContain('ui-button ui-button-secondary w-full justify-between px-2')
+    expect(accounts).toContain('grid grid-cols-1 gap-4 lg:grid-cols-2')
+  })
 })

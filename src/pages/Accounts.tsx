@@ -153,153 +153,152 @@ export default function Accounts() {
       </Flex>
 
       {open && (
-          <Card className="mb-3">
+        <Card className="mb-4">
           <Heading as="h2" size="3" mb="3">
-            {form.id === null ? 'Akaun baru' : 'Ubah akaun'}
+            {form.id === null ? 'Akaun baharu' : 'Ubah akaun'}
           </Heading>
-          <Flex direction="column" gap="3">
-            <Text as="label" size="1" color="gray">
-              Nama
-              <TextField.Root
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Contoh: ASB"
-                autoFocus
-                className="mt-2"
-              />
-            </Text>
-
-            <Text as="label" size="1" color="gray">
-              Kategori
-              <Select.Root value={form.category} onValueChange={(v) => pickCategory(v as Category)}>
-                <Select.Trigger className="mt-2 w-full" />
-                <Select.Content>
-                  {CATEGORIES.map((c) => (
-                    <Select.Item key={c} value={c}>
-                      {CATEGORY_LABEL[c]}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select.Root>
-            </Text>
-
-            <Text as="label" size="2" color="gray">
-              Bucket
-              <Select.Root
-                value={form.bucket === '' ? 'none' : form.bucket}
-                onValueChange={(v) => setForm({ ...form, bucket: v === 'none' ? '' : (v as BucketId) })}
-              >
-                <Select.Trigger className="mt-2 w-full" />
-                <Select.Content>
-                  <Select.Item value="none">Tiada bucket</Select.Item>
-                  {BUCKETS.map((bucket) => (
-                    <Select.Item key={bucket.id} value={bucket.id}>
-                      {bucket.label}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select.Root>
-            </Text>
-
-            <Text as="label" size="2">
-              <Flex gap="2" align="center">
-                <Checkbox
-                  checked={form.liquid}
-                  onCheckedChange={(v) => setForm({ ...form, liquid: v === true })}
-                />
-                Duit boleh cair
-              </Flex>
-            </Text>
-
-            <Text as="label" size="2">
-              <Flex gap="2" align="center">
-                <Checkbox
-                  checked={form.zakat}
-                  onCheckedChange={(v) => setForm({ ...form, zakat: v === true })}
-                />
-                Dikira dalam zakat
-              </Flex>
-            </Text>
-
-            <Text as="label" size="2">
-              <Flex gap="2" align="center">
-                <Checkbox
-                  checked={form.performance}
-                  onCheckedChange={(v) => setForm({ ...form, performance: v === true })}
-                />
-                Kira untung pelaburan
-              </Flex>
-            </Text>
-            <Text as="p" size="1" color="gray" mb="0">
-              Termasuk dalam kad Prestasi pelaburan di Rancang.
-            </Text>
-
-            {form.id === null && latestMonth(data) !== null && (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="space-y-3">
               <Text as="label" size="1" color="gray">
-                Baki pada {formatMonth(latestMonth(data) ?? month)} (kosongkan kalau akaun ini betul-betul baru)
+                Nama
                 <TextField.Root
-                  type="number"
-                  min="0"
-                  value={openingBalance}
-                  onChange={(e) => setOpeningBalance(e.target.value)}
-                  placeholder="0.00"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="Contoh: ASB"
+                  autoFocus
                   className="mt-2"
                 />
               </Text>
-            )}
 
-            <Button onClick={submit} disabled={!form.name.trim()}>
-              {form.id === null ? 'Tambah akaun' : 'Simpan'}
-            </Button>
+              <Text as="label" size="1" color="gray">
+                Kategori
+                <Select.Root value={form.category} onValueChange={(v) => pickCategory(v as Category)}>
+                  <Select.Trigger className="mt-2 w-full" />
+                  <Select.Content>
+                    {CATEGORIES.map((c) => (
+                      <Select.Item key={c} value={c}>
+                        {CATEGORY_LABEL[c]}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              </Text>
 
-            {form.id !== null && (
-              <Flex justify="between">
-                <AlertDialog.Root>
-                  <AlertDialog.Trigger>
-                    <Button variant="ghost" color="red">
-                      Arkib akaun ini
-                    </Button>
-                  </AlertDialog.Trigger>
-                  <AlertDialog.Content maxWidth="420px">
-                    <AlertDialog.Title>Arkib {form.name}?</AlertDialog.Title>
-                    <AlertDialog.Description size="2">
-                      Baki lama kekal dalam sejarah. Akaun ini tak lagi dikira dari bulan ini.
-                    </AlertDialog.Description>
-                    <Flex gap="3" mt="4" justify="end">
-                      <AlertDialog.Cancel>
-                        <Button variant="soft" color="gray">
-                          Batal
-                        </Button>
-                      </AlertDialog.Cancel>
-                      <AlertDialog.Action>
-                        <Button color="red" onClick={archiveEditing}>
-                          Arkib
-                        </Button>
-                      </AlertDialog.Action>
-                    </Flex>
-                  </AlertDialog.Content>
-                </AlertDialog.Root>
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setForm(BLANK)
-                    setOpen(false)
-                  }}
+              <Text as="label" size="2" color="gray">
+                Bucket
+                <Select.Root
+                  value={form.bucket === '' ? 'none' : form.bucket}
+                  onValueChange={(v) => setForm({ ...form, bucket: v === 'none' ? '' : (v as BucketId) })}
                 >
-                  Batal
-                </Button>
-              </Flex>
-            )}
-          </Flex>
-          </Card>
-        )}
+                  <Select.Trigger className="mt-2 w-full" />
+                  <Select.Content>
+                    <Select.Item value="none">Tiada bucket</Select.Item>
+                    {BUCKETS.map((bucket) => (
+                      <Select.Item key={bucket.id} value={bucket.id}>
+                        {bucket.label}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              </Text>
+            </div>
 
-      <div className="flex flex-wrap gap-4">
+            <div className="space-y-3">
+              <Text as="label" size="2">
+                <Flex gap="2" align="center">
+                  <Checkbox
+                    checked={form.liquid}
+                    onCheckedChange={(v) => setForm({ ...form, liquid: v === true })}
+                  />
+                  Duit boleh cair
+                </Flex>
+              </Text>
+
+              <Text as="label" size="2">
+                <Flex gap="2" align="center">
+                  <Checkbox
+                    checked={form.zakat}
+                    onCheckedChange={(v) => setForm({ ...form, zakat: v === true })}
+                  />
+                  Dikira dalam zakat
+                </Flex>
+              </Text>
+
+              <Text as="label" size="2">
+                <Flex gap="2" align="center">
+                  <Checkbox
+                    checked={form.performance}
+                    onCheckedChange={(v) => setForm({ ...form, performance: v === true })}
+                  />
+                  Kira untung pelaburan
+                </Flex>
+              </Text>
+              <Text as="p" size="1" color="gray" mb="0">
+                Termasuk dalam kad Prestasi pelaburan di Rancang.
+              </Text>
+
+              {form.id === null && latestMonth(data) !== null && (
+                <Text as="label" size="1" color="gray">
+                  Baki pada {formatMonth(latestMonth(data) ?? month)} (kosongkan kalau akaun ini betul-betul baharu)
+                  <TextField.Root
+                    type="number"
+                    min="0"
+                    value={openingBalance}
+                    onChange={(e) => setOpeningBalance(e.target.value)}
+                    placeholder="0.00"
+                    className="mt-2"
+                  />
+                </Text>
+              )}
+
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
+                <Button onClick={submit} disabled={!form.name.trim()} className="w-full sm:w-auto">
+                  {form.id === null ? 'Tambah akaun' : 'Simpan'}
+                </Button>
+                {form.id !== null && (
+                  <>
+                    <AlertDialog.Root>
+                      <AlertDialog.Trigger>
+                        <Button variant="ghost" color="red">Arkib akaun ini</Button>
+                      </AlertDialog.Trigger>
+                      <AlertDialog.Content maxWidth="420px">
+                        <AlertDialog.Title>Arkib {form.name}?</AlertDialog.Title>
+                        <AlertDialog.Description size="2">
+                          Baki lama kekal dalam sejarah. Akaun ini tak lagi dikira dari bulan ini.
+                        </AlertDialog.Description>
+                        <Flex gap="3" mt="4" justify="end">
+                          <AlertDialog.Cancel>
+                            <Button variant="soft" color="gray">Batal</Button>
+                          </AlertDialog.Cancel>
+                          <AlertDialog.Action>
+                            <Button color="red" onClick={archiveEditing}>Arkib</Button>
+                          </AlertDialog.Action>
+                        </Flex>
+                      </AlertDialog.Content>
+                    </AlertDialog.Root>
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setForm(BLANK)
+                        setOpen(false)
+                      }}
+                    >
+                      Batal
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      <div className="columns-1 gap-4 md:columns-2 xl:columns-3">
         {CATEGORIES.map((category) => {
           const accounts = active.filter((a) => a.category === category)
           if (accounts.length === 0) return null
           return (
-            <div key={category} className="w-full self-start md:w-[calc(50%-0.5rem)] xl:w-[calc(33.333%-0.667rem)]">
+            <div key={category} className="mb-4 break-inside-avoid">
               <div className="mb-2 px-4 text-sm font-medium text-[var(--muted)]">
                 {CATEGORY_LABEL[category]}
               </div>
@@ -312,7 +311,7 @@ export default function Accounts() {
                         variant="ghost"
                         color="gray"
                         onClick={() => edit(account)}
-                        className="ui-button ui-button-secondary w-full justify-between px-2"
+                        className="w-full justify-between px-2 py-3"
                       >
                         <Text size="3" className="min-w-0 truncate">{account.name}</Text>
                         <Text size="3" className="amt whitespace-nowrap">
