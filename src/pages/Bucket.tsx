@@ -211,7 +211,7 @@ export default function Bucket() {
                       className="mt-2"
                     />
                   </Text>
-                  <Button onClick={addPot} disabled={!name.trim()}>
+                  <Button onClick={addPot} disabled={!name.trim()} className="min-h-11">
                     <Flex gap="2" align="center">
                       <Plus size={16} />
                       Tambah pot

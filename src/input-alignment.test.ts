@@ -15,4 +15,10 @@ describe('input alignment', () => {
     expect(ruleBody('\\.rt-SelectTrigger')).toContain('padding: 0 var(--control-padding-x)')
     expect(css()).toContain('padding-right: var(--date-icon-space) !important')
   })
+
+  it('makes the add pot button as tall as the inputs', () => {
+    const bucket = readFileSync(new URL('./pages/Bucket.tsx', import.meta.url), 'utf8')
+
+    expect(bucket).toMatch(/<Button[^>]*min-h-11[^>]*>[\s\S]*?Tambah pot/)
+  })
 })
