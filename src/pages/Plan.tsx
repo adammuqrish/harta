@@ -207,7 +207,6 @@ export default function Plan() {
           </>
         )}
       </Card>
-      </div>
 
       <Card className="mb-4">
         <SectionLabel>Berapa lama duit tahan</SectionLabel>
@@ -333,6 +332,7 @@ export default function Plan() {
           )
         })}
       </Card>
+      </div>
 
       <Flex justify="center" mt="4">
         <Badge color="gray" variant="soft">

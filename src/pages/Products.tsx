@@ -77,7 +77,7 @@ export default function Products() {
             type="button"
             aria-pressed={platform === activePlatform}
             onClick={() => setActivePlatform(platform)}
-            className={`rounded-[var(--radius-btn)] border px-3 py-2 text-xs ${
+            className={`min-h-11 rounded-[var(--radius-btn)] border px-3 text-xs ${
               platform === activePlatform
                 ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
                 : 'border-[var(--line)] text-[var(--muted)] hover:bg-[var(--panel-raised)]'

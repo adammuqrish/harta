@@ -50,5 +50,16 @@ describe('compact layout', () => {
 
     expect(products).toContain('aria-pressed')
     expect(products).toContain('lg:grid-cols-3')
+    expect(products).toContain('min-h-11')
+  })
+
+  it('keeps all four plan cards inside the two-column grid', () => {
+    const plan = readFileSync(new URL('./pages/Plan.tsx', import.meta.url), 'utf8')
+    const grid = plan.match(/<div className="grid gap-4 lg:grid-cols-2">([\s\S]*?)\n      <\/div>/)?.[1] ?? ''
+
+    expect(grid).toContain('Semakan')
+    expect(grid).toContain('Kalkulator zakat')
+    expect(grid).toContain('Berapa lama duit tahan')
+    expect(grid).toContain('Matlamat')
   })
 })
