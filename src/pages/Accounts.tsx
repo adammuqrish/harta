@@ -165,14 +165,14 @@ export default function Accounts() {
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Contoh: ASB"
                 autoFocus
-                style={{ marginTop: 6 }}
+                style={{ marginTop: 8 }}
               />
             </Text>
 
             <Text as="label" size="1" color="gray">
               Kategori
               <Select.Root value={form.category} onValueChange={(v) => pickCategory(v as Category)}>
-                <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
+                <Select.Trigger style={{ marginTop: 8, width: '100%' }} />
                 <Select.Content>
                   {CATEGORIES.map((c) => (
                     <Select.Item key={c} value={c}>
@@ -189,7 +189,7 @@ export default function Accounts() {
                 value={form.bucket === '' ? 'none' : form.bucket}
                 onValueChange={(v) => setForm({ ...form, bucket: v === 'none' ? '' : (v as BucketId) })}
               >
-                <Select.Trigger style={{ marginTop: 6, width: '100%' }} />
+                <Select.Trigger style={{ marginTop: 8, width: '100%' }} />
                 <Select.Content>
                   <Select.Item value="none">Tiada bucket</Select.Item>
                   {BUCKETS.map((bucket) => (
@@ -243,7 +243,7 @@ export default function Accounts() {
                   value={openingBalance}
                   onChange={(e) => setOpeningBalance(e.target.value)}
                   placeholder="0.00"
-                  style={{ marginTop: 6 }}
+                  style={{ marginTop: 8 }}
                 />
               </Text>
             )}

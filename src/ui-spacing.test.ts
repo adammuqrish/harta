@@ -11,17 +11,21 @@ import Accounts from './pages/Accounts'
 import Plan from './pages/Plan'
 import App from './App'
 import FinShell from './components/FinShell'
+import QuickRecord from './components/QuickRecord'
 
 vi.mock('./data/store', async () => {
   const { EMPTY_DATA } = await import('./data/types')
   const now = new Date()
   const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const haul = new Date(now)
+  haul.setDate(haul.getDate() - 30)
+  const haulStart = `${haul.getFullYear()}-${String(haul.getMonth() + 1).padStart(2, '0')}-${String(haul.getDate()).padStart(2, '0')}`
 
   return {
     useHarta: () => ({
       data: {
         ...EMPTY_DATA,
-        settings: { ...EMPTY_DATA.settings, goldPerGram: 300, haulStart: '2026-01-01' },
+        settings: { ...EMPTY_DATA.settings, goldPerGram: 300, haulStart },
         accounts: [
           {
             id: 'account-1',
@@ -152,7 +156,11 @@ describe('ui spacing', () => {
     expect($('nav a[href="/settings"]').length).toBe(1)
     expect($('nav a[href="/lagi"]').length).toBe(0)
     expect($('nav').text()).not.toContain('Utilities')
-    expect($('header button[aria-label="Buka menu"]').length).toBe(1)
+    const menuButton = $('header button[aria-label="Buka menu"]')
+    expect(menuButton.length).toBe(1)
+    expect(menuButton.hasClass('min-h-11')).toBe(true)
+    expect(menuButton.hasClass('min-w-11')).toBe(true)
+    expect(menuButton.attr('aria-haspopup')).toBe('dialog')
   })
 
   it('removes the Lagi route', () => {
@@ -161,6 +169,14 @@ describe('ui spacing', () => {
     ))
 
     expect($('main h1').text()).not.toContain('Lagi')
+  })
+
+  it('spaces quick record labels from inputs by 8px', () => {
+    const $ = load(renderToStaticMarkup(createElement(QuickRecord, { open: true, onClose: vi.fn() })))
+
+    expect($('label input[type="number"]').hasClass('mt-2')).toBe(true)
+    expect($('label input:not([type])').hasClass('mt-2')).toBe(true)
+    expect($('label select').hasClass('mt-2')).toBe(true)
   })
 
   it('handles unknown routes without a router warning', () => {

@@ -62,8 +62,22 @@ input[type='month']::-webkit-calendar-picker-indicator {
   max-width: 360px;
 }
 
+.rt-TextFieldRoot:has(input[type='date']),
+.rt-TextFieldRoot:has(input[type='month']) {
+  max-width: 220px;
+}
+
+.rt-TextFieldRoot:has(input[type='number']),
 .rt-TextFieldInput[type='number'] {
   max-width: 180px;
+}
+
+.mobile-nav-drawer.rt-BaseDialogContent {
+  width: 240px !important;
+  max-width: 240px !important;
+  padding: 12px !important;
+  background: var(--panel) !important;
+  border-radius: 0 !important;
 }
 
 .money-blur .amt,

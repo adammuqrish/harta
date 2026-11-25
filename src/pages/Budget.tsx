@@ -124,13 +124,13 @@ export default function Budget() {
           <Card className="mb-3">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <label className="text-sm text-[var(--text)]">Nama bil
-                <TextField.Root value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-1" />
+                <TextField.Root value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-2" />
               </label>
               <label className="text-sm text-[var(--text)]">Jumlah (RM)
-                <TextField.Root type="number" min="0" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-1" />
+                <TextField.Root type="number" min="0" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-2" />
               </label>
               <label className="text-sm text-[var(--text)]">Hari bayar
-                <TextField.Root type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-1" />
+                <TextField.Root type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-2" />
               </label>
             </div>
             <div className="mt-4"><Button onClick={addBill} disabled={!billName.trim()}>Simpan bil</Button></div>

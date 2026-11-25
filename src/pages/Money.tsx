@@ -131,7 +131,7 @@ export default function Money() {
             <label className="text-sm text-[var(--text)]">
               Jenis
               <Select.Root value={kind} onValueChange={(v) => setKind(v as TransactionKind)}>
-                <Select.Trigger className="mt-1 w-full" />
+                <Select.Trigger className="mt-2 w-full" />
                 <Select.Content>
                   <Select.Item value="expense">Keluar (belanja)</Select.Item>
                   <Select.Item value="income">Masuk (duit diterima)</Select.Item>
@@ -145,7 +145,7 @@ export default function Money() {
                 value={accountId === '' ? 'none' : accountId}
                 onValueChange={(v) => setAccountId(v === 'none' ? '' : v)}
               >
-                <Select.Trigger className="mt-1 w-full" />
+                <Select.Trigger className="mt-2 w-full" />
                 <Select.Content>
                   <Select.Item value="none">Tiada akaun</Select.Item>
                   {spendable.map((account) => (
@@ -158,7 +158,7 @@ export default function Money() {
               <label className="text-sm text-[var(--text)]">
                 Ke akaun
                 <Select.Root value={toAccountId} onValueChange={setToAccountId}>
-                  <Select.Trigger className="mt-1 w-full" placeholder="Pilih akaun" />
+                  <Select.Trigger className="mt-2 w-full" placeholder="Pilih akaun" />
                   <Select.Content>
                     {spendable.filter((a) => a.id !== accountId).map((a) => (
                       <Select.Item key={a.id} value={a.id}>{a.name}</Select.Item>
@@ -169,18 +169,18 @@ export default function Money() {
             )}
             <label className="text-sm text-[var(--text)]">
               Jumlah (RM)
-              <TextField.Root type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="mt-1" />
+              <TextField.Root type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="mt-2" />
             </label>
             <label className="text-sm text-[var(--text)]">
               Tarikh
-              <TextField.Root type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1" />
+              <TextField.Root type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-2" />
             </label>
             {kind === 'expense' && (
               <>
                 <label className="text-sm text-[var(--text)]">
                   Kategori
                   <Select.Root value={category} onValueChange={setCategory}>
-                    <Select.Trigger className="mt-1 w-full" />
+                    <Select.Trigger className="mt-2 w-full" />
                     <Select.Content>
                       {EXPENSE_CATEGORIES.map((c) => <Select.Item key={c.id} value={c.id}>{c.name}</Select.Item>)}
                     </Select.Content>
@@ -189,7 +189,7 @@ export default function Money() {
                 <label className="text-sm text-[var(--text)]">
                   Pelepasan cukai (pilihan)
                   <Select.Root value={relief} onValueChange={setRelief}>
-                    <Select.Trigger className="mt-1 w-full" />
+                    <Select.Trigger className="mt-2 w-full" />
                     <Select.Content>
                       <Select.Item value="none">Tiada</Select.Item>
                       {RELIEFS.map((r) => <Select.Item key={r.id} value={r.id}>{r.name}</Select.Item>)}
@@ -200,7 +200,7 @@ export default function Money() {
             )}
             <label className="text-sm text-[var(--text)] md:col-span-2">
               Nota
-              <TextField.Root value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nasi lemak" className="mt-1" />
+              <TextField.Root value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nasi lemak" className="mt-2" />
             </label>
           </div>
           <div className="mt-4">

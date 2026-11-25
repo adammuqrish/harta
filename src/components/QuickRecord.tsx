@@ -75,17 +75,17 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
         <div className="space-y-3">
           <label className="block text-sm">
             Jumlah (RM)
-            <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-1 w-full rounded border border-[var(--line)] px-3 py-2" />
+            <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-2 w-full rounded border border-[var(--line)] px-3 py-2" />
           </label>
           {tab !== 'Investment' && (
             <label className="block text-sm">
               Nota
-              <input value={note} onChange={(e) => setNote(e.target.value)} className="mt-1 w-full rounded border border-[var(--line)] px-3 py-2" />
+              <input value={note} onChange={(e) => setNote(e.target.value)} className="mt-2 w-full rounded border border-[var(--line)] px-3 py-2" />
             </label>
           )}
           <label className="block text-sm">
             Akaun
-            <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="mt-1 w-full rounded border border-[var(--line)] px-3 py-2">
+            <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="mt-2 w-full rounded border border-[var(--line)] px-3 py-2">
               <option value="">Tanpa akaun</option>
               {data.accounts.filter((a) => a.archivedAt === null).map((a) => (
                 <option key={a.id} value={a.id}>{a.name}</option>
