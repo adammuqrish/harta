@@ -20,6 +20,7 @@ describe('input alignment', () => {
     const bucket = readFileSync(new URL('./pages/Bucket.tsx', import.meta.url), 'utf8')
 
     expect(bucket).toMatch(/<Button[^>]*min-h-11[^>]*>[\s\S]*?Tambah pot/)
+    expect(css()).toMatch(/\.rt-Button\.min-h-11\s*\{[^}]*min-height: var\(--control-height\)/)
   })
 
   it('widens the contribution input', () => {
@@ -27,6 +28,8 @@ describe('input alignment', () => {
 
     expect(update).toContain('contribution-input')
     expect(update).toContain('max-w-none')
+    expect(css()).toContain('.rt-TextFieldRoot:has(input[type=\'number\']):not(.contribution-input)')
+    expect(css()).not.toContain(".rt-TextFieldInput[type='number']")
     expect(css()).toMatch(/\.contribution-input input\s*\{[^}]*text-align: right/)
   })
 })

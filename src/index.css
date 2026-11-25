@@ -249,17 +249,20 @@ input[type='month']::-webkit-calendar-picker-indicator {
   max-width: var(--date-width);
 }
 
-.rt-TextFieldRoot:has(input[type='number']),
-.rt-TextFieldInput[type='number'] {
+.rt-TextFieldRoot:has(input[type='number']):not(.contribution-input) {
   max-width: 180px;
 }
 
-.contribution-input {
+.rt-TextFieldRoot.contribution-input {
   max-width: none;
 }
 
 .contribution-input input {
   text-align: right;
+}
+
+.rt-Button.min-h-11 {
+  min-height: var(--control-height);
 }
 
 .account-row-button {
