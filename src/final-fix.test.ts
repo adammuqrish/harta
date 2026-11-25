@@ -14,6 +14,8 @@ describe('final dark fixes', () => {
     expect(p).toContain('data-money')
     const b = readFileSync(new URL('./pages/Budget.tsx', import.meta.url), 'utf8')
     expect(b).toContain('data-money')
+    const u = readFileSync(new URL('./pages/Update.tsx', import.meta.url), 'utf8')
+    expect(u).toContain('data-money')
   })
 
   it('has readable topup button and dark tooltip', () => {
