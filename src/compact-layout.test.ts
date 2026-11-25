@@ -36,4 +36,12 @@ describe('compact layout', () => {
     expect(bucket).toContain('lg:grid-cols-2')
     expect(update).toContain('2xl:grid-cols-4')
   })
+
+  it('uses two-column grids in plan and settings', () => {
+    const plan = readFileSync(new URL('./pages/Plan.tsx', import.meta.url), 'utf8')
+    const settings = readFileSync(new URL('./pages/Settings.tsx', import.meta.url), 'utf8')
+
+    expect(plan).toContain('lg:grid-cols-2')
+    expect(settings).toContain('md:grid-cols-2')
+  })
 })

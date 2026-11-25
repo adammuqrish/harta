@@ -139,6 +139,7 @@ export default function Plan() {
         </Card>
       )}
 
+      <div className="grid gap-4 lg:grid-cols-2">
       <Card className="mb-4">
         <SectionLabel>Semakan</SectionLabel>
         {checkup(data, month, spend).map((finding) => (
@@ -206,6 +207,7 @@ export default function Plan() {
           </>
         )}
       </Card>
+      </div>
 
       <Card className="mb-4">
         <SectionLabel>Berapa lama duit tahan</SectionLabel>

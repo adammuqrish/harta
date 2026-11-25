@@ -79,6 +79,7 @@ export default function Settings() {
     <>
       <PageTitle title="Tetapan" note="Harga emas dan salinan data." />
 
+      <div className="grid gap-4 md:grid-cols-2 self-start">
       <Card className="mb-4">
         <Label>Harga emas</Label>
         {goldPerGram === null ? (
@@ -158,6 +159,7 @@ export default function Settings() {
             : 'belum pernah'}
         </Text>
       </Card>
+      </div>
 
       <AlertDialog.Root open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         <AlertDialog.Content maxWidth="440px">
