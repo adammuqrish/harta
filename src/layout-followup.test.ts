@@ -39,4 +39,12 @@ describe('layout follow-up', () => {
     expect(bucket).toContain('lg:row-span-2')
     expect(bucket).toContain('lg:row-start-2')
   })
+
+  it('stacks update account names and subtitles cleanly', () => {
+    const update = src('./pages/Update.tsx')
+
+    expect(update).toContain('flex min-w-0 flex-col gap-1')
+    expect(update).toContain('truncate')
+    expect(update).toContain('break-words')
+  })
 })

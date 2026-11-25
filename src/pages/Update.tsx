@@ -82,11 +82,11 @@ export default function Update() {
               <Card key={account.id}>
                 <div className="flex h-full flex-col justify-between gap-3">
                   <div className="balance-card-row flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <Text as="label" size="3" htmlFor={`balance-${account.id}`}>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <Text as="label" size="3" htmlFor={`balance-${account.id}`} className="block truncate">
                         {account.name}
                       </Text>
-                      <Text size="2" color="gray">
+                      <Text size="2" color="gray" className="block break-words">
                         {data.balances.some(
                           (b) => b.accountId === account.id && b.month <= prevMonth(month),
                         )
