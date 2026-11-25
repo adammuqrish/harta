@@ -44,4 +44,11 @@ describe('compact layout', () => {
     expect(plan).toContain('lg:grid-cols-2')
     expect(settings).toContain('md:grid-cols-2')
   })
+
+  it('shows product platforms as tabs in a three-column grid', () => {
+    const products = readFileSync(new URL('./pages/Products.tsx', import.meta.url), 'utf8')
+
+    expect(products).toContain('aria-pressed')
+    expect(products).toContain('lg:grid-cols-3')
+  })
 })

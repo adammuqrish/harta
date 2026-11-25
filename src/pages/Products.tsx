@@ -26,6 +26,7 @@ export default function Products() {
   const month = latestMonth(data)
   const [prices, setPrices] = useState<FundPrice[]>([])
   const [refreshing, setRefreshing] = useState(false)
+  const [activePlatform, setActivePlatform] = useState(PLATFORMS[0])
 
   async function loadPrices() {
     try {
@@ -69,12 +70,26 @@ export default function Products() {
         ialah sumber terakhir.
       </Text>
 
-      {PLATFORMS.map((platform) => (
-        <div key={platform}>
-          <div style={{ marginTop: 16, marginBottom: 8 }}>
-            <span className="text-sm font-medium text-[var(--muted)]">{platform}</span>
-          </div>
-          {PRODUCTS.filter((product) => product.platform === platform).map((product) => {
+      <div className="mb-3 flex flex-wrap gap-2">
+        {PLATFORMS.map((platform) => (
+          <button
+            key={platform}
+            type="button"
+            aria-pressed={platform === activePlatform}
+            onClick={() => setActivePlatform(platform)}
+            className={`rounded-[var(--radius-btn)] border px-3 py-2 text-xs ${
+              platform === activePlatform
+                ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
+                : 'border-[var(--line)] text-[var(--muted)] hover:bg-[var(--panel-raised)]'
+            }`}
+          >
+            {platform}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {PRODUCTS.filter((product) => product.platform === activePlatform).map((product) => {
             const account = product.accountId
               ? data.accounts.find((a) => a.id === product.accountId)
               : undefined
@@ -82,7 +97,7 @@ export default function Products() {
             const stale = price !== undefined && daysSince(price.date) > 4
 
             return (
-              <Card key={product.id} className="mb-2">
+              <Card key={product.id}>
                 <Flex justify="between" align="baseline" gap="2">
                   <Text size="3" weight="bold">
                     {product.name}
@@ -127,8 +142,7 @@ export default function Products() {
               </Card>
             )
           })}
-        </div>
-      ))}
+      </div>
     </>
   )
 }
