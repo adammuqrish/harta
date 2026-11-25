@@ -7,7 +7,7 @@ import { BUCKETS, allocatePots, bucketAccounts, bucketTotal } from '../lib/bucke
 import { formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
-import { PageTitle, Card } from '../components/ui'
+import { PageTitle, Card, Divider } from '../components/ui'
 
 export default function Bucket() {
   const { data, dispatch } = useHarta()
@@ -62,14 +62,15 @@ export default function Bucket() {
     <>
       <PageTitle title="Bucket" note={`Kumpulan wang untuk ${formatMonth(month)}.`} />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="flex flex-wrap gap-4">
       {BUCKETS.map((bucket) => {
         const accounts = bucketAccounts(data, bucket.id, month)
         const total = bucketTotal(data, bucket.id, month)
         const result = allocatePots(pots, total)
 
         return (
-          <Card key={bucket.id}>
+          <div key={bucket.id} className="w-full self-start lg:w-[calc(50%-0.5rem)]">
+          <Card>
             <Flex justify="between" align="center" mb="2" wrap="wrap" gap="2">
               <span className="text-sm font-medium text-[var(--muted)]">{bucket.label}</span>
               <Text size="3" weight="bold" className="num">
@@ -94,12 +95,7 @@ export default function Bucket() {
 
             {bucket.id === 'saving' && (
               <>
-                <div
-                  style={{
-                    borderTop: '1px solid var(--gray-a5)',
-                    margin: '12px 0',
-                  }}
-                />
+                <Divider />
 
                 {pots.length === 0 && (
                   <Text as="p" size="2" color="gray">
@@ -117,12 +113,12 @@ export default function Bucket() {
                     onDragStart={() => setDragId(row.pot.id)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => dropOn(row.pot.id)}
-                    style={{ cursor: 'grab' }}
+                    className="cursor-grab"
                   >
-                    <Text size="1" color="gray" style={{ width: 18, flex: 'none' }}>
+                    <Text size="1" color="gray" className="w-[18px] shrink-0">
                       {index + 1}
                     </Text>
-                    <Flex direction="column" style={{ flex: 1, minWidth: 0 }}>
+                    <Flex direction="column" className="min-w-0 flex-1">
                       <Text size="3">{row.pot.name}</Text>
           <span data-money className="text-xs">Baki {formatRM(row.balance)} · Tinggal {formatRM(row.remaining)}</span>
                       <TextField.Root
@@ -136,10 +132,10 @@ export default function Bucket() {
                         }
                         onBlur={() => saveTarget(row.pot.id)}
                         placeholder="Sasaran RM"
-                        style={{ marginTop: 6, width: 130 }}
+                        className="mt-2 w-[130px]"
                       />
                     </Flex>
-                    <Flex gap="1" align="center" style={{ flex: 'none', paddingRight: 4 }}>
+                    <Flex gap="1" align="center" className="shrink-0 pr-1">
                       <Button
                         className="min-h-8 min-w-8"
                         color="gray"
@@ -187,24 +183,19 @@ export default function Bucket() {
                   </Flex>
                 )}
 
-                <div
-                  style={{
-                    borderTop: '1px solid var(--gray-a5)',
-                    margin: '12px 0',
-                  }}
-                />
+                <Divider />
 
                 <Flex gap="2" wrap="wrap" align="end">
-                  <Text as="label" size="2" color="gray" style={{ flex: 1, minWidth: 140 }}>
+                  <Text as="label" size="2" color="gray" className="min-w-[140px] flex-1">
                     Pot baru
                     <TextField.Root
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Contoh: Wang haji"
-                      style={{ marginTop: 6 }}
+                      className="mt-2"
                     />
                   </Text>
-                  <Text as="label" size="2" color="gray" style={{ width: 130 }}>
+                  <Text as="label" size="2" color="gray" className="w-[130px]">
                     Sasaran (RM)
                     <TextField.Root
                       type="number"
@@ -212,7 +203,7 @@ export default function Bucket() {
                       value={target}
                       onChange={(e) => setTarget(e.target.value)}
                       placeholder="0.00"
-                      style={{ marginTop: 6 }}
+                      className="mt-2"
                     />
                   </Text>
                   <Button onClick={addPot} disabled={!name.trim()}>
@@ -225,6 +216,7 @@ export default function Bucket() {
               </>
             )}
           </Card>
+          </div>
         )
       })}
       </div>

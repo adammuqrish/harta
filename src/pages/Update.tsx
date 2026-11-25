@@ -77,30 +77,34 @@ export default function Update() {
           </Button>
         }
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {active.map((account) => (
-              <Card key={account.id} className="h-full">
-                <div className="flex h-full flex-col gap-3">
-                  <Text as="label" size="3" htmlFor={`balance-${account.id}`}>
-                    {account.name}
-                  </Text>
-                  <Text size="2" color="gray">
-                    {data.balances.some(
-                      (b) => b.accountId === account.id && b.month <= prevMonth(month),
-                    )
-                      ? <>Bulan lepas: <span data-money>{formatRM(accountValue(data, account, prevMonth(month)))}</span></>
-                      : 'Belum ada baki sebelum ini'}
-                  </Text>
-                  <TextField.Root
-                    id={`balance-${account.id}`}
-                    type="number"
-                    min="0"
-                    size="3"
-                    value={valueOf(account.id)}
-                    onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
-                    placeholder="Baki baru"
-                    style={{ width: '100%', textAlign: 'right', fontSize: '1.15rem' }}
-                  />
+              <Card key={account.id}>
+                <div className="flex h-full flex-col justify-between gap-3">
+                  <div className="balance-card-row flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <Text as="label" size="3" htmlFor={`balance-${account.id}`}>
+                        {account.name}
+                      </Text>
+                      <Text size="2" color="gray">
+                        {data.balances.some(
+                          (b) => b.accountId === account.id && b.month <= prevMonth(month),
+                        )
+                          ? <>Bulan lepas: <span data-money>{formatRM(accountValue(data, account, prevMonth(month)))}</span></>
+                          : 'Belum ada baki sebelum ini'}
+                      </Text>
+                    </div>
+                    <TextField.Root
+                      id={`balance-${account.id}`}
+                      type="number"
+                      min="0"
+                      size="2"
+                      value={valueOf(account.id)}
+                      onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
+                      placeholder="Baki baru"
+                      className="w-[140px] [&_input]:text-right"
+                    />
+                  </div>
                   {isPerformanceAccount(account) && (
                     <div className="flex flex-col gap-2">
                       <Text as="label" size="1" color="gray" htmlFor={`contribution-${account.id}`}>
@@ -114,7 +118,7 @@ export default function Update() {
                         value={contributionValueOf(account.id)}
                         onChange={(e) => setContributions({ ...contributions, [account.id]: e.target.value })}
                         placeholder="Contoh: 1,000"
-                        style={{ width: '100%', textAlign: 'right' }}
+                        className="w-full [&_input]:text-right"
                       />
                     </div>
                   )}

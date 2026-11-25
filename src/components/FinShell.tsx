@@ -223,9 +223,9 @@ export default function FinShell() {
               </Dialog.Content>
             </Dialog.Root>
             <span className="font-semibold">{pathname === '/' ? 'Dashboard' : 'Harta'}</span>
-            {month && <span className="rounded border border-[var(--line)] px-2 py-1 text-xs text-[var(--muted)]">{month}</span>}
+            {month && <span className="ui-badge border border-[var(--line)] text-[var(--muted)]">{month}</span>}
             <div className="ml-auto flex items-center gap-2">
-              <span data-money className="hidden rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs text-amber-300 md:inline-flex">
+              <span data-money className="ui-badge hidden border border-amber-500/30 bg-amber-500/10 text-amber-300 md:inline-flex">
                 Gold 999: <Money value={gold} />/g
               </span>
               <button

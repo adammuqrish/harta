@@ -6,6 +6,7 @@ import { parseAmount } from '../lib/amounts'
 import { dateOf, monthOf } from '../lib/months'
 import { lastUpdated } from '../lib/networth'
 import { formatRM } from '../lib/money'
+import { Button } from './ui'
 
 type Tab = 'Expense' | 'Income' | 'Investment'
 
@@ -57,17 +58,18 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60" onClick={onClose}>
-      <aside className="h-full w-full max-w-sm bg-[var(--panel)] p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/60">
+      <button type="button" aria-label="Tutup Quick Record" onClick={onClose} className="absolute inset-0" />
+      <aside role="dialog" aria-modal="true" aria-label="Quick Record" className="relative h-full w-full max-w-sm bg-[var(--panel)] p-4 shadow-xl sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Quick Record</h2>
-          <button type="button" onClick={onClose} aria-label="Tutup" className="rounded p-1 hover:bg-[var(--panel-raised)]">
+          <button type="button" onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 items-center justify-center rounded hover:bg-[var(--panel-raised)]">
             <X size={18} />
           </button>
         </div>
-        <div className="mb-4 flex gap-1">
+        <div className="mb-4 flex flex-wrap gap-2">
           {(['Expense', 'Income', 'Investment'] as Tab[]).map((t) => (
-            <button key={t} type="button" onClick={() => setTab(t)} className={`rounded px-3 py-1 text-sm ${tab === t ? 'bg-[var(--accent)]/10 text-[var(--accent)]' : 'text-slate-500'}`}>
+            <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={`ui-button ui-button-sm ${tab === t ? 'ui-button-primary' : 'ui-button-secondary'}`}>
               {t}
             </button>
           ))}
@@ -75,17 +77,17 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
         <div className="space-y-3">
           <label className="block text-sm">
             Jumlah (RM)
-            <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-2 w-full rounded border border-[var(--line)] px-3 py-2" />
+            <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]" />
           </label>
           {tab !== 'Investment' && (
             <label className="block text-sm">
               Nota
-              <input value={note} onChange={(e) => setNote(e.target.value)} className="mt-2 w-full rounded border border-[var(--line)] px-3 py-2" />
+              <input value={note} onChange={(e) => setNote(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]" />
             </label>
           )}
           <label className="block text-sm">
             Akaun
-            <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="mt-2 w-full rounded border border-[var(--line)] px-3 py-2">
+            <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]">
               <option value="">Tanpa akaun</option>
               {data.accounts.filter((a) => a.archivedAt === null).map((a) => (
                 <option key={a.id} value={a.id}>{a.name}</option>
@@ -93,13 +95,13 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
             </select>
           </label>
           {tab === 'Investment' && (
-            <p className="rounded bg-amber-500/10 p-2 text-xs text-amber-300">
+            <p className="rounded bg-amber-500/10 p-3 text-xs leading-5 text-amber-300">
               Ini menggantikan baki akaun bulan itu, bukan menambah. Semak sebelum simpan.
             </p>
           )}
-          <button type="button" onClick={save} className="w-full rounded bg-[var(--accent)] px-4 py-2 font-medium text-[#062E22] hover:brightness-110">
+          <Button onClick={save} className="w-full">
             Simpan <span data-money>{tab === 'Investment' ? formatRM(parseAmount(amount) ?? 0) : ''}</span>
-          </button>
+          </Button>
         </div>
       </aside>
     </div>

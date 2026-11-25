@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Badge, Select, TextField } from '@radix-ui/themes'
+import { Select, TextField } from '@radix-ui/themes'
 
 import { Link } from 'react-router-dom'
 import { Pencil, Plus, Search, X } from 'lucide-react'
@@ -11,7 +11,7 @@ import { dateOf, formatMonth, monthOf } from '../lib/months'
 import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 import { isBillTransaction } from '../lib/bills'
-import { Empty, Button, Money as MoneyValue, PageTitle, Card } from '../components/ui'
+import { Empty, Button, Money as MoneyValue, PageTitle, Card, Badge } from '../components/ui'
 import { filterTransactions } from '../lib/transaction-search'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
@@ -99,7 +99,7 @@ export default function Money() {
           </span>
         </div>
         {rate !== null && (
-          <Badge color={rate < 0 ? 'red' : 'green'} variant="soft" className="mt-3">
+          <Badge tone={rate < 0 ? 'danger' : 'success'} className="mt-3">
             {(rate * 100).toFixed(1)}% disimpan
           </Badge>
         )}
@@ -113,7 +113,7 @@ export default function Money() {
           className="w-[220px]"
         />
         <div className="ml-auto flex items-center gap-2">
-          <Link to="/bajet" className="inline-flex min-h-10 items-center rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel)] px-4 text-sm font-medium text-[var(--text)] hover:bg-[var(--panel-raised)]">
+          <Link to="/bajet" className="ui-button ui-button-secondary">
             Bajet &amp; bil
           </Link>
           <Button size="md" onClick={() => setOpen(!open)}>
@@ -209,14 +209,14 @@ export default function Money() {
         </Card>
       )}
 
-      <Card className="max-w-[760px]">
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-2">
-          <Search size={16} className="text-[var(--muted)]" />
+      <Card>
+        <div className="ui-search mb-3">
+          <Search size={16} className="shrink-0 text-[var(--muted)]" />
           <input
+            data-compact-input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nota, kategori, akaun atau jumlah"
-            className="max-w-[360px] w-full text-sm outline-none"
           />
         </div>
         {filtered.length === 0 ? (
@@ -227,22 +227,21 @@ export default function Money() {
               {filtered.map((transaction) => {
                 return (
                   <tr key={transaction.id} className="border-t border-[var(--line)]">
-                    <td className="py-3 pr-2">
+                    <td className="min-w-0 py-2 pr-2">
                       <Badge
-                        color={
+                        tone={
                           transaction.kind === 'income'
-                            ? 'green'
+                            ? 'success'
                             : transaction.kind === 'expense'
-                              ? 'red'
-                              : 'blue'
+                              ? 'danger'
+                              : 'info'
                         }
-                        variant="soft"
                       >
                         {KIND_LABEL[transaction.kind]}
                       </Badge>
                     </td>
-                    <td className="py-3">
-                      <div data-money className="font-medium">
+                    <td className="min-w-0 py-2">
+                      <div data-money className="truncate font-medium">
                         {transaction.note || (transaction.category ? CATEGORY_NAME[transaction.category] : '') || KIND_LABEL[transaction.kind]}
                       </div>
                       <div className="text-xs text-[var(--muted)]">
@@ -252,13 +251,13 @@ export default function Money() {
                           : nameOf(transaction.accountId)}
                       </div>
                     </td>
-                    <td className="py-3 text-right font-medium">
+                    <td className="whitespace-nowrap py-2 text-right font-medium">
                       <MoneyValue
                         value={transaction.kind === 'expense' ? -transaction.amount : transaction.amount}
                         className={transaction.kind === 'income' ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}
                       />
                     </td>
-                    <td className="py-3 pl-2">
+                    <td className="py-2 pl-2 text-right">
                       {!isBillTransaction(transaction.id) && (
                         <button
                           type="button"
@@ -273,7 +272,7 @@ export default function Money() {
                               duration: 15000,
                             })
                           }}
-                          className="rounded border border-[var(--line)] p-1 text-[var(--muted)] hover:bg-[var(--panel-raised)]"
+                          className="ui-icon-button hover:bg-[var(--panel-raised)]"
                         >
                           <X size={14} />
                         </button>

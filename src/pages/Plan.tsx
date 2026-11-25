@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Badge,
   Button,
   Flex,
   Heading,
@@ -22,7 +21,7 @@ import { checkup } from '../lib/checkup'
 import { performanceForMonth } from '../lib/performance'
 import SectionLabel from '../components/SectionLabel'
 import { Plus } from 'lucide-react'
-import { PageTitle, Card, Divider } from '../components/ui'
+import { PageTitle, Card, Divider, Badge } from '../components/ui'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -139,8 +138,8 @@ export default function Plan() {
         </Card>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-      <Card className="mb-4">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <Card>
         <SectionLabel>Semakan</SectionLabel>
         {checkup(data, month, spend).map((finding) => (
           <Flex key={finding.id} direction="column" mt="2">
@@ -161,7 +160,7 @@ export default function Plan() {
         </Text>
       </Card>
 
-      <Card className="mb-4">
+      <Card>
         <SectionLabel>Kalkulator zakat</SectionLabel>
         {nisabValue === null ? (
           <Text as="p" size="2" color="gray">
@@ -180,7 +179,7 @@ export default function Plan() {
             <Row label="Harta layak zakat" value={formatRM(base)} />
             <Row label="Kadar" value="2.5%" />
 
-            <Text as="label" size="1" color="gray" style={{ display: 'block', marginTop: 14 }}>
+            <Text as="label" size="1" color="gray" className="mt-4 block">
               Tarikh mula haul
               <TextField.Root
                 type="date"
@@ -191,7 +190,7 @@ export default function Plan() {
                     patch: { haulStart: e.target.value === '' ? null : e.target.value },
                   })
                 }
-                style={{ marginTop: 8 }}
+                className="mt-2"
               />
             </Text>
             {haul !== null && (
@@ -208,7 +207,7 @@ export default function Plan() {
         )}
       </Card>
 
-      <Card className="mb-4">
+      <Card>
         <SectionLabel>Berapa lama duit tahan</SectionLabel>
         <Heading size="5" className="num" mt="1">
           {months === null ? 'Isi belanja' : `${months.toFixed(1)} bulan`}
@@ -217,7 +216,7 @@ export default function Plan() {
           Duit boleh cair {formatRM(liquid)} dibahagi belanja bulanan.
         </Text>
 
-        <Text as="label" size="1" color="gray" style={{ display: 'block' }}>
+        <Text as="label" size="1" color="gray" className="block">
           Belanja bulanan
           <TextField.Root
             type="number"
@@ -226,7 +225,7 @@ export default function Plan() {
             value={spendDraft ?? (spend === 0 ? '' : String(spend))}
             onChange={(e) => setSpendDraft(e.target.value)}
             onBlur={saveSpend}
-            style={{ marginTop: 8 }}
+            className="mt-2"
           />
         </Text>
 
@@ -266,7 +265,7 @@ export default function Plan() {
                 value={goalName}
                 onChange={(e) => setGoalName(e.target.value)}
                 placeholder="RM 100,000"
-                style={{ marginTop: 8 }}
+                className="mt-2"
               />
             </Text>
             <Text as="label" size="1" color="gray">
@@ -277,7 +276,7 @@ export default function Plan() {
                 value={goalTarget}
                 onChange={(e) => setGoalTarget(e.target.value)}
                 placeholder="100000"
-                style={{ marginTop: 8 }}
+                className="mt-2"
               />
             </Text>
             <Text as="label" size="1" color="gray">
@@ -286,7 +285,7 @@ export default function Plan() {
                 type="date"
                 value={goalDate}
                 onChange={(e) => setGoalDate(e.target.value)}
-                style={{ marginTop: 8 }}
+                className="mt-2"
               />
             </Text>
             <Button onClick={addGoal} disabled={!goalName.trim()}>
@@ -335,7 +334,7 @@ export default function Plan() {
       </div>
 
       <Flex justify="center" mt="4">
-        <Badge color="gray" variant="soft">
+        <Badge tone="neutral">
           Bukan nasihat pelaburan
         </Badge>
       </Flex>

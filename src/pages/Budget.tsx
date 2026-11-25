@@ -75,7 +75,7 @@ export default function Budget() {
     <>
       <PageTitle title="Bajet & bil" note={`Had belanja dan bil tetap untuk ${formatMonth(month)}.`} />
       <div className="mb-4">
-        <TextField.Root type="month" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[190px]" />
+        <TextField.Root type="month" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[var(--date-width)]" />
       </div>
 
       <Card className="mb-4">
@@ -84,15 +84,15 @@ export default function Budget() {
           <span className="font-semibold"><Money value={total === 0 ? null : total} /></span>
         </div>
         <p className="text-sm text-[var(--muted)]" data-money>Dah belanja {formatRM(spent)}.</p>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
           {EXPENSE_CATEGORIES.map((c) => {
             const limit = effective.find((b) => b.category === c.id)?.amount ?? 0
             const used = byCategory[c.id] ?? 0
             return (
               <div key={c.id}>
-                <div className="mb-1 flex items-center gap-3">
-                  <span className="flex-1 text-sm">{c.name}</span>
-                  <span className="tabular-nums text-xs">
+                <div className="mb-1 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_7rem] items-center gap-3">
+                  <span className="truncate text-sm">{c.name}</span>
+                  <span className="whitespace-nowrap tabular-nums text-xs">
                     <Money value={used} />{limit > 0 ? ` / ${formatRM(limit)}` : ''}
                   </span>
                   <TextField.Root
@@ -112,7 +112,7 @@ export default function Budget() {
         </div>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
       <Section
         title="Bil bulan ini"
         action={
@@ -123,7 +123,7 @@ export default function Budget() {
       >
         {billOpen && (
           <Card className="mb-3">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <label className="text-sm text-[var(--text)]">Nama bil
                 <TextField.Root value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-2" />
               </label>
@@ -134,7 +134,7 @@ export default function Budget() {
                 <TextField.Root type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-2" />
               </label>
             </div>
-            <div className="mt-4"><Button onClick={addBill} disabled={!billName.trim()}>Simpan bil</Button></div>
+            <div className="mt-3"><Button onClick={addBill} disabled={!billName.trim()}>Simpan bil</Button></div>
           </Card>
         )}
 
@@ -145,7 +145,7 @@ export default function Budget() {
             data.bills.map((bill, index) => (
               <div key={bill.id}>
                 {index > 0 && <Divider />}
-                <div className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 hover:bg-[var(--panel-raised)]">
+                <div className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-[var(--panel-raised)]">
                   <label className="flex flex-1 items-center gap-2 text-sm">
                     <Checkbox
                       aria-label={`Tandakan ${bill.name} sudah dibayar`}
@@ -155,7 +155,7 @@ export default function Budget() {
                     {bill.name} <span className="text-xs text-[var(--muted)]">hari {bill.dueDay}</span>
                   </label>
                   <Money value={bill.amount} className={paidIds.has(bill.id) ? 'text-[var(--muted)]' : ''} />
-                  <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => dispatch({ type: 'removeBill', id: bill.id })} className="rounded border border-[var(--line)] p-1 text-[var(--muted)] hover:bg-[var(--panel-raised)]">
+                  <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => dispatch({ type: 'removeBill', id: bill.id })} className="ui-icon-button hover:bg-[var(--panel-raised)]">
                     <X size={14} />
                   </button>
                 </div>

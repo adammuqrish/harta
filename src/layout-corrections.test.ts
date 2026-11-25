@@ -1,0 +1,47 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+function src(path: string): string {
+  return readFileSync(new URL(path, import.meta.url), 'utf8')
+}
+
+describe('layout corrections', () => {
+  it('keeps search inputs compact while form inputs stay 44px', () => {
+    expect(src('./index.css')).toContain('data-compact-input')
+    expect(src('./pages/Money.tsx')).toContain('data-compact-input')
+    expect(src('./pages/Dashboard.tsx')).toContain('data-compact-input')
+  })
+
+  it('uses a dynamic transaction area and fixed budget columns', () => {
+    expect(src('./pages/Money.tsx')).not.toContain('max-w-[760px]')
+    expect(src('./pages/Budget.tsx')).toContain('grid-cols-[minmax(0,1fr)_auto_7rem]')
+  })
+
+  it('uses wrapping cards for account and bucket cards', () => {
+    expect(src('./pages/Accounts.tsx')).toContain('flex flex-wrap gap-4')
+    expect(src('./pages/Accounts.tsx')).toContain('self-start')
+    expect(src('./pages/Bucket.tsx')).toContain('flex flex-wrap gap-4')
+    expect(src('./pages/Bucket.tsx')).toContain('self-start')
+  })
+
+  it('centres input text with dark native controls', () => {
+    const css = src('./index.css')
+
+    expect(css).toContain('color-scheme: dark')
+    expect(css).toContain('height: var(--control-height)')
+    expect(css).toContain('padding: 0 var(--control-padding-x)')
+  })
+
+  it('prevents stretched cards and tight tab rows', () => {
+    expect(src('./pages/Accounts.tsx')).toContain('self-start')
+    expect(src('./pages/Bucket.tsx')).toContain('self-start')
+    expect(src('./pages/Plan.tsx')).toContain('items-start')
+    expect(src('./pages/Settings.tsx')).toContain('items-start')
+    expect(src('./pages/Products.tsx')).toContain('mt-3 flex flex-wrap gap-2')
+  })
+
+  it('puts update inputs on the right of each card', () => {
+    expect(src('./pages/Update.tsx')).toContain('balance-card-row')
+    expect(src('./pages/Update.tsx')).toContain('justify-between')
+  })
+})

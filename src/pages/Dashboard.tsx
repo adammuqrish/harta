@@ -8,7 +8,7 @@ import { accountValue, firstMonth, lastUpdated, networthSeries } from '../lib/ne
 import { lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { EXPENSE_CATEGORIES } from '../data/labels'
-import { Screen } from '../components/ui'
+import { Card, Screen } from '../components/ui'
 
 type Range = '1M' | '6M' | 'YTD' | 'ALL'
 
@@ -64,8 +64,8 @@ export default function Dashboard() {
   return (
     <Screen>
     <div className="space-y-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Card
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
           title="Total Net Worth"
           value={emptyText(kpis.netWorth)}
           tone={kpis.netWorth < 0 ? 'bad' : 'good'}
@@ -77,9 +77,9 @@ export default function Dashboard() {
                 : `${kpis.netChange >= 0 ? '+' : ''}${formatRM(kpis.netChange)} dari bulan lepas`
           }
         />
-        <Card title="Monthly Cash Flow" value={emptyText(kpis.income - kpis.spent)} tone={kpis.income - kpis.spent < 0 ? 'bad' : 'good'} note={`Masuk ${formatRM(kpis.income)} · Keluar ${formatRM(kpis.spent)}`} />
-        <Card title="Investment Value" value={emptyText(kpis.investmentValue)} tone="neutral" note={kpis.roi === null ? 'Belum ada ROI' : `ROI ${(kpis.roi * 100).toFixed(1)}%`} />
-        <Card
+        <KpiCard title="Monthly Cash Flow" value={emptyText(kpis.income - kpis.spent)} tone={kpis.income - kpis.spent < 0 ? 'bad' : 'good'} note={`Masuk ${formatRM(kpis.income)} · Keluar ${formatRM(kpis.spent)}`} />
+        <KpiCard title="Investment Value" value={emptyText(kpis.investmentValue)} tone="neutral" note={kpis.roi === null ? 'Belum ada ROI' : `ROI ${(kpis.roi * 100).toFixed(1)}%`} />
+        <KpiCard
           title="Safe-to-Spend / day"
           value={kpis.safeToSpend === null ? 'Belum ada bajet' : formatRM(kpis.safeToSpend)}
           tone={kpis.safeToSpend === null ? 'warn' : 'neutral'}
@@ -87,8 +87,8 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[65fr_35fr]">
-        <section className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[65fr_35fr]">
+        <Card>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold">Portfolio &amp; Net Worth Growth</h2>
             <div className="flex gap-1">
@@ -113,9 +113,9 @@ export default function Dashboard() {
               </ResponsiveContainer>
             </div>
           )}
-        </section>
+        </Card>
 
-        <section className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
+        <Card>
           <h2 className="mb-3 text-sm font-semibold">Monthly Budget &amp; Categories</h2>
           {categories.length === 0 ? (
             <p className="text-sm text-[var(--muted)]">Belum ada bajet atau belanja bulan ini</p>
@@ -136,11 +136,11 @@ export default function Dashboard() {
               ))}
             </div>
           )}
-        </section>
+        </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[40fr_60fr]">
-        <section className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[40fr_60fr]">
+        <Card>
           <h2 className="mb-3 text-sm font-semibold">Financial Goals</h2>
           {data.goals.length === 0 ? (
             <p className="text-sm text-[var(--muted)]">Belum ada matlamat</p>
@@ -162,14 +162,14 @@ export default function Dashboard() {
                     </button>
                     {topupGoal === g.id && (
                       <div className="mt-2 flex gap-2">
-                        <select value={topupAccount} onChange={(e) => setTopupAccount(e.target.value)} className="min-w-0 flex-1 rounded border border-[var(--line)] px-2 py-1 text-xs">
+                        <select value={topupAccount} onChange={(e) => setTopupAccount(e.target.value)} className="ui-control ui-control-sm min-w-0 flex-1 border border-[var(--line)] bg-[var(--panel)]">
                           <option value="">Pilih akaun</option>
                           {data.accounts.filter((a) => a.archivedAt === null).map((a) => (
                             <option key={a.id} value={a.id}>{a.name} · {formatRM(accountValue(data, a, month))}</option>
                           ))}
                         </select>
-                        <input type="number" min="0" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} placeholder="Baki baru" className="w-24 rounded border border-[var(--line)] px-2 py-1 text-xs" />
-                        <button type="button" onClick={saveTopup} className="rounded bg-[var(--accent)] px-2 py-1 text-xs text-[#062E22]">Simpan</button>
+                        <input type="number" min="0" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} placeholder="Baki baru" className="ui-control ui-control-sm w-24 border border-[var(--line)] bg-[var(--panel)]" />
+                        <button type="button" onClick={saveTopup} className="ui-button ui-button-sm ui-button-primary">Simpan</button>
                       </div>
                     )}
                   </div>
@@ -177,14 +177,14 @@ export default function Dashboard() {
               })}
             </div>
           )}
-        </section>
+        </Card>
 
-        <section className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
+        <Card>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold">Recent Transactions</h2>
-            <div className="flex items-center gap-1 rounded border border-[var(--line)] px-2 py-1">
-              <Search size={12} />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari" className="w-28 text-xs outline-none" />
+            <div className="ui-search">
+              <Search size={14} />
+              <input data-compact-input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari" />
             </div>
           </div>
           {transactions.length === 0 ? (
@@ -194,8 +194,8 @@ export default function Dashboard() {
               <tbody>
                 {transactions.map((t) => (
                   <tr key={t.id} className="border-t border-[var(--line)]">
-                    <td className="py-2">
-                      <div className="font-medium">{t.note || t.category || t.kind}</div>
+                    <td className="min-w-0 py-2">
+                      <div className="truncate font-medium">{t.note || t.category || t.kind}</div>
                       <div className="text-xs text-[var(--muted)]">{t.date}</div>
                     </td>
                     <td className="py-2 text-xs text-[var(--muted)]">{t.kind}</td>
@@ -207,18 +207,18 @@ export default function Dashboard() {
               </tbody>
             </table>
           )}
-        </section>
+        </Card>
       </div>
     </div>
     </Screen>
   )
 }
 
-function Card({ title, value, tone, note }: { title: string; value: string; tone: 'good' | 'bad' | 'warn' | 'neutral'; note?: string }) {
+function KpiCard({ title, value, tone, note }: { title: string; value: string; tone: 'good' | 'bad' | 'warn' | 'neutral'; note?: string }) {
   const Icon = tone === 'good' ? TrendingUp : tone === 'bad' ? ArrowDownRight : tone === 'warn' ? ShieldCheck : Coins
   const color = tone === 'good' ? 'text-[var(--accent)]' : tone === 'bad' ? 'text-[var(--danger)]' : tone === 'warn' ? 'text-[var(--warning)]' : 'text-[var(--text)]'
   return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4 transition hover:shadow-md">
+    <div className="ui-card border border-[var(--line)] bg-[var(--panel)] p-4 transition hover:shadow-md">
       <div className="mb-2 flex items-center justify-between text-xs text-[var(--muted)]">
         <span>{title}</span>
         <Icon size={16} className={color} />

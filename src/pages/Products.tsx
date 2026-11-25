@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Badge, Flex, Link as RadixLink, Text } from '@radix-ui/themes'
+import { Flex, Link as RadixLink, Text } from '@radix-ui/themes'
 import { RefreshCw } from 'lucide-react'
 import { KIND_LABEL, PLATFORMS, PRODUCTS } from '../data/products'
 import { API_BASE, useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatRM } from '../lib/money'
-import { Card, PageTitle, Button } from '../components/ui'
+import { Card, PageTitle, Button, Badge } from '../components/ui'
 
 interface FundPrice {
   code: string
@@ -70,25 +70,21 @@ export default function Products() {
         ialah sumber terakhir.
       </Text>
 
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         {PLATFORMS.map((platform) => (
           <button
             key={platform}
             type="button"
             aria-pressed={platform === activePlatform}
             onClick={() => setActivePlatform(platform)}
-            className={`min-h-11 rounded-[var(--radius-btn)] border px-3 text-xs ${
-              platform === activePlatform
-                ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
-                : 'border-[var(--line)] text-[var(--muted)] hover:bg-[var(--panel-raised)]'
-            }`}
+            className={`ui-button ${platform === activePlatform ? 'ui-button-primary' : 'ui-button-secondary'}`}
           >
             {platform}
           </button>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-3 grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
         {PRODUCTS.filter((product) => product.platform === activePlatform).map((product) => {
             const account = product.accountId
               ? data.accounts.find((a) => a.id === product.accountId)
@@ -99,10 +95,10 @@ export default function Products() {
             return (
               <Card key={product.id}>
                 <Flex justify="between" align="baseline" gap="2">
-                  <Text size="3" weight="bold">
+                  <Text size="3" weight="bold" className="min-w-0 break-words">
                     {product.name}
                   </Text>
-                  <Badge color="gray" variant="soft">
+                  <Badge tone="neutral">
                     {KIND_LABEL[product.kind]}
                   </Badge>
                 </Flex>
@@ -133,10 +129,10 @@ export default function Products() {
                   </Text>
                 )}
 
-                <Text as="p" size="2" color="gray">
+                <Text as="p" size="2" color="gray" m="0" className="break-words">
                   {product.note}
                 </Text>
-                <RadixLink href={product.source} target="_blank" rel="noreferrer" size="2">
+                <RadixLink href={product.source} target="_blank" rel="noreferrer" size="2" className="inline-flex min-h-8 items-center">
                   Sumber rasmi
                 </RadixLink>
               </Card>

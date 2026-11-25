@@ -3,7 +3,7 @@ import { Area, AreaChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 
-// SVG presentation attributes cannot read css variables, so the Aero blue is written out
+// SVG presentation attributes cannot read CSS variables, so the accent is written out
 const LINE = '#34D399'
 const FILL = 'rgba(52, 211, 153, 0.18)'
 const HEIGHT = 90
@@ -26,7 +26,7 @@ export default function NetworthChart({ months, values }: { months: string[]; va
   const data = months.map((month, index) => ({ month, value: values[index] }))
 
   return (
-    <div ref={box} style={{ height: HEIGHT, width: '100%', marginTop: 12 }}>
+    <div ref={box} className="mt-3 w-full" style={{ height: HEIGHT }}>
       {width > 0 && (
         <AreaChart width={width} height={HEIGHT} data={data} margin={{ top: 6, right: 0, bottom: 0, left: 0 }}>
           <XAxis dataKey="month" hide />

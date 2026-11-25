@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertDialog, Button, Flex, Heading, Text } from '@radix-ui/themes'
+import { AlertDialog, Button as RadixButton, Flex, Heading, Text } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import type { HartaData } from '../data/types'
 import { downloadJson, downloadText, parseImport } from '../lib/backup'
@@ -7,7 +7,7 @@ import { fetchGold, isStale } from '../lib/gold'
 import { balancesCsv } from '../lib/csv'
 import { dateOf } from '../lib/months'
 import { Download } from 'lucide-react'
-import { PageTitle, Card } from '../components/ui'
+import { PageTitle, Card, Button } from '../components/ui'
 
 function Label({ children }: { children: string }) {
   return (
@@ -79,8 +79,8 @@ export default function Settings() {
     <>
       <PageTitle title="Tetapan" note="Harga emas dan salinan data." />
 
-      <div className="grid gap-4 md:grid-cols-2 self-start">
-      <Card className="mb-4">
+      <div className="grid items-start gap-4 md:grid-cols-2">
+      <Card>
         <Label>Harga emas</Label>
         {goldPerGram === null ? (
           <Text as="p" size="2" color="gray">
@@ -101,7 +101,7 @@ export default function Settings() {
             </Text>
           </>
         )}
-        <Button variant="soft" onClick={refreshGold} disabled={busy}>
+        <Button tone="secondary" onClick={refreshGold} disabled={busy}>
           {busy ? 'Mengambil...' : 'Ambil semula'}
         </Button>
         {goldError && (
@@ -123,24 +123,22 @@ export default function Settings() {
               Eksport JSON
             </Flex>
           </Button>
-          <Button variant="soft" onClick={exportCsv}>
+          <Button tone="secondary" onClick={exportCsv}>
             Eksport CSV
           </Button>
-          <Button variant="soft" asChild>
-            <label style={{ cursor: 'pointer' }}>
-              Import fail
-              <input
-                type="file"
-                accept=".json,application/json"
-                style={{ display: 'none' }}
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  if (file) void importData(file)
-                  e.target.value = ''
-                }}
-              />
-            </label>
-          </Button>
+          <label className="ui-button ui-button-secondary cursor-pointer">
+            Import fail
+            <input
+              type="file"
+              accept=".json,application/json"
+              className="sr-only"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) void importData(file)
+                e.target.value = ''
+              }}
+            />
+          </label>
         </Flex>
         {notice && (
           <Text as="p" size="2" color="jade">
@@ -170,14 +168,14 @@ export default function Settings() {
           </AlertDialog.Description>
           <Flex gap="3" mt="4" justify="end">
             <AlertDialog.Cancel>
-              <Button variant="soft" color="gray">
+              <RadixButton variant="soft" color="gray">
                 Batal
-              </Button>
+              </RadixButton>
             </AlertDialog.Cancel>
             <AlertDialog.Action>
-              <Button color="red" onClick={applyImport}>
+              <RadixButton color="red" onClick={applyImport}>
                 Ganti data
-              </Button>
+              </RadixButton>
             </AlertDialog.Action>
           </Flex>
         </AlertDialog.Content>

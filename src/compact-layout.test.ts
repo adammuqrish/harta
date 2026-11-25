@@ -5,9 +5,8 @@ describe('compact layout', () => {
   it('gives every input readable horizontal padding and a 44px target', () => {
     const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
 
-    expect(css).toContain('padding-left: 12px')
-    expect(css).toContain('padding-right: 12px')
-    expect(css).toContain('min-height: 44px')
+    expect(css).toContain('padding: 0 var(--control-padding-x)')
+    expect(css).toContain('min-height: var(--control-height)')
   })
 
   it('uses tighter dashboard spacing and a shorter chart', () => {
@@ -22,7 +21,6 @@ describe('compact layout', () => {
     const budget = readFileSync(new URL('./pages/Budget.tsx', import.meta.url), 'utf8')
     const money = readFileSync(new URL('./pages/Money.tsx', import.meta.url), 'utf8')
 
-    expect(budget).toContain('md:grid-cols-2')
     expect(budget).toContain('lg:grid-cols-2')
     expect(money).toContain('gap-3')
   })
@@ -32,8 +30,8 @@ describe('compact layout', () => {
     const bucket = readFileSync(new URL('./pages/Bucket.tsx', import.meta.url), 'utf8')
     const update = readFileSync(new URL('./pages/Update.tsx', import.meta.url), 'utf8')
 
-    expect(accounts).toContain('xl:grid-cols-3')
-    expect(bucket).toContain('lg:grid-cols-2')
+    expect(accounts).toContain('flex flex-wrap gap-4')
+    expect(bucket).toContain('flex flex-wrap gap-4')
     expect(update).toContain('2xl:grid-cols-4')
   })
 
@@ -50,12 +48,12 @@ describe('compact layout', () => {
 
     expect(products).toContain('aria-pressed')
     expect(products).toContain('lg:grid-cols-3')
-    expect(products).toContain('min-h-11')
+    expect(products).toContain('ui-button')
   })
 
   it('keeps all four plan cards inside the two-column grid', () => {
     const plan = readFileSync(new URL('./pages/Plan.tsx', import.meta.url), 'utf8')
-    const grid = plan.match(/<div className="grid gap-4 lg:grid-cols-2">([\s\S]*?)\n      <\/div>/)?.[1] ?? ''
+    const grid = plan.match(/<div className="grid items-start gap-4 lg:grid-cols-2">([\s\S]*?)\n      <\/div>/)?.[1] ?? ''
 
     expect(grid).toContain('Semakan')
     expect(grid).toContain('Kalkulator zakat')

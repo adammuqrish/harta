@@ -7,7 +7,7 @@ export default function BackupBanner() {
   if (!shouldWarnBackup(data.settings.lastExportAt, new Date())) return null
 
   return (
-    <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+    <div className="mb-3 rounded-[var(--radius-btn)] border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
       Sudah lama tak buat salinan data.{' '}
       <Link to="/settings" className="font-medium underline">
         Buat salinan

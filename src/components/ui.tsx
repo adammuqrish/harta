@@ -8,7 +8,7 @@ export function Screen({ children }: { children: ReactNode }) {
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <section
-      className={`rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--panel)] p-4 shadow-sm ${className}`}
+      className={`ui-card border border-[var(--line)] bg-[var(--panel)] p-4 shadow-sm ${className}`}
     >
       {children}
     </section>
@@ -41,20 +41,20 @@ export function Button({
   ariaLabel?: string
   className?: string
 }) {
-  const sizeClass = size === 'sm' ? 'min-h-8 px-3 text-xs' : size === 'lg' ? 'min-h-11 px-5 text-sm' : 'min-h-10 px-4 text-sm'
+  const sizeClass = size === 'sm' ? 'ui-button-sm' : ''
   const toneClass =
     tone === 'primary'
-      ? 'bg-[var(--accent)] text-[#062E22] hover:brightness-110'
+      ? 'ui-button-primary'
       : tone === 'danger'
-        ? 'border border-[var(--danger)] text-[var(--danger)] hover:bg-[var(--panel-raised)]'
-        : 'border border-[var(--line)] text-[var(--text)] hover:bg-[var(--panel-raised)]'
+        ? 'ui-button-danger'
+        : 'ui-button-secondary'
   return (
     <button
       type="button"
       aria-label={ariaLabel}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-[var(--radius-btn)] font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${sizeClass} ${toneClass} ${className}`}
+      className={`ui-button transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 ${sizeClass} ${toneClass} ${className}`}
     >
       {children}
     </button>
@@ -64,9 +64,11 @@ export function Button({
 export function Badge({
   children,
   tone = 'neutral',
+  className = '',
 }: {
   children: ReactNode
   tone?: 'success' | 'danger' | 'warning' | 'info' | 'neutral'
+  className?: string
 }) {
   const toneClass =
     tone === 'success'
@@ -78,7 +80,7 @@ export function Badge({
           : tone === 'info'
             ? 'bg-blue-500/15 text-blue-300'
             : 'bg-white/5 text-[var(--muted)]'
-  return <span className={`inline-flex rounded px-2 py-1 text-xs font-medium ${toneClass}`}>{children}</span>
+  return <span className={`ui-badge ${toneClass} ${className}`}>{children}</span>
 }
 
 export function Money({ value, className = '' }: { value: number | null | undefined; className?: string }) {

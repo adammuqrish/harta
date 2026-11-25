@@ -165,14 +165,14 @@ export default function Accounts() {
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Contoh: ASB"
                 autoFocus
-                style={{ marginTop: 8 }}
+                className="mt-2"
               />
             </Text>
 
             <Text as="label" size="1" color="gray">
               Kategori
               <Select.Root value={form.category} onValueChange={(v) => pickCategory(v as Category)}>
-                <Select.Trigger style={{ marginTop: 8, width: '100%' }} />
+                <Select.Trigger className="mt-2 w-full" />
                 <Select.Content>
                   {CATEGORIES.map((c) => (
                     <Select.Item key={c} value={c}>
@@ -189,7 +189,7 @@ export default function Accounts() {
                 value={form.bucket === '' ? 'none' : form.bucket}
                 onValueChange={(v) => setForm({ ...form, bucket: v === 'none' ? '' : (v as BucketId) })}
               >
-                <Select.Trigger style={{ marginTop: 8, width: '100%' }} />
+                <Select.Trigger className="mt-2 w-full" />
                 <Select.Content>
                   <Select.Item value="none">Tiada bucket</Select.Item>
                   {BUCKETS.map((bucket) => (
@@ -243,7 +243,7 @@ export default function Accounts() {
                   value={openingBalance}
                   onChange={(e) => setOpeningBalance(e.target.value)}
                   placeholder="0.00"
-                  style={{ marginTop: 8 }}
+                  className="mt-2"
                 />
               </Text>
             )}
@@ -294,12 +294,12 @@ export default function Accounts() {
           </Card>
         )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="flex flex-wrap gap-4">
         {CATEGORIES.map((category) => {
           const accounts = active.filter((a) => a.category === category)
           if (accounts.length === 0) return null
           return (
-            <div key={category}>
+            <div key={category} className="w-full self-start md:w-[calc(50%-0.5rem)] xl:w-[calc(33.333%-0.667rem)]">
               <div className="mb-2 px-4 text-sm font-medium text-[var(--muted)]">
                 {CATEGORY_LABEL[category]}
               </div>
@@ -312,16 +312,10 @@ export default function Accounts() {
                         variant="ghost"
                         color="gray"
                         onClick={() => edit(account)}
-                        style={{
-                          width: '100%',
-                          justifyContent: 'space-between',
-                          height: 'auto',
-                          padding: '12px 0',
-                          color: 'var(--gray-12)',
-                        }}
+                        className="ui-button ui-button-secondary w-full justify-between px-2"
                       >
-                        <Text size="3">{account.name}</Text>
-                        <Text size="3" className="amt">
+                        <Text size="3" className="min-w-0 truncate">{account.name}</Text>
+                        <Text size="3" className="amt whitespace-nowrap">
                           {formatRM(accountValue(data, account, month))}
                         </Text>
                       </Button>
@@ -370,7 +364,7 @@ export default function Accounts() {
 
       {archived.length > 0 && (
         <>
-          <div style={{ marginTop: 16, marginBottom: 8 }}>
+          <div className="mb-2 mt-4">
             <span className="text-sm font-medium text-[var(--muted)]">Diarkib</span>
           </div>
           {archived.map((account) => (

@@ -6,7 +6,7 @@ describe('final dark fixes', () => {
     const c = readFileSync(new URL('./components/QuickRecord.tsx', import.meta.url), 'utf8')
     expect(c).toContain('bg-[var(--panel)]')
     expect(c).not.toContain('bg-white')
-    expect(c).toContain('text-[#062E22]')
+    expect(c).toContain('ui-button-primary')
   })
 
   it('blurs mixed money lines', () => {
@@ -20,7 +20,7 @@ describe('final dark fixes', () => {
 
   it('has readable topup button and dark tooltip', () => {
     const d = readFileSync(new URL('./pages/Dashboard.tsx', import.meta.url), 'utf8')
-    expect(d).toContain('text-[#062E22]')
+    expect(d).toContain('ui-button-primary')
     const chart = readFileSync(new URL('./components/NetworthChart.tsx', import.meta.url), 'utf8')
     expect(chart).toContain('var(--panel)')
   })

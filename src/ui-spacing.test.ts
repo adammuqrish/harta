@@ -97,7 +97,7 @@ describe('ui spacing', () => {
 
     expect(billHeading.length).toBe(1)
     expect(billHeading.parent().next('section').length).toBe(1)
-    expect(billHeading.parent().find('button').hasClass('min-h-8')).toBe(true)
+    expect(billHeading.parent().find('button').hasClass('ui-button-sm')).toBe(true)
     expect(reliefHeading.length).toBe(1)
     expect(reliefHeading.parent().next('section').length).toBe(1)
   })
@@ -110,7 +110,7 @@ describe('ui spacing', () => {
 
     expect($('body').text()).toContain('Nasi lemak')
     expect($('table').length).toBe(1)
-    expect($('table').closest('section').hasClass('max-w-[760px]')).toBe(true)
+    expect($('table').closest('section').hasClass('max-w-[760px]')).toBe(false)
   })
 
   it('moves the update save action to the section header', () => {
@@ -142,7 +142,7 @@ describe('ui spacing', () => {
     const helper = $('p').filter((_, element) => $(element).text().includes('Haul belum cukup'))
 
     expect(dateInput.length).toBe(1)
-    expect(dateInput.closest('.rt-TextFieldRoot').attr('style')).toMatch(/margin-top:\s*8px/)
+    expect(dateInput.closest('.rt-TextFieldRoot').hasClass('mt-2')).toBe(true)
     expect(helper.length).toBe(1)
     expect(helper.hasClass('mt-2')).toBe(true)
   })
