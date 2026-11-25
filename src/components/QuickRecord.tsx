@@ -67,25 +67,26 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
       onClick={(event) => {
         if (isOutsideRect(event, event.currentTarget.getBoundingClientRect())) onClose()
       }}
-      className="fixed inset-y-0 right-0 left-auto m-0 h-full w-full max-w-sm overflow-y-auto border-0 border-l border-[var(--line)] bg-[var(--panel)] p-4 text-[var(--text)] shadow-xl backdrop:bg-black/60 sm:p-5"
+      className="fixed inset-y-0 right-0 left-auto m-0 flex h-[100dvh] max-h-[100dvh] w-full max-w-sm flex-col overflow-hidden border-0 border-l border-[var(--line)] bg-[var(--panel)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--text)] shadow-xl backdrop:bg-black/60 sm:p-5 sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
     >
       <p id="quick-record-description" className="sr-only">
         Rekod pantas untuk transaksi atau baki pelaburan.
       </p>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex shrink-0 items-center justify-between">
         <h2 id="quick-record-title" className="text-lg font-semibold">Quick Record</h2>
         <button type="button" onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 items-center justify-center rounded hover:bg-[var(--panel-raised)]">
           <X size={18} />
         </button>
       </div>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-4 flex shrink-0 flex-wrap gap-2">
         {(['Expense', 'Income', 'Investment'] as Tab[]).map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={`ui-button ui-button-sm ${tab === t ? 'ui-button-primary' : 'ui-button-secondary'}`}>
             {t}
           </button>
         ))}
       </div>
-      <div className="space-y-3">
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        <div className="space-y-3">
         <label className="block text-sm">
           Jumlah (RM)
           <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]" />
@@ -110,6 +111,9 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
             Ini menggantikan baki akaun bulan itu, bukan menambah. Semak sebelum simpan.
           </p>
         )}
+        </div>
+      </div>
+      <div className="quick-record-footer mt-3 shrink-0 border-t border-[var(--line)] pt-3">
         <Button onClick={save} className="w-full">
           Simpan <span data-money>{tab === 'Investment' ? formatRM(parseAmount(amount) ?? 0) : ''}</span>
         </Button>

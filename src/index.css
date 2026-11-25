@@ -192,6 +192,15 @@ textarea:not(.ui-control-sm) {
   line-height: var(--control-line-height);
 }
 
+.rt-TextFieldRoot:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.rt-TextFieldRoot:has(input:focus-visible) input {
+  outline: none;
+}
+
 .rt-TextFieldInput {
   width: 100%;
   min-width: 0;

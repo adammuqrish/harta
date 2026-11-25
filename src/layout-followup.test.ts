@@ -1,0 +1,24 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+function src(path: string): string {
+  return readFileSync(new URL(path, import.meta.url), 'utf8')
+}
+
+describe('layout follow-up', () => {
+  it('keeps Quick Record inside the viewport with a fixed footer', () => {
+    const quick = src('./components/QuickRecord.tsx')
+
+    expect(quick).toContain('h-[100dvh]')
+    expect(quick).toContain('max-h-[100dvh]')
+    expect(quick).toContain('quick-record-footer')
+    expect(quick).toContain('min-h-0 flex-1 overflow-y-auto')
+  })
+
+  it('uses one focus ring around Radix inputs', () => {
+    const css = src('./index.css')
+
+    expect(css).toContain('.rt-TextFieldRoot:focus-within')
+    expect(css).toContain('.rt-TextFieldRoot:has(input:focus-visible) input')
+  })
+})
