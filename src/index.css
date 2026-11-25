@@ -58,7 +58,7 @@ input[type='date'],
 input[type='month'] {
   position: relative;
   max-width: 220px;
-  padding-right: 40px;
+  padding-right: 40px !important;
 }
 
 input[type='date']::-webkit-calendar-picker-indicator,
