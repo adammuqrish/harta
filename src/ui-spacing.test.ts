@@ -6,6 +6,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { Field } from './components/ui'
 import Budget from './pages/Budget'
 import Money from './pages/Money'
+import Update from './pages/Update'
+import Accounts from './pages/Accounts'
+import Plan from './pages/Plan'
 
 vi.mock('./data/store', async () => {
   const { EMPTY_DATA } = await import('./data/types')
@@ -16,6 +19,33 @@ vi.mock('./data/store', async () => {
     useHarta: () => ({
       data: {
         ...EMPTY_DATA,
+        settings: { ...EMPTY_DATA.settings, goldPerGram: 300, haulStart: '2026-01-01' },
+        accounts: [
+          {
+            id: 'account-1',
+            name: 'ASB',
+            category: 'fund',
+            liquid: false,
+            zakat: true,
+            performance: true,
+            bucket: 'investment',
+            archivedAt: null,
+          },
+          {
+            id: 'account-2',
+            name: 'Maybank',
+            category: 'cash',
+            liquid: true,
+            zakat: false,
+            performance: false,
+            bucket: 'spending',
+            archivedAt: null,
+          },
+        ],
+        balances: [
+          { accountId: 'account-1', month, amount: 1000, contribution: 100 },
+          { accountId: 'account-2', month, amount: 500 },
+        ],
         bills: [{ id: 'bill-1', name: 'Internet', amount: 120, dueDay: 5 }],
         transactions: [
           {
@@ -71,5 +101,40 @@ describe('ui spacing', () => {
     expect($('body').text()).toContain('Nasi lemak')
     expect($('table').length).toBe(1)
     expect($('table').closest('section').hasClass('max-w-[760px]')).toBe(true)
+  })
+
+  it('moves the update save action to the section header', () => {
+    const $ = load(renderToStaticMarkup(createElement(Update)))
+    const heading = $('h2').filter((_, element) => $(element).text().trim() === 'Baki bulanan')
+    const save = heading.parent().find('button')
+
+    expect(heading.length).toBe(1)
+    expect(save.length).toBe(1)
+    expect(save.hasClass('w-full')).toBe(false)
+    expect($('.my-3').length).toBeGreaterThanOrEqual(1)
+    expect($('input[type=month]').closest('.rt-TextFieldRoot').hasClass('w-[220px]')).toBe(true)
+  })
+
+  it('keeps account hover inside rounded rows with visible dividers', () => {
+    const $ = load(renderToStaticMarkup(
+      createElement(MemoryRouter, { initialEntries: ['/accounts'] }, createElement(Accounts)),
+    ))
+    const accountRow = $('button').filter((_, element) => $(element).text().trim().startsWith('ASB'))
+
+    expect(accountRow.length).toBe(1)
+    expect(accountRow.parent().hasClass('rounded-lg')).toBe(true)
+    expect($('.my-3').length).toBeGreaterThanOrEqual(1)
+    expect($('.category-grid').length).toBe(0)
+  })
+
+  it('spaces the haul date and its helper text by 8px', () => {
+    const $ = load(renderToStaticMarkup(createElement(Plan)))
+    const dateInput = $('input[type=date]')
+    const helper = $('p').filter((_, element) => $(element).text().includes('Haul belum cukup'))
+
+    expect(dateInput.length).toBe(1)
+    expect(dateInput.closest('.rt-TextFieldRoot').attr('style')).toMatch(/margin-top:\s*8px/)
+    expect(helper.length).toBe(1)
+    expect(helper.hasClass('mt-2')).toBe(true)
   })
 })

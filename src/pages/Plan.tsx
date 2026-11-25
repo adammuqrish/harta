@@ -7,7 +7,6 @@ import {
   Heading,
   Link as RadixLink,
   Progress,
-  Separator,
   Text,
   TextField,
 } from '@radix-ui/themes'
@@ -23,7 +22,7 @@ import { checkup } from '../lib/checkup'
 import { performanceForMonth } from '../lib/performance'
 import SectionLabel from '../components/SectionLabel'
 import { Plus } from 'lucide-react'
-import { PageTitle, Card } from '../components/ui'
+import { PageTitle, Card, Divider } from '../components/ui'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -191,11 +190,11 @@ export default function Plan() {
                     patch: { haulStart: e.target.value === '' ? null : e.target.value },
                   })
                 }
-                style={{ marginTop: 6 }}
+                style={{ marginTop: 8 }}
               />
             </Text>
             {haul !== null && (
-              <Text as="p" size="2" color={haul.eligible ? 'jade' : 'gray'} mb="0">
+              <Text as="p" size="2" color={haul.eligible ? 'jade' : 'gray'} mb="0" className="mt-2">
                 {haul.eligible
                   ? `Haul cukup: ${haul.days} hari, ${haul.monthsChecked} bulan semuanya atas nisab.`
                   : `${haul.days} hari sejak mula. ${haul.days < 365 ? 'Haul belum cukup setahun.' : `${haul.failingMonths.length} bulan di bawah nisab.`}`}
@@ -226,11 +225,11 @@ export default function Plan() {
             value={spendDraft ?? (spend === 0 ? '' : String(spend))}
             onChange={(e) => setSpendDraft(e.target.value)}
             onBlur={saveSpend}
-            style={{ marginTop: 6 }}
+            style={{ marginTop: 8 }}
           />
         </Text>
 
-        <Separator size="4" my="2" />
+        <Divider />
         <Row label="Bebas kewangan (25 kali belanja setahun)" value={formatRM(fire)} />
         <Row label="Kekayaan sekarang" value={formatRM(worth)} />
         {spend > 0 && (
@@ -266,7 +265,7 @@ export default function Plan() {
                 value={goalName}
                 onChange={(e) => setGoalName(e.target.value)}
                 placeholder="RM 100,000"
-                style={{ marginTop: 6 }}
+                style={{ marginTop: 8 }}
               />
             </Text>
             <Text as="label" size="1" color="gray">
@@ -277,7 +276,7 @@ export default function Plan() {
                 value={goalTarget}
                 onChange={(e) => setGoalTarget(e.target.value)}
                 placeholder="100000"
-                style={{ marginTop: 6 }}
+                style={{ marginTop: 8 }}
               />
             </Text>
             <Text as="label" size="1" color="gray">
@@ -286,7 +285,7 @@ export default function Plan() {
                 type="date"
                 value={goalDate}
                 onChange={(e) => setGoalDate(e.target.value)}
-                style={{ marginTop: 6 }}
+                style={{ marginTop: 8 }}
               />
             </Text>
             <Button onClick={addGoal} disabled={!goalName.trim()}>

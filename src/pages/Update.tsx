@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Flex, Separator, Text, TextField } from '@radix-ui/themes'
+import { Flex, Text, TextField } from '@radix-ui/themes'
 import { Link } from 'react-router-dom'
 import { Save } from 'lucide-react'
 import { useHarta } from '../data/store'
@@ -8,7 +8,7 @@ import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { isPerformanceAccount } from '../lib/performance'
 import { balanceUpdatesToSave } from '../lib/update-plan'
-import { Button, PageTitle, Card } from '../components/ui'
+import { Button, PageTitle, Card, Divider, Section } from '../components/ui'
 
 export default function Update() {
   const { data, dispatch } = useHarta()
@@ -66,63 +66,70 @@ export default function Update() {
     <>
       <PageTitle title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
       <div className="mb-4">
-        <TextField.Root type="month" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[190px]" />
+        <TextField.Root type="month" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[220px]" />
       </div>
 
-      <Card>
-        {active.map((account, index) => (
-          <div key={account.id}>
-            {index > 0 && <Separator size="4" />}
-            <div className="balance-row">
-              <Flex direction="column" gap="1">
-                <Text size="3">{account.name}</Text>
-                <Text size="2" color="gray">
-                  {data.balances.some(
-                    (b) => b.accountId === account.id && b.month <= prevMonth(month),
-                  )
-                    ? `Bulan lepas: ${formatRM(accountValue(data, account, prevMonth(month)))}`
-                    : 'Belum ada baki sebelum ini'}
-                </Text>
-              </Flex>
-              <Flex direction="column" gap="2">
-                <TextField.Root
-                  type="number"
-                  min="0"
-                  size="3"
-                  value={valueOf(account.id)}
-                  onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
-                  placeholder="Baki baru"
-                  style={{ width: '100%', textAlign: 'right', fontSize: '1.15rem' }}
-                />
-                {isPerformanceAccount(account) && (
-                  <Flex direction="column" gap="1">
-                    <Text as="label" size="1" color="gray" htmlFor={`contribution-${account.id}`}>
-                      Modal ditambah untuk {account.name}
-                    </Text>
-                    <TextField.Root
-                      id={`contribution-${account.id}`}
-                      type="number"
-                      min="0"
-                      size="2"
-                      value={contributionValueOf(account.id)}
-                      onChange={(e) => setContributions({ ...contributions, [account.id]: e.target.value })}
-                      placeholder="Contoh: 1,000"
-                      style={{ width: '100%', textAlign: 'right' }}
-                    />
-                  </Flex>
-                )}
-              </Flex>
+      <Section
+        title="Baki bulanan"
+        action={
+          <Button size="lg" onClick={save} disabled={!month || updates.length === 0}>
+            <Save size={14} /> Simpan
+          </Button>
+        }
+      >
+        <Card>
+          {active.map((account, index) => (
+            <div key={account.id}>
+              {index > 0 && <Divider />}
+              <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <Flex direction="column" gap="1" className="min-w-0 flex-1">
+                  <Text as="label" size="3" htmlFor={`balance-${account.id}`}>
+                    {account.name}
+                  </Text>
+                  <Text size="2" color="gray">
+                    {data.balances.some(
+                      (b) => b.accountId === account.id && b.month <= prevMonth(month),
+                    )
+                      ? `Bulan lepas: ${formatRM(accountValue(data, account, prevMonth(month)))}`
+                      : 'Belum ada baki sebelum ini'}
+                  </Text>
+                </Flex>
+                <Flex direction="column" gap="2" className="w-full sm:w-[180px]">
+                  <TextField.Root
+                    id={`balance-${account.id}`}
+                    type="number"
+                    min="0"
+                    size="3"
+                    value={valueOf(account.id)}
+                    onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
+                    placeholder="Baki baru"
+                    style={{ width: '100%', textAlign: 'right', fontSize: '1.15rem' }}
+                  />
+                  {isPerformanceAccount(account) && (
+                    <Flex direction="column" gap="2">
+                      <Text as="label" size="1" color="gray" htmlFor={`contribution-${account.id}`}>
+                        Modal ditambah untuk {account.name}
+                      </Text>
+                      <TextField.Root
+                        id={`contribution-${account.id}`}
+                        type="number"
+                        min="0"
+                        size="2"
+                        value={contributionValueOf(account.id)}
+                        onChange={(e) => setContributions({ ...contributions, [account.id]: e.target.value })}
+                        placeholder="Contoh: 1,000"
+                        style={{ width: '100%', textAlign: 'right' }}
+                      />
+                    </Flex>
+                  )}
+                </Flex>
+              </div>
             </div>
-          </div>
-        ))}
-      </Card>
+          ))}
+        </Card>
+      </Section>
 
-      <Button onClick={save} disabled={!month || updates.length === 0} className="mt-4 w-full">
-        <Save size={16} />
-        {updates.length === 0 ? 'Taip baki atau modal dahulu' : `Simpan ${updates.length} akaun`}
-      </Button>
-
-      {saved && <p className="mt-3 text-center text-sm text-[var(--accent)]">{saved}</p>}
+      {saved && <p className="mt-3 text-right text-sm text-[var(--accent)]">{saved}</p>}
     </>
   )
 }

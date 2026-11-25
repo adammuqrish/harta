@@ -8,7 +8,6 @@ import {
   Heading,
   Link as RadixLink,
   Select,
-  Separator,
   Text,
   TextField,
 } from '@radix-ui/themes'
@@ -21,7 +20,7 @@ import type { Account, BucketId, Category } from '../data/types'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 import { BUCKETS } from '../lib/buckets'
 import { defaultPerformance } from '../lib/performance'
-import { Card } from '../components/ui'
+import { Card, Divider, PageTitle } from '../components/ui'
 import { Plus } from 'lucide-react'
 
 interface Form {
@@ -133,12 +132,7 @@ export default function Accounts() {
 
   return (
     <>
-      <Flex direction="column" gap="2" mb="3">
-        <Heading as="h1" size="7" m="0" className="page-title">
-          Akaun
-        </Heading>
-        <div className="rule" aria-hidden="true" />
-      </Flex>
+      <PageTitle title="Akaun" />
       <Flex justify="end" mb="3">
         <Flex gap="3" align="center">
           <RadixLink asChild size="2">
@@ -300,36 +294,38 @@ export default function Accounts() {
           </Card>
         )}
 
-      <div className="category-grid">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {CATEGORIES.map((category) => {
           const accounts = active.filter((a) => a.category === category)
           if (accounts.length === 0) return null
           return (
             <div key={category}>
-              <div className="section-label" style={{ marginTop: 16, marginBottom: 8 }}>
-                <span className="text-sm font-medium text-[var(--muted)]">{CATEGORY_LABEL[category]}</span>
+              <div className="mb-2 px-4 text-sm font-medium text-[var(--muted)]">
+                {CATEGORY_LABEL[category]}
               </div>
               <Card>
                 {accounts.map((account, index) => (
                   <div key={account.id}>
-                    {index > 0 && <div style={{ borderTop: '1px solid var(--gray-a5)' }} />}
-                    <Button
-                      variant="ghost"
-                      color="gray"
-                      onClick={() => edit(account)}
-                      style={{
-                        width: '100%',
-                        justifyContent: 'space-between',
-                        height: 'auto',
-                        padding: '12px 0',
-                        color: 'var(--gray-12)',
-                      }}
-                    >
-                      <Text size="3">{account.name}</Text>
-                      <Text size="3" className="amt">
-                        {formatRM(accountValue(data, account, month))}
-                      </Text>
-                    </Button>
+                    {index > 0 && <Divider />}
+                    <div className="-mx-2 rounded-lg px-2">
+                      <Button
+                        variant="ghost"
+                        color="gray"
+                        onClick={() => edit(account)}
+                        style={{
+                          width: '100%',
+                          justifyContent: 'space-between',
+                          height: 'auto',
+                          padding: '12px 0',
+                          color: 'var(--gray-12)',
+                        }}
+                      >
+                        <Text size="3">{account.name}</Text>
+                        <Text size="3" className="amt">
+                          {formatRM(accountValue(data, account, month))}
+                        </Text>
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </Card>
@@ -344,7 +340,7 @@ export default function Accounts() {
         </Text>
       )}
 
-      <Separator size="4" my="4" />
+      <Divider />
 
       <details>
         <summary>
