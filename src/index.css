@@ -43,6 +43,17 @@ body,
   outline-offset: 2px;
 }
 
+input:not([type='checkbox']):not([type='radio']):not([type='file']),
+select,
+textarea,
+.rt-TextFieldInput {
+  padding-left: 12px;
+  padding-right: 12px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  min-height: 44px;
+}
+
 input[type='date'],
 input[type='month'] {
   position: relative;
