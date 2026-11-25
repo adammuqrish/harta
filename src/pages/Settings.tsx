@@ -79,8 +79,8 @@ export default function Settings() {
     <>
       <PageTitle title="Tetapan" note="Harga emas dan salinan data." />
 
-      <div className="grid items-start gap-4 md:grid-cols-2">
-      <Card>
+      <div className="flex flex-wrap gap-4">
+      <Card className="w-full self-start md:w-[calc(50%-0.5rem)]">
         <Label>Harga emas</Label>
         {goldPerGram === null ? (
           <Text as="p" size="2" color="gray">
@@ -111,7 +111,7 @@ export default function Settings() {
         )}
       </Card>
 
-      <Card>
+      <Card className="w-full self-start md:w-[calc(50%-0.5rem)]">
         <Label>Sandaran</Label>
         <Text as="p" size="2" color="gray">
           Data disimpan di komputer ini. Muat turun salinan di sini bila-bila masa.

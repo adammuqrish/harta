@@ -36,7 +36,7 @@ describe('layout corrections', () => {
     expect(src('./pages/Accounts.tsx')).toContain('break-inside-avoid')
     expect(src('./pages/Bucket.tsx')).toContain('items-start')
     expect(src('./pages/Plan.tsx')).toContain('items-start')
-    expect(src('./pages/Settings.tsx')).toContain('items-start')
+    expect(src('./pages/Settings.tsx')).toContain('self-start')
     expect(src('./pages/Products.tsx')).toContain('mt-3 flex flex-wrap gap-2')
   })
 

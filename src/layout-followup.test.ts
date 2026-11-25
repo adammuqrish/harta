@@ -56,4 +56,11 @@ describe('layout follow-up', () => {
     expect(accounts).not.toContain('ui-button ui-button-secondary w-full justify-between px-2')
     expect(accounts).toContain('grid grid-cols-1 gap-4 lg:grid-cols-2')
   })
+
+  it('keeps settings cards at their content height', () => {
+    const settings = src('./pages/Settings.tsx')
+
+    expect(settings).toContain('flex flex-wrap gap-4')
+    expect(settings).toContain('w-full self-start md:w-[calc(50%-0.5rem)]')
+  })
 })

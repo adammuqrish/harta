@@ -40,7 +40,7 @@ describe('compact layout', () => {
     const settings = readFileSync(new URL('./pages/Settings.tsx', import.meta.url), 'utf8')
 
     expect(plan).toContain('lg:grid-cols-2')
-    expect(settings).toContain('md:grid-cols-2')
+    expect(settings).toContain('flex flex-wrap gap-4')
   })
 
   it('shows product platforms as tabs in a three-column grid', () => {
