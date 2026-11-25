@@ -21,4 +21,12 @@ describe('layout follow-up', () => {
     expect(css).toContain('.rt-TextFieldRoot:focus-within')
     expect(css).toContain('.rt-TextFieldRoot:has(input:focus-visible) input')
   })
+
+  it('separates transaction badges from notes with consistent row padding', () => {
+    const money = src('./pages/Money.tsx')
+
+    expect(money).toContain('min-w-0 py-3 pl-3')
+    expect(money).toContain('min-w-0 py-3 pr-2')
+    expect(money).toContain('whitespace-nowrap py-3 text-right')
+  })
 })

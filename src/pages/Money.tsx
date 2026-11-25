@@ -234,7 +234,7 @@ export default function Money() {
               {filtered.map((transaction) => {
                 return (
                   <tr key={transaction.id} className="border-t border-[var(--line)]">
-                    <td className="min-w-0 py-2 pr-2">
+                    <td className="min-w-0 py-3 pr-2">
                       <Badge
                         tone={
                           transaction.kind === 'income'
@@ -247,7 +247,7 @@ export default function Money() {
                         {KIND_LABEL[transaction.kind]}
                       </Badge>
                     </td>
-                    <td className="min-w-0 py-2">
+                    <td className="min-w-0 py-3 pl-3">
                       <div data-money className="truncate font-medium">
                         {transaction.note || (transaction.category ? CATEGORY_NAME[transaction.category] : '') || KIND_LABEL[transaction.kind]}
                       </div>
@@ -258,13 +258,13 @@ export default function Money() {
                           : nameOf(transaction.accountId)}
                       </div>
                     </td>
-                    <td className="whitespace-nowrap py-2 text-right font-medium">
+                    <td className="whitespace-nowrap py-3 text-right font-medium">
                       <MoneyValue
                         value={transaction.kind === 'expense' ? -transaction.amount : transaction.amount}
                         className={transaction.kind === 'income' ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}
                       />
                     </td>
-                    <td className="py-2 pl-2 text-right">
+                    <td className="py-3 pl-2 text-right">
                       {!isBillTransaction(transaction.id) && (
                         <button
                           type="button"
