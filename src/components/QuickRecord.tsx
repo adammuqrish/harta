@@ -6,6 +6,7 @@ import { parseAmount } from '../lib/amounts'
 import { dateOf, monthOf } from '../lib/months'
 import { lastUpdated } from '../lib/networth'
 import { formatRM } from '../lib/money'
+import { isOutsideRect } from '../lib/dialog'
 import { Button } from './ui'
 
 type Tab = 'Expense' | 'Income' | 'Investment'
@@ -64,7 +65,7 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
         onClose()
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (isOutsideRect(event, event.currentTarget.getBoundingClientRect())) onClose()
       }}
       className="fixed inset-y-0 right-0 left-auto m-0 h-full w-full max-w-sm overflow-y-auto border-0 border-l border-[var(--line)] bg-[var(--panel)] p-4 text-[var(--text)] shadow-xl backdrop:bg-black/60 sm:p-5"
     >
