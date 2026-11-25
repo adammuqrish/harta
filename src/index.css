@@ -265,11 +265,24 @@ input[type='month']::-webkit-calendar-picker-indicator {
   min-height: var(--control-height);
 }
 
+.account-form-primary .rt-TextFieldRoot {
+  width: 100%;
+  max-width: none;
+}
+
+.account-form-pair .rt-SelectTrigger {
+  display: flex;
+  width: 100%;
+  margin-top: var(--harta-space-2);
+}
+
 .account-row-button {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   min-height: 44px;
+  margin: 0;
+  justify-content: space-between;
 }
 
 .account-form-action {

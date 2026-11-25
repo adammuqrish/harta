@@ -23,4 +23,19 @@ describe('account form layout', () => {
 
     expect(rowRule).toContain('width: 100%')
   })
+
+  it('overrides Radix sizing in the account form', () => {
+    const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
+    const primaryRule = css.match(/\.account-form-primary \.rt-TextFieldRoot\s*\{([^}]*)\}/s)?.[1] ?? ''
+    const triggerRule = css.match(/\.account-form-pair \.rt-SelectTrigger\s*\{([^}]*)\}/s)?.[1] ?? ''
+    const rowRule = css.match(/\.account-row-button\s*\{([^}]*)\}/s)?.[1] ?? ''
+
+    expect(primaryRule).toContain('max-width: none')
+    expect(primaryRule).toContain('width: 100%')
+    expect(triggerRule).toContain('display: flex')
+    expect(triggerRule).toContain('width: 100%')
+    expect(triggerRule).toContain('margin-top: var(--harta-space-2)')
+    expect(rowRule).toContain('margin: 0')
+    expect(rowRule).toContain('justify-content: space-between')
+  })
 })
