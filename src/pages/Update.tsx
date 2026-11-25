@@ -77,18 +77,8 @@ export default function Update() {
           </Button>
         }
       >
-        {active.length === 0 ? (
-          <Card>
-            <Flex direction="column" align="center" gap="2" p="6">
-              <Text size="3" color="gray">
-                Tiada akaun lagi.
-              </Text>
-              <Link to="/accounts">Tambah akaun</Link>
-            </Flex>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {active.map((account) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {active.map((account) => (
               <Card key={account.id} className="h-full">
                 <div className="flex h-full flex-col gap-3">
                   <Text as="label" size="3" htmlFor={`balance-${account.id}`}>
@@ -98,7 +88,7 @@ export default function Update() {
                     {data.balances.some(
                       (b) => b.accountId === account.id && b.month <= prevMonth(month),
                     )
-                      ? `Bulan lepas: ${formatRM(accountValue(data, account, prevMonth(month)))}`
+                      ? <>Bulan lepas: <span data-money>{formatRM(accountValue(data, account, prevMonth(month)))}</span></>
                       : 'Belum ada baki sebelum ini'}
                   </Text>
                   <TextField.Root
@@ -132,7 +122,6 @@ export default function Update() {
               </Card>
             ))}
           </div>
-        )}
       </Section>
 
       {saved && <p className="mt-3 text-right text-sm text-[var(--accent)]">{saved}</p>}
