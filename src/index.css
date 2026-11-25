@@ -182,7 +182,15 @@ textarea:not(.ui-control-sm) {
   line-height: var(--control-line-height);
 }
 
-.rt-TextFieldRoot,
+.rt-TextFieldRoot {
+  height: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0;
+  border-radius: var(--radius-btn);
+  font-size: var(--control-font-size);
+  line-height: var(--control-line-height);
+}
+
 .rt-SelectTrigger {
   height: var(--control-height);
   min-height: var(--control-height);

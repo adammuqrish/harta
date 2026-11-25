@@ -1,0 +1,18 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+function css(): string {
+  return readFileSync(new URL('./index.css', import.meta.url), 'utf8')
+}
+
+function ruleBody(selector: string): string {
+  return css().match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+}
+
+describe('input alignment', () => {
+  it('counts text field padding only once', () => {
+    expect(ruleBody('\\.rt-TextFieldRoot')).toContain('padding: 0')
+    expect(ruleBody('\\.rt-SelectTrigger')).toContain('padding: 0 var(--control-padding-x)')
+    expect(css()).toContain('padding-right: var(--date-icon-space) !important')
+  })
+})
