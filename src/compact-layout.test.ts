@@ -9,4 +9,12 @@ describe('compact layout', () => {
     expect(css).toContain('padding-right: 12px')
     expect(css).toContain('min-height: 44px')
   })
+
+  it('uses tighter dashboard spacing and a shorter chart', () => {
+    const dashboard = readFileSync(new URL('./pages/Dashboard.tsx', import.meta.url), 'utf8')
+
+    expect(dashboard).toContain('space-y-3')
+    expect(dashboard).not.toContain('space-y-4')
+    expect(dashboard).toContain('h-[180px]')
+  })
 })

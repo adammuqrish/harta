@@ -63,7 +63,7 @@ export default function Dashboard() {
 
   return (
     <Screen>
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card
           title="Total Net Worth"
@@ -102,7 +102,7 @@ export default function Dashboard() {
           {chartData.length < 2 ? (
             <p className="py-10 text-center text-sm text-[var(--muted)]">Belum cukup bulan untuk carta</p>
           ) : (
-            <div className="h-52">
+            <div className="h-[180px]">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
