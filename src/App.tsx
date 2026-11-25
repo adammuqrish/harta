@@ -8,7 +8,6 @@ import Settings from './pages/Settings'
 import Plan from './pages/Plan'
 import Money from './pages/Money'
 import Products from './pages/Products'
-import More from './pages/More'
 import Budget from './pages/Budget'
 import Bucket from './pages/Bucket'
 import FinShell from './components/FinShell'
@@ -58,7 +57,6 @@ export default function App() {
         <Route path="duit" element={<Money />} />
         <Route path="bajet" element={<Budget />} />
         <Route path="bucket" element={<Bucket />} />
-        <Route path="lagi" element={<More />} />
         <Route path="produk" element={<Products />} />
         <Route path="settings" element={<Settings />} />
       </Route>

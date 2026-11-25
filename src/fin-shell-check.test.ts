@@ -8,7 +8,7 @@ describe('fin shell', () => {
     expect(shell).toContain('Expenses')
     expect(shell).toContain('Investments')
     expect(shell).toContain('Financial Goals')
-    expect(shell).toContain('Utilities')
+    expect(shell).toContain('Tetapan')
     expect(shell.toLowerCase()).not.toContain('start menu')
   })
 })

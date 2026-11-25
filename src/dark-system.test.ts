@@ -29,7 +29,7 @@ describe('dark system', () => {
   })
 
   it('migrates all pages to the dark system', () => {
-    const pages = ['Dashboard.tsx','Update.tsx','Bucket.tsx','Accounts.tsx','Products.tsx','Plan.tsx','More.tsx','Settings.tsx','Money.tsx','Budget.tsx']
+    const pages = ['Dashboard.tsx','Update.tsx','Bucket.tsx','Accounts.tsx','Products.tsx','Plan.tsx','Settings.tsx','Money.tsx','Budget.tsx']
     for (const f of pages) {
       const code = readFileSync(new URL('./pages/' + f, import.meta.url), 'utf8')
       expect(code).toContain("from '../components/ui'")

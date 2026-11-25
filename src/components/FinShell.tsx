@@ -9,8 +9,8 @@ import {
   LayoutDashboard,
   Plus,
   Receipt,
+  Settings,
   TrendingUp,
-  Wrench,
 } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { formatMonth, monthOf } from '../lib/months'
@@ -37,7 +37,7 @@ const MENU = [
     ],
   },
   { label: 'Financial Goals', to: '/rancang', icon: Goal, sub: [] },
-  { label: 'Utilities', to: '/lagi', icon: Wrench, sub: [{ label: 'Tetapan', to: '/settings' }] },
+  { label: 'Tetapan', to: '/settings', icon: Settings, sub: [] },
 ]
 
 const STORE_KEY = 'harta-open-groups'

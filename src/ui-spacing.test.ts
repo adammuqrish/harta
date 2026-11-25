@@ -9,6 +9,8 @@ import Money from './pages/Money'
 import Update from './pages/Update'
 import Accounts from './pages/Accounts'
 import Plan from './pages/Plan'
+import App from './App'
+import FinShell from './components/FinShell'
 
 vi.mock('./data/store', async () => {
   const { EMPTY_DATA } = await import('./data/types')
@@ -61,6 +63,10 @@ vi.mock('./data/store', async () => {
           },
         ],
       },
+      status: 'ready',
+      saveError: false,
+      conflict: false,
+      reload: vi.fn(),
       dispatch: vi.fn(),
     }),
   }
@@ -136,5 +142,23 @@ describe('ui spacing', () => {
     expect(dateInput.closest('.rt-TextFieldRoot').attr('style')).toMatch(/margin-top:\s*8px/)
     expect(helper.length).toBe(1)
     expect(helper.hasClass('mt-2')).toBe(true)
+  })
+
+  it('keeps Settings in the sidebar without Utilities', () => {
+    const $ = load(renderToStaticMarkup(
+      createElement(MemoryRouter, { initialEntries: ['/settings'] }, createElement(FinShell)),
+    ))
+
+    expect($('nav a[href="/settings"]').length).toBe(1)
+    expect($('nav a[href="/lagi"]').length).toBe(0)
+    expect($('nav').text()).not.toContain('Utilities')
+  })
+
+  it('removes the Lagi route', () => {
+    const $ = load(renderToStaticMarkup(
+      createElement(MemoryRouter, { initialEntries: ['/lagi'] }, createElement(App)),
+    ))
+
+    expect($('main h1').text()).not.toContain('Lagi')
   })
 })
