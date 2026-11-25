@@ -38,4 +38,17 @@ describe('account form layout', () => {
     expect(rowRule).toContain('margin: 0')
     expect(rowRule).toContain('justify-content: space-between')
   })
+
+  it('uses balanced action buttons and aligned labels', () => {
+    const code = accounts()
+
+    expect(code).toContain('Button as HartaButton')
+    expect(code).toContain('<HartaButton tone="primary"')
+    expect(code).toContain('<HartaButton tone="danger"')
+    expect(code).toContain('<HartaButton tone="secondary"')
+    expect(code).toContain('AlertDialog.Trigger asChild')
+    expect(code).toContain('AlertDialog.Cancel asChild')
+    expect(code).toContain('AlertDialog.Action asChild')
+    expect(code).not.toMatch(/<Text as="label" size="2"[^>]*>\s*Bucket/)
+  })
 })

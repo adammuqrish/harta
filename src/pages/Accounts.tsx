@@ -20,7 +20,7 @@ import type { Account, BucketId, Category } from '../data/types'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 import { BUCKETS } from '../lib/buckets'
 import { defaultPerformance } from '../lib/performance'
-import { Card, Divider, PageTitle } from '../components/ui'
+import { Card, Divider, PageTitle, Button as HartaButton } from '../components/ui'
 import { Plus } from 'lucide-react'
 
 interface Form {
@@ -198,7 +198,7 @@ export default function Accounts() {
                 </Select.Root>
               </Text>
 
-              <Text as="label" size="2" color="gray">
+              <Text as="label" size="1" color="gray">
                 Bucket
                 <Select.Root
                   value={form.bucket === '' ? 'none' : form.bucket}
@@ -280,14 +280,14 @@ export default function Accounts() {
           </div>
 
           <div className="account-form-footer mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--line)] pt-3">
-            <Button onClick={submit} disabled={!form.name.trim()} className="account-form-action w-full sm:w-auto">
+            <HartaButton tone="primary" onClick={submit} disabled={!form.name.trim()} className="w-full sm:w-auto">
               {form.id === null ? 'Tambah akaun' : 'Simpan'}
-            </Button>
+            </HartaButton>
             {form.id !== null && (
               <>
                 <AlertDialog.Root>
-                  <AlertDialog.Trigger>
-                    <Button variant="ghost" color="red" className="account-form-action">Arkib akaun ini</Button>
+                  <AlertDialog.Trigger asChild>
+                    <HartaButton tone="danger" className="account-form-action">Arkib akaun ini</HartaButton>
                   </AlertDialog.Trigger>
                   <AlertDialog.Content maxWidth="420px">
                     <AlertDialog.Title>Arkib {form.name}?</AlertDialog.Title>
@@ -295,17 +295,17 @@ export default function Accounts() {
                       Baki lama kekal dalam sejarah. Akaun ini tak lagi dikira dari bulan ini.
                     </AlertDialog.Description>
                     <Flex gap="3" mt="4" justify="end">
-                      <AlertDialog.Cancel>
-                        <Button variant="soft" color="gray" className="account-form-action">Batal</Button>
+                      <AlertDialog.Cancel asChild>
+                        <HartaButton tone="secondary" className="account-form-action">Batal</HartaButton>
                       </AlertDialog.Cancel>
-                      <AlertDialog.Action>
-                        <Button color="red" onClick={archiveEditing} className="account-form-action">Arkib</Button>
+                      <AlertDialog.Action asChild>
+                        <HartaButton tone="danger" onClick={archiveEditing} className="account-form-action">Arkib</HartaButton>
                       </AlertDialog.Action>
                     </Flex>
                   </AlertDialog.Content>
                 </AlertDialog.Root>
-                <Button
-                  variant="ghost"
+                <HartaButton
+                  tone="secondary"
                   className="account-form-action"
                   onClick={() => {
                     setForm(BLANK)
@@ -313,7 +313,7 @@ export default function Accounts() {
                   }}
                 >
                   Batal
-                </Button>
+                </HartaButton>
               </>
             )}
           </div>
