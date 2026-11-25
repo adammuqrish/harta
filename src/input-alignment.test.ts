@@ -21,4 +21,12 @@ describe('input alignment', () => {
 
     expect(bucket).toMatch(/<Button[^>]*min-h-11[^>]*>[\s\S]*?Tambah pot/)
   })
+
+  it('widens the contribution input', () => {
+    const update = readFileSync(new URL('./pages/Update.tsx', import.meta.url), 'utf8')
+
+    expect(update).toContain('contribution-input')
+    expect(update).toContain('max-w-none')
+    expect(css()).toMatch(/\.contribution-input input\s*\{[^}]*text-align: right/)
+  })
 })

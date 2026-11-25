@@ -118,7 +118,7 @@ export default function Update() {
                         value={contributionValueOf(account.id)}
                         onChange={(e) => setContributions({ ...contributions, [account.id]: e.target.value })}
                         placeholder="Contoh: 1,000"
-                        className="w-full [&_input]:text-right"
+                        className="contribution-input w-full max-w-none"
                       />
                     </div>
                   )}

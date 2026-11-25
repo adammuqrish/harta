@@ -254,6 +254,14 @@ input[type='month']::-webkit-calendar-picker-indicator {
   max-width: 180px;
 }
 
+.contribution-input {
+  max-width: none;
+}
+
+.contribution-input input {
+  text-align: right;
+}
+
 .account-row-button {
   box-sizing: border-box;
   min-width: 0;
