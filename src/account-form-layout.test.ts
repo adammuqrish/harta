@@ -16,4 +16,11 @@ describe('account form layout', () => {
     expect(code).toContain('account-form-footer')
     expect(code).not.toContain('grid grid-cols-1 gap-4 lg:grid-cols-2')
   })
+
+  it('keeps account rows inside their column', () => {
+    const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
+    const rowRule = css.match(/\.account-row-button\s*\{([^}]*)\}/s)?.[1] ?? ''
+
+    expect(rowRule).toContain('width: 100%')
+  })
 })
