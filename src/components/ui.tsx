@@ -102,7 +102,7 @@ export function Field({
     <label className="block text-sm text-[var(--muted)]">
       <span className="mb-2 block">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-[var(--muted)]">{hint}</span>}
+      {hint && <span className="mt-2 block text-xs text-[var(--muted)]">{hint}</span>}
     </label>
   )
 }

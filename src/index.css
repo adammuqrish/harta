@@ -43,6 +43,29 @@ body,
   outline-offset: 2px;
 }
 
+input[type='date'],
+input[type='month'] {
+  position: relative;
+  max-width: 220px;
+  padding-right: 40px;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator,
+input[type='month']::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 12px;
+  left: auto;
+  cursor: pointer;
+}
+
+.rt-TextFieldRoot {
+  max-width: 360px;
+}
+
+.rt-TextFieldInput[type='number'] {
+  max-width: 180px;
+}
+
 .money-blur .amt,
 .money-blur .num,
 .money-blur [data-money] {
