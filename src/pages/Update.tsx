@@ -7,7 +7,7 @@ import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { isPerformanceAccount } from '../lib/performance'
 import { balanceUpdatesToSave } from '../lib/update-plan'
-import { suggestedWithdrawal } from '../lib/withdrawal-suggestion'
+import { suggestedWithdrawal, suggestedContribution, duplicateWarning, withdrawalBreakdown } from '../lib/withdrawal-suggestion'
 import { Button, PageTitle, Card, Section } from '../components/ui'
 import { Input } from '../components/form-controls'
 
@@ -43,6 +43,26 @@ export default function Update() {
     })
   }, [month, data, active])
 
+  // Prefill suggested contribution for any performance account receiving a
+  // transfer, only when no saved/manual contribution exists.
+  useEffect(() => {
+    setContributions((prev) => {
+      let changed = false
+      const next = { ...prev }
+      for (const account of active) {
+        if (!isPerformanceAccount(account)) continue
+        const saved = data.balances.find((b) => b.accountId === account.id && b.month === month)
+        if (saved?.contribution) continue
+        if (prev[account.id] !== undefined) continue
+        const suggestion = suggestedContribution(data, month, account.id)
+        if (suggestion <= 0) continue
+        next[account.id] = String(suggestion)
+        changed = true
+      }
+      return changed ? next : prev
+    })
+  }, [month, data, active])
+
   function changeMonth(next: string) {
     if (next === '') return
     setMonth(next)
@@ -64,7 +84,12 @@ export default function Update() {
     const edit = contributions[accountId]
     if (edit !== undefined) return edit
     const saved = data.balances.find((b) => b.accountId === accountId && b.month === month)
-    return saved?.contribution ? String(saved.contribution) : ''
+    if (saved?.contribution) return String(saved.contribution)
+    const account = data.accounts.find((a) => a.id === accountId)
+    if (!account || !isPerformanceAccount(account)) return ''
+    const suggestion = suggestedContribution(data, month, account.id)
+    if (suggestion <= 0) return ''
+    return String(suggestion)
   }
 
   function withdrawalValueOf(accountId: string): string {
@@ -167,7 +192,17 @@ export default function Update() {
                       />
                       {isPerformanceAccount(account) && account.bucket === 'spending' && suggestedWithdrawal(data, month, account.id) > 0 && (
                         <span className="text-xs text-[var(--muted)]">
-                          Cadangan (perbelanjaan): {formatRM(suggestedWithdrawal(data, month, account.id))}
+                          Belanja {formatRM(withdrawalBreakdown(data, month, account.id).expenses)} + pindahan keluar {formatRM(withdrawalBreakdown(data, month, account.id).transfers)} = {formatRM(suggestedWithdrawal(data, month, account.id))}
+                        </span>
+                      )}
+                      {isPerformanceAccount(account) && suggestedContribution(data, month, account.id) > 0 && (
+                        <span className="text-xs text-[var(--muted)]">
+                          Cadangan (pindahan masuk): {formatRM(suggestedContribution(data, month, account.id))}
+                        </span>
+                      )}
+                      {isPerformanceAccount(account) && duplicateWarning(data, month, account.id) && (
+                        <span className="text-xs text-[var(--warning)]">
+                          {duplicateWarning(data, month, account.id)}
                         </span>
                       )}
                     </div>

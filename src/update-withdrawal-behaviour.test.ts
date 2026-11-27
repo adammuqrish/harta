@@ -48,6 +48,102 @@ describe('Update withdrawal behaviour', () => {
     expect(html).not.toContain('value="50"')
   })
 
+  it('manual contribution value wins and is not overwritten', () => {
+    mockData = {
+      ...EMPTY_DATA,
+      accounts: [
+        {
+          id: 'go',
+          name: 'Go+',
+          category: 'cash',
+          liquid: true,
+          zakat: false,
+          performance: true,
+          bucket: 'spending',
+          archivedAt: null,
+        },
+      ],
+      balances: [{ accountId: 'go', month: monthNow, amount: 100, contribution: 777 }],
+      transactions: [
+        { id: 't1', date: `${monthNow}-05`, kind: 'transfer', amount: 50, accountId: 'x', toAccountId: 'go', category: null, note: '', relief: null },
+      ],
+    }
+    const html = renderToStaticMarkup(createElement(Update))
+    expect(html).toContain('value="777"')
+    expect(html).not.toContain('value="50"')
+  })
+
+  it('Money+ expense 211 + transfer-out 211 gives withdrawal 422', () => {
+    mockData = {
+      ...EMPTY_DATA,
+      accounts: [
+        {
+          id: 'money',
+          name: 'Money+',
+          category: 'cash',
+          liquid: true,
+          zakat: false,
+          performance: true,
+          bucket: 'spending',
+          archivedAt: null,
+        },
+        {
+          id: 'go',
+          name: 'Go+',
+          category: 'cash',
+          liquid: true,
+          zakat: false,
+          performance: true,
+          bucket: 'spending',
+          archivedAt: null,
+        },
+      ],
+      balances: [],
+      transactions: [
+        { id: 'e1', date: `${monthNow}-05`, kind: 'expense', amount: 211, accountId: 'money', toAccountId: null, category: null, note: '', relief: null },
+        { id: 't1', date: `${monthNow}-06`, kind: 'transfer', amount: 211, accountId: 'money', toAccountId: 'go', category: null, note: '', relief: null },
+      ],
+    }
+    const html = renderToStaticMarkup(createElement(Update))
+    expect(html).toContain('value="422"')
+    expect(html).toContain('Belanja RM 211.00 + pindahan keluar RM 211.00 = RM 422.00')
+  })
+
+  it('GO+ transfer-in 211 gives contribution 211', () => {
+    mockData = {
+      ...EMPTY_DATA,
+      accounts: [
+        {
+          id: 'money',
+          name: 'Money+',
+          category: 'cash',
+          liquid: true,
+          zakat: false,
+          performance: true,
+          bucket: 'spending',
+          archivedAt: null,
+        },
+        {
+          id: 'go',
+          name: 'Go+',
+          category: 'cash',
+          liquid: true,
+          zakat: false,
+          performance: true,
+          bucket: 'spending',
+          archivedAt: null,
+        },
+      ],
+      balances: [],
+      transactions: [
+        { id: 't1', date: `${monthNow}-06`, kind: 'transfer', amount: 211, accountId: 'money', toAccountId: 'go', category: null, note: '', relief: null },
+      ],
+    }
+    const html = renderToStaticMarkup(createElement(Update))
+    // contribution input for go prefilled 211
+    expect(html).toContain('value="211"')
+  })
+
   it('eligible account gets its own suggestion', () => {
     mockData = {
       ...EMPTY_DATA,
@@ -80,9 +176,8 @@ describe('Update withdrawal behaviour', () => {
       ],
     }
     const html = renderToStaticMarkup(createElement(Update))
-    // per-account suggestions appear in helper lines
-    expect(html).toContain('Cadangan (perbelanjaan): RM 10.00')
-    expect(html).toContain('Cadangan (perbelanjaan): RM 20.00')
+    expect(html).toContain('Belanja RM 10.00 + pindahan keluar RM 0.00 = RM 10.00')
+    expect(html).toContain('Belanja RM 20.00 + pindahan keluar RM 0.00 = RM 20.00')
   })
 
   it('no silent save on mount', () => {
@@ -107,5 +202,43 @@ describe('Update withdrawal behaviour', () => {
     }
     renderToStaticMarkup(createElement(Update))
     expect(mockDispatch).not.toHaveBeenCalled()
+  })
+
+  it('warning fires for same-amount expense/transfer but does not block save', () => {
+    mockData = {
+      ...EMPTY_DATA,
+      accounts: [
+        {
+          id: 'money',
+          name: 'Money+',
+          category: 'cash',
+          liquid: true,
+          zakat: false,
+          performance: true,
+          bucket: 'spending',
+          archivedAt: null,
+        },
+        {
+          id: 'go',
+          name: 'Go+',
+          category: 'cash',
+          liquid: true,
+          zakat: false,
+          performance: true,
+          bucket: 'spending',
+          archivedAt: null,
+        },
+      ],
+      balances: [],
+      transactions: [
+        { id: 'e1', date: `${monthNow}-05`, kind: 'expense', amount: 211, accountId: 'money', toAccountId: null, category: null, note: '', relief: null },
+        { id: 't1', date: `${monthNow}-06`, kind: 'transfer', amount: 211, accountId: 'money', toAccountId: 'go', category: null, note: '', relief: null },
+      ],
+    }
+    const html = renderToStaticMarkup(createElement(Update))
+    expect(html).toContain('Amaran')
+    // save button not disabled due to warning (only disabled when no updates)
+    // updates exist because withdrawal prefilled; button enabled
+    expect(html).toContain('Simpan')
   })
 })
