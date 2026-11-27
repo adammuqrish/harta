@@ -81,10 +81,11 @@ export default function Budget() {
       <Card className="mb-4">
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm text-[var(--muted)]">Had bulan ini</span>
-          <span className="font-semibold"><Money value={total === 0 ? null : total} /></span>
+          <Money value={total === 0 ? null : total} className="text-lg text-xl text-2xl text-3xl font-semibold" />
         </div>
-        <p className="text-sm text-[var(--muted)]" data-money>Dah belanja {formatRM(spent)}.</p>
-        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+        <p className="text-sm text-[var(--text)]" data-money>Dah belanja {formatRM(spent)}.</p>
+        <Divider />
+        <div className="mt-3 grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
           {EXPENSE_CATEGORIES.map((c) => {
             const limit = effective.find((b) => b.category === c.id)?.amount ?? 0
             const used = byCategory[c.id] ?? 0
@@ -190,5 +191,3 @@ export default function Budget() {
     </>
   )
 }
-
-
