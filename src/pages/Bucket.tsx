@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Button, Flex, Text, TextField } from '@radix-ui/themes'
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
@@ -8,6 +7,7 @@ import { formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import { PageTitle, Card, Divider } from '../components/ui'
+import { Input } from '../components/form-controls'
 
 export default function Bucket() {
   const { data, dispatch } = useHarta()
@@ -76,26 +76,20 @@ export default function Bucket() {
         return (
           <div key={bucket.id} className={layoutClass}>
           <Card>
-            <Flex justify="between" align="center" mb="2" wrap="wrap" gap="2">
+            <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-sm font-medium text-[var(--muted)]">{bucket.label}</span>
-              <Text size="3" weight="bold" className="num">
-                {formatRM(total)}
-              </Text>
-            </Flex>
+              <span className="text-base font-bold tabular-nums">{formatRM(total)}</span>
+            </div>
 
             {accounts.map((account) => (
-              <Flex key={account.id} justify="between" align="center" py="2">
-                <Text size="3">{account.name}</Text>
-                <Text size="3" className="amt">
-                  {formatRM(accountValue(data, account, month))}
-                </Text>
-              </Flex>
+              <div key={account.id} className="flex items-center justify-between py-2">
+                <span className="text-base">{account.name}</span>
+                <span className="text-base tabular-nums">{formatRM(accountValue(data, account, month))}</span>
+              </div>
             ))}
 
             {bucket.id === 'investment' && (
-              <Text as="p" size="2" color="gray" mb="0">
-                StashAway: senarai produk sahaja.
-              </Text>
+              <p className="text-sm text-[var(--muted)]">StashAway: senarai produk sahaja.</p>
             )}
 
             {bucket.id === 'saving' && (
@@ -103,33 +97,25 @@ export default function Bucket() {
                 <Divider />
 
                 {pots.length === 0 && (
-                  <Text as="p" size="2" color="gray">
-                    Belum ada pot.
-                  </Text>
+                  <p className="text-sm text-[var(--muted)]">Belum ada pot.</p>
                 )}
 
                 {result.rows.map((row, index) => (
-                  <Flex
+                  <div
                     key={row.pot.id}
-                    align="center"
-                    gap="2"
-                    py="2"
+                    className="flex cursor-grab items-center gap-2 py-2"
                     draggable
                     onDragStart={() => setDragId(row.pot.id)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => dropOn(row.pot.id)}
-                    className="cursor-grab"
                   >
-                    <Text size="1" color="gray" className="w-[18px] shrink-0">
-                      {index + 1}
-                    </Text>
-                    <Flex direction="column" className="min-w-0 flex-1">
-                      <Text size="3">{row.pot.name}</Text>
-          <span data-money className="text-xs">Baki {formatRM(row.balance)} · Tinggal {formatRM(row.remaining)}</span>
-                      <TextField.Root
+                    <span className="w-[18px] shrink-0 text-xs text-[var(--muted)]">{index + 1}</span>
+                    <div className="min-w-0 flex-1">
+                      <span className="text-base">{row.pot.name}</span>
+                      <span data-money className="block text-xs">Baki {formatRM(row.balance)} · Tinggal {formatRM(row.remaining)}</span>
+                      <Input
                         type="number"
                         min="0"
-                        size="1"
                         aria-label={`Sasaran ${row.pot.name}`}
                         value={targetEdits[row.pot.id] ?? String(row.pot.target)}
                         onChange={(e) =>
@@ -139,70 +125,60 @@ export default function Bucket() {
                         placeholder="Sasaran RM"
                         className="mt-2 w-[min(130px,100%)]"
                       />
-                    </Flex>
-                    <Flex gap="1" align="center" className="shrink-0 pr-1">
-                      <Button
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1 pr-1">
+                      <button
+                        type="button"
                         className="ui-icon-button"
-                        color="gray"
-                        variant="soft"
-                        size="1"
                         aria-label={`Naikkan ${row.pot.name}`}
                         disabled={index === 0}
                         onClick={() => dispatch({ type: 'movePot', id: row.pot.id, direction: -1 })}
                       >
                         <ArrowUp size={14} />
-                      </Button>
-                      <Button
+                      </button>
+                      <button
+                        type="button"
                         className="ui-icon-button"
-                        color="gray"
-                        variant="soft"
-                        size="1"
                         aria-label={`Turunkan ${row.pot.name}`}
                         disabled={index === pots.length - 1}
                         onClick={() => dispatch({ type: 'movePot', id: row.pot.id, direction: 1 })}
                       >
                         <ArrowDown size={14} />
-                      </Button>
-                      <Button
+                      </button>
+                      <button
+                        type="button"
                         className="ui-icon-button"
-                        color="red"
-                        variant="soft"
-                        size="1"
                         aria-label={`Buang ${row.pot.name}`}
                         onClick={() => dispatch({ type: 'removePot', id: row.pot.id })}
                       >
                         ×
-                      </Button>
-                    </Flex>
-                  </Flex>
+                      </button>
+                    </div>
+                  </div>
                 ))}
 
                 {result.extra > 0 && (
-                  <Flex justify="between" align="center" py="2">
-                    <Text size="3" weight="medium">
-                      Lebihan
-                    </Text>
-                    <Text size="3" className="amt">
-                      {formatRM(result.extra)}
-                    </Text>
-                  </Flex>
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-base font-medium">Lebihan</span>
+                    <span className="text-base tabular-nums">{formatRM(result.extra)}</span>
+                  </div>
                 )}
 
                 <Divider />
 
-                <Flex gap="2" wrap="wrap" align="end">
-                  <Text as="label" size="2" color="gray" className="min-w-[140px] flex-1">
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="min-w-[140px] flex-1 text-sm text-[var(--muted)]">
                     Pot baru
-                    <TextField.Root
+                    <Input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Contoh: Wang haji"
                       className="mt-2"
                     />
-                  </Text>
-                  <Text as="label" size="2" color="gray" className="w-[130px]">
+                  </label>
+                  <label className="w-[130px] text-sm text-[var(--muted)]">
                     Sasaran (RM)
-                    <TextField.Root
+                    <Input
                       type="number"
                       min="0"
                       value={target}
@@ -210,14 +186,14 @@ export default function Bucket() {
                       placeholder="0.00"
                       className="mt-2"
                     />
-                  </Text>
-                  <Button onClick={addPot} disabled={!name.trim()} className="min-h-11">
-                    <Flex gap="2" align="center">
+                  </label>
+                  <button type="button" onClick={addPot} disabled={!name.trim()} className="ui-button ui-button-primary min-h-11">
+                    <span className="flex items-center gap-2">
                       <Plus size={16} />
                       Tambah pot
-                    </Flex>
-                  </Button>
-                </Flex>
+                    </span>
+                  </button>
+                </div>
               </>
             )}
           </Card>
@@ -228,5 +204,3 @@ export default function Bucket() {
     </>
   )
 }
-
-

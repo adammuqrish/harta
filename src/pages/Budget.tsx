@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Checkbox, TextField } from '@radix-ui/themes'
 import { Plus, X } from 'lucide-react'
 import { useHarta } from '../data/store'
 import type { Bill } from '../data/types'
@@ -16,6 +15,7 @@ import {
   spentInMonth,
 } from '../lib/budget'
 import { Bar, Empty, Button, Money, PageTitle, Card, Divider, Section } from '../components/ui'
+import { Input, Checkbox } from '../components/form-controls'
 
 export default function Budget() {
   const { data, dispatch } = useHarta()
@@ -75,7 +75,7 @@ export default function Budget() {
     <>
       <PageTitle title="Bajet & bil" note={`Had belanja dan bil tetap untuk ${formatMonth(month)}.`} />
       <div className="mb-4">
-        <TextField.Root type="month" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[var(--date-width)]" />
+        <Input type="month" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[var(--date-width)]" />
       </div>
 
       <Card className="mb-4">
@@ -96,7 +96,7 @@ export default function Budget() {
                   <span className="whitespace-nowrap tabular-nums text-xs">
                     <Money value={used} />{limit > 0 ? ` / ${formatRM(limit)}` : ''}
                   </span>
-                  <TextField.Root
+                  <Input
                     type="number"
                     min="0"
                     value={budgetFor(c.id)}
@@ -126,13 +126,13 @@ export default function Budget() {
           <Card className="mb-3">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <label className="text-sm text-[var(--text)]">Nama bil
-                <TextField.Root value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-2" />
+                <Input value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-2" />
               </label>
               <label className="text-sm text-[var(--text)]">Jumlah (RM)
-                <TextField.Root type="number" min="0" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-2" />
+                <Input type="number" min="0" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-2" />
               </label>
               <label className="text-sm text-[var(--text)]">Hari bayar
-                <TextField.Root type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-2" />
+                <Input type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-2" />
               </label>
             </div>
             <div className="mt-3"><Button onClick={addBill} disabled={!billName.trim()}>Simpan bil</Button></div>

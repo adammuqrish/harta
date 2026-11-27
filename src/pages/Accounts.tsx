@@ -1,16 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  AlertDialog,
-  Button,
-  Checkbox,
-  Flex,
-  Heading,
-  Link as RadixLink,
-  Select,
-  Text,
-  TextField,
-} from '@radix-ui/themes'
+import { Plus } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatMonth, monthOf } from '../lib/months'
@@ -21,7 +11,8 @@ import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 import { BUCKETS } from '../lib/buckets'
 import { defaultPerformance } from '../lib/performance'
 import { Card, Divider, PageTitle, Button as HartaButton } from '../components/ui'
-import { Plus } from 'lucide-react'
+import { Input, Select, Checkbox } from '../components/form-controls'
+import { AlertDialog } from '../components/dialog'
 
 interface Form {
   id: string | null
@@ -133,36 +124,30 @@ export default function Accounts() {
   return (
     <>
       <PageTitle title="Akaun" />
-      <Flex justify="end" mb="3">
-        <Flex gap="3" align="center">
-          <RadixLink asChild size="2">
-            <Link to="/produk">Produk</Link>
-          </RadixLink>
-          <Button
+      <div className="mb-3 flex justify-end">
+        <div className="flex items-center gap-3">
+          <Link to="/produk" className="text-sm text-[var(--accent)]">Produk</Link>
+          <HartaButton
             className="account-form-action"
             onClick={() => {
               setForm(BLANK)
               setOpen(!open)
             }}
           >
-            <Flex gap="2" align="center">
+            <span className="flex items-center gap-2">
               <Plus size={16} />
               {open ? 'Tutup' : 'Tambah'}
-            </Flex>
-          </Button>
-        </Flex>
-      </Flex>
+            </span>
+          </HartaButton>
+        </div>
+      </div>
 
       {open && (
         <Card className="mb-4">
           <div className="mb-4">
-            <Heading as="h2" size="3">
-              {form.id === null ? 'Akaun baharu' : 'Ubah akaun'}
-            </Heading>
+            <h2 className="text-base font-semibold">{form.id === null ? 'Akaun baharu' : 'Ubah akaun'}</h2>
             {form.id !== null && (
-              <Text as="p" size="1" color="gray" mt="1">
-                Kemas kini maklumat {form.name}.
-              </Text>
+              <p className="mt-1 text-xs text-[var(--muted)]">Kemas kini maklumat {form.name}.</p>
             )}
           </div>
 
@@ -172,19 +157,19 @@ export default function Accounts() {
               Butiran asas
             </div>
             <div className="account-form-primary">
-              <Text as="label" size="1" color="gray">
+              <label className="text-xs text-[var(--muted)]">
                 Nama
-                <TextField.Root
+                <Input
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Contoh: ASB"
                   autoFocus
                   className="mt-2"
                 />
-              </Text>
+              </label>
             </div>
             <div className="account-form-pair grid grid-cols-1 gap-3 sm:grid-cols-2 mt-3">
-              <Text as="label" size="1" color="gray">
+              <label className="text-xs text-[var(--muted)]">
                 Kategori
                 <Select.Root value={form.category} onValueChange={(v) => pickCategory(v as Category)}>
                   <Select.Trigger className="mt-2 w-full" />
@@ -196,9 +181,9 @@ export default function Accounts() {
                     ))}
                   </Select.Content>
                 </Select.Root>
-              </Text>
+              </label>
 
-              <Text as="label" size="1" color="gray">
+              <label className="text-xs text-[var(--muted)]">
                 Bucket
                 <Select.Root
                   value={form.bucket === '' ? 'none' : form.bucket}
@@ -214,7 +199,7 @@ export default function Accounts() {
                     ))}
                   </Select.Content>
                 </Select.Root>
-              </Text>
+              </label>
             </div>
           </div>
 
@@ -224,50 +209,36 @@ export default function Accounts() {
               Perlakuan
             </div>
             <div className="account-form-options flex flex-wrap gap-2">
-              <Text
-                as="label"
-                size="2"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel-raised)] px-3"
-              >
+              <label className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel-raised)] px-3 text-sm">
                 <Checkbox
                   checked={form.liquid}
                   onCheckedChange={(v) => setForm({ ...form, liquid: v === true })}
                 />
                 Duit boleh cair
-              </Text>
+              </label>
 
-              <Text
-                as="label"
-                size="2"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel-raised)] px-3"
-              >
+              <label className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel-raised)] px-3 text-sm">
                 <Checkbox
                   checked={form.zakat}
                   onCheckedChange={(v) => setForm({ ...form, zakat: v === true })}
                 />
                 Dikira dalam zakat
-              </Text>
+              </label>
 
-              <Text
-                as="label"
-                size="2"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel-raised)] px-3"
-              >
+              <label className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel-raised)] px-3 text-sm">
                 <Checkbox
                   checked={form.performance}
                   onCheckedChange={(v) => setForm({ ...form, performance: v === true })}
                 />
                 Kira untung pelaburan
-              </Text>
+              </label>
             </div>
-            <Text as="p" size="1" color="gray" mt="2">
-              Termasuk dalam kad Prestasi pelaburan di Rancang.
-            </Text>
+            <p className="mt-2 text-xs text-[var(--muted)]">Termasuk dalam kad Prestasi pelaburan di Rancang.</p>
 
             {form.id === null && latestMonth(data) !== null && (
-              <Text as="label" size="1" color="gray" className="mt-3 block">
+              <label className="mt-3 block text-xs text-[var(--muted)]">
                 Baki pada {formatMonth(latestMonth(data) ?? month)} (kosongkan kalau akaun ini betul-betul baharu)
-                <TextField.Root
+                <Input
                   type="number"
                   min="0"
                   value={openingBalance}
@@ -275,7 +246,7 @@ export default function Accounts() {
                   placeholder="0.00"
                   className="mt-2"
                 />
-              </Text>
+              </label>
             )}
           </div>
 
@@ -287,15 +258,15 @@ export default function Accounts() {
               <>
                 <AlertDialog.Root>
                   <AlertDialog.Trigger className="ui-button ui-button-danger account-form-action"><button type="button">Arkib akaun ini</button></AlertDialog.Trigger>
-                  <AlertDialog.Content maxWidth="420px">
+                  <AlertDialog.Content className="max-w-[420px]">
                     <AlertDialog.Title>Arkib {form.name}?</AlertDialog.Title>
-                    <AlertDialog.Description size="2">
+                    <AlertDialog.Description className="text-sm text-[var(--muted)]">
                       Baki lama kekal dalam sejarah. Akaun ini tak lagi dikira dari bulan ini.
                     </AlertDialog.Description>
-                    <Flex gap="3" mt="4" justify="end">
+                    <div className="mt-4 flex justify-end gap-3">
                       <AlertDialog.Cancel className="ui-button ui-button-secondary account-form-action"><button type="button">Batal</button></AlertDialog.Cancel>
                       <AlertDialog.Action className="ui-button ui-button-danger account-form-action" onClick={archiveEditing}><button type="button">Arkib</button></AlertDialog.Action>
-                    </Flex>
+                    </div>
                   </AlertDialog.Content>
                 </AlertDialog.Root>
                 <HartaButton
@@ -328,17 +299,14 @@ export default function Accounts() {
                   <div key={account.id}>
                     {index > 0 && <Divider />}
                     <div className="-mx-2 rounded-lg px-2">
-                      <Button
-                        variant="ghost"
-                        color="gray"
+                      <button
+                        type="button"
                         onClick={() => edit(account)}
                         className="account-row-button w-full justify-between px-2 py-3"
                       >
-                        <Text size="3" className="min-w-0 truncate">{account.name}</Text>
-                        <Text size="3" className="amt whitespace-nowrap">
-                          {formatRM(accountValue(data, account, month))}
-                        </Text>
-                      </Button>
+                        <span className="min-w-0 truncate text-base">{account.name}</span>
+                        <span className="whitespace-nowrap tabular-nums text-base">{formatRM(accountValue(data, account, month))}</span>
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -349,37 +317,33 @@ export default function Accounts() {
       </div>
 
       {active.length === 0 && (
-        <Text as="p" color="gray" align="center">
-          Belum ada akaun. Tekan Tambah.
-        </Text>
+        <p className="text-center text-[var(--muted)]">Belum ada akaun. Tekan Tambah.</p>
       )}
 
       <Divider />
 
       <details>
         <summary>
-          <Text size="2" color="gray">
-            Buka: cara tahu nombor yang betul
-          </Text>
+          <span className="text-sm text-[var(--muted)]">Buka: cara tahu nombor yang betul</span>
         </summary>
-        <Flex direction="column" gap="2" mt="2">
-          <Text as="p" size="2" color="gray" m="0">
+        <div className="mt-2 flex flex-col gap-2">
+          <p className="m-0 text-sm text-[var(--muted)]">
             <strong>KWSP:</strong> buka i-Akaun, tab Simpanan. Ambil jumlah simpanan pekerja dan
             majikan, bukan hanya caruman bulan ini.
-          </Text>
-          <Text as="p" size="2" color="gray" m="0">
+          </p>
+          <p className="m-0 text-sm text-[var(--muted)]">
             <strong>ASNB / ASB:</strong> buka myASNB, ambil Jumlah Pelaburan (bukan keuntungan tahun
             itu).
-          </Text>
-          <Text as="p" size="2" color="gray" m="0">
+          </p>
+          <p className="m-0 text-sm text-[var(--muted)]">
             <strong>Tunai dan e-dompet:</strong> baki dalam app bank, Versa, ShopeePay Money+, TNG GO+
             pada hari yang sama setiap bulan.
-          </Text>
-          <Text as="p" size="2" color="gray" m="0">
+          </p>
+          <p className="m-0 text-sm text-[var(--muted)]">
             <strong>Hutang:</strong> baki pinjaman yang tinggal, bukan jumlah asal. Ambil dari
             penyata bulanan.
-          </Text>
-        </Flex>
+          </p>
+        </div>
       </details>
 
       {archived.length > 0 && (
@@ -388,25 +352,23 @@ export default function Accounts() {
             <span className="text-sm font-medium text-[var(--muted)]">Diarkib</span>
           </div>
           {archived.map((account) => (
-            <Flex key={account.id} justify="between" align="center" py="3">
-              <Text size="2" color="gray">
+            <div key={account.id} className="flex items-center justify-between py-3">
+              <span className="text-sm text-[var(--muted)]">
                 {account.name} · {account.archivedAt}
-              </Text>
-              <Button
-                variant="ghost"
-                size="1"
+              </span>
+              <button
+                type="button"
+                className="ui-button ui-button-secondary"
                 onClick={() =>
                   dispatch({ type: 'updateAccount', account: { ...account, archivedAt: null } })
                 }
               >
                 Buka semula
-              </Button>
-            </Flex>
+              </button>
+            </div>
           ))}
         </>
       )}
     </>
   )
 }
-
-

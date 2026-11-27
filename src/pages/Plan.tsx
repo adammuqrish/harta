@@ -1,14 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  Button,
-  Flex,
-  Heading,
-  Link as RadixLink,
-  Progress,
-  Text,
-  TextField,
-} from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import { firstMonth, latestMonth, networthAt, networthSeries } from '../lib/networth'
 import { formatMonth, monthRange } from '../lib/months'
@@ -22,17 +13,14 @@ import { performanceForMonth } from '../lib/performance'
 import SectionLabel from '../components/SectionLabel'
 import { Plus } from 'lucide-react'
 import { PageTitle, Card, Divider, Badge } from '../components/ui'
+import { Input, Progress } from '../components/form-controls'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <Flex justify="between" py="2">
-      <Text size="2" color="gray">
-        {label}
-      </Text>
-      <Text size="2" className="amt">
-        {value}
-      </Text>
-    </Flex>
+    <div className="flex items-center justify-between py-2">
+      <span className="text-sm text-[var(--muted)]">{label}</span>
+      <span className="text-sm tabular-nums">{value}</span>
+    </div>
   )
 }
 
@@ -47,10 +35,10 @@ export default function Plan() {
 
   if (month === null) {
     return (
-      <Flex direction="column" align="center" gap="2" p="6">
-        <Text color="gray">Isi baki bulan ini dahulu.</Text>
+      <div className="flex flex-col items-center gap-2 p-6">
+        <span className="text-[var(--muted)]">Isi baki bulan ini dahulu.</span>
         <Link to="/update">Kemas kini baki</Link>
-      </Flex>
+      </div>
     )
   }
 
@@ -110,31 +98,23 @@ export default function Plan() {
       {performance.rows.length > 0 && (
         <Card className="mb-4">
           <SectionLabel>Prestasi pelaburan</SectionLabel>
-          <Text size="2" color="gray">
-            Jumlah untung {formatMonth(month)}
-          </Text>
-          <Heading size="6" className="num" mt="1">
-            {formatRM(performance.gain)}
-          </Heading>
-          <Text as="p" size="2" color="gray" data-money>
+          <span className="text-sm text-[var(--muted)]">Jumlah untung {formatMonth(month)}</span>
+          <h2 className="num mt-1 text-2xl font-semibold">{formatRM(performance.gain)}</h2>
+          <p className="text-sm text-[var(--muted)]" data-money>
             Naik {formatRM(performance.change)} · Modal {formatRM(performance.contribution)} · Ditarik {formatRM(performance.withdrawal)}
-          </Text>
+          </p>
           {performance.rows.map((row) => (
             <div key={row.accountId}>
-              <Flex justify="between" align="baseline" mt="3">
-                <Text size="3">{row.name}</Text>
-                <Text size="3" className="amt">
-                  {formatRM(row.gain)}
-                </Text>
-              </Flex>
-              <Text as="p" size="1" color="gray" mb="0" data-money>
+              <div className="mt-3 flex items-baseline justify-between">
+                <span className="text-base">{row.name}</span>
+                <span className="text-base tabular-nums">{formatRM(row.gain)}</span>
+              </div>
+              <p className="mb-0 text-xs text-[var(--muted)]" data-money>
                 Naik {formatRM(row.change)} · Modal {formatRM(row.contribution)} · Ditarik {formatRM(row.withdrawal)}
-              </Text>
+              </p>
             </div>
           ))}
-          <Text as="p" size="1" color="gray" mb="0">
-            Untung = naik baki tolak modal ditambah tambah wang ditarik.
-          </Text>
+          <p className="mb-0 text-xs text-[var(--muted)]">Untung = naik baki tolak modal ditambah tambah wang ditarik.</p>
         </Card>
       )}
 
@@ -142,46 +122,36 @@ export default function Plan() {
       <Card>
         <SectionLabel>Semakan</SectionLabel>
         {checkup(data, month, spend).map((finding) => (
-          <Flex key={finding.id} direction="column" mt="2">
-            <Text
-              size="2"
-              weight="bold"
-              color={finding.level === 'warning' ? 'red' : finding.level === 'ok' ? 'jade' : undefined}
+          <div key={finding.id} className="mt-2 flex flex-col">
+            <span
+              className={`text-sm font-bold ${finding.level === 'warning' ? 'text-[var(--danger)]' : finding.level === 'ok' ? 'text-[var(--accent)]' : ''}`}
             >
               {finding.title}
-            </Text>
-            <Text size="2" color="gray">
-              {finding.detail}
-            </Text>
-          </Flex>
+            </span>
+            <span className="text-sm text-[var(--muted)]">{finding.detail}</span>
+          </div>
         ))}
-        <Text as="p" size="1" color="gray" mb="0">
-          Pemerhatian dari nombor awak sendiri, bukan nasihat pelaburan.
-        </Text>
+        <p className="mb-0 text-xs text-[var(--muted)]">Pemerhatian dari nombor awak sendiri, bukan nasihat pelaburan.</p>
       </Card>
 
       <Card>
         <SectionLabel>Kalkulator zakat</SectionLabel>
         {nisabValue === null ? (
-          <Text as="p" size="2" color="gray">
+          <p className="text-sm text-[var(--muted)]">
             Harga emas belum ada.{' '}
-            <RadixLink asChild>
-              <Link to="/settings">Ambil dalam Tetapan</Link>
-            </RadixLink>
+            <Link to="/settings" className="text-[var(--accent)]">Ambil dalam Tetapan</Link>
             .
-          </Text>
+          </p>
         ) : (
           <>
-            <Heading size="5" className="num" mt="1">
-              {due === null || due === 0 ? 'Belum wajib' : formatRM(due)}
-            </Heading>
+            <h2 className="num mt-1 text-xl font-semibold">{due === null || due === 0 ? 'Belum wajib' : formatRM(due)}</h2>
             <Row label="Nisab (85g emas)" value={formatRM(nisabValue)} />
             <Row label="Harta layak zakat" value={formatRM(base)} />
             <Row label="Kadar" value="2.5%" />
 
-            <Text as="label" size="1" color="gray" className="mt-4 block">
+            <label className="mt-4 block text-xs text-[var(--muted)]">
               Tarikh mula haul
-              <TextField.Root
+              <Input
                 type="date"
                 value={data.settings.haulStart ?? ''}
                 onChange={(e) =>
@@ -192,33 +162,27 @@ export default function Plan() {
                 }
                 className="mt-2"
               />
-            </Text>
+            </label>
             {haul !== null && (
-              <Text as="p" size="2" color={haul.eligible ? 'jade' : 'gray'} mb="0" className="mt-2">
+              <p className={`mt-2 mb-0 text-sm ${haul.eligible ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`}>
                 {haul.eligible
                   ? `Haul cukup: ${haul.days} hari, ${haul.monthsChecked} bulan semuanya atas nisab.`
                   : `${haul.days} hari sejak mula. ${haul.days < 365 ? 'Haul belum cukup setahun.' : `${haul.failingMonths.length} bulan di bawah nisab.`}`}
-              </Text>
+              </p>
             )}
-            <Text as="p" size="1" color="gray" mb="0">
-              Nisab guna harga emas hari ini untuk semua bulan. Anggaran, bukan fatwa.
-            </Text>
+            <p className="mb-0 text-xs text-[var(--muted)]">Nisab guna harga emas hari ini untuk semua bulan. Anggaran, bukan fatwa.</p>
           </>
         )}
       </Card>
 
       <Card>
         <SectionLabel>Berapa lama duit tahan</SectionLabel>
-        <Heading size="5" className="num" mt="1">
-          {months === null ? 'Isi belanja' : `${months.toFixed(1)} bulan`}
-        </Heading>
-        <Text as="p" size="2" color="gray" mt="0">
-          Duit boleh cair {formatRM(liquid)} dibahagi belanja bulanan.
-        </Text>
+        <h2 className="num mt-1 text-xl font-semibold">{months === null ? 'Isi belanja' : `${months.toFixed(1)} bulan`}</h2>
+        <p className="mt-0 text-sm text-[var(--muted)]">Duit boleh cair {formatRM(liquid)} dibahagi belanja bulanan.</p>
 
-        <Text as="label" size="1" color="gray" className="block">
+        <label className="block text-xs text-[var(--muted)]">
           Belanja bulanan
-          <TextField.Root
+          <Input
             type="number"
             min="0"
             placeholder="0.00"
@@ -227,50 +191,48 @@ export default function Plan() {
             onBlur={saveSpend}
             className="mt-2"
           />
-        </Text>
+        </label>
 
         <Divider />
         <Row label="Bebas kewangan (25 kali belanja setahun)" value={formatRM(fire)} />
         <Row label="Kekayaan sekarang" value={formatRM(worth)} />
         {spend > 0 && (
-          <Text as="p" size="2" color="gray" mb="0">
+          <p className="mb-0 text-sm text-[var(--muted)]">
             {fireMonths === 0
               ? 'Dah lepas nombor bebas kewangan.'
               : fireMonths === null
                 ? 'Takkan sampai pada kadar sekarang.'
                 : `Anggaran sampai ${formatMonth(projectedMonth(month, fireMonths))} (${fireMonths} bulan) pada purata ${formatRM(growth)} sebulan.`}
-          </Text>
+          </p>
         )}
-        <Text as="p" size="1" color="gray" mb="0">
-          Belanja kosong bermakna app tak boleh kira.
-        </Text>
+        <p className="mb-0 text-xs text-[var(--muted)]">Belanja kosong bermakna app tak boleh kira.</p>
       </Card>
 
       <Card>
-        <Flex justify="between" align="center">
+        <div className="flex items-center justify-between">
           <SectionLabel>Matlamat</SectionLabel>
-          <Button variant="ghost" size="1" onClick={() => setGoalOpen(!goalOpen)}>
-            <Flex gap="2" align="center">
+          <button type="button" className="ui-button ui-button-secondary" onClick={() => setGoalOpen(!goalOpen)}>
+            <span className="flex items-center gap-2">
               <Plus size={16} />
               {goalOpen ? 'Tutup' : 'Tambah'}
-            </Flex>
-          </Button>
-        </Flex>
+            </span>
+          </button>
+        </div>
 
         {goalOpen && (
-          <Flex direction="column" gap="3" mt="3">
-            <Text as="label" size="1" color="gray">
+          <div className="mt-3 flex flex-col gap-3">
+            <label className="text-xs text-[var(--muted)]">
               Nama
-              <TextField.Root
+              <Input
                 value={goalName}
                 onChange={(e) => setGoalName(e.target.value)}
                 placeholder="RM 100,000"
                 className="mt-2"
               />
-            </Text>
-            <Text as="label" size="1" color="gray">
+            </label>
+            <label className="text-xs text-[var(--muted)]">
               Sasaran (RM)
-              <TextField.Root
+              <Input
                 type="number"
                 min="0"
                 value={goalTarget}
@@ -278,70 +240,60 @@ export default function Plan() {
                 placeholder="100000"
                 className="mt-2"
               />
-            </Text>
-            <Text as="label" size="1" color="gray">
+            </label>
+            <label className="text-xs text-[var(--muted)]">
               Tarikh sasaran (pilihan)
-              <TextField.Root
+              <Input
                 type="date"
                 value={goalDate}
                 onChange={(e) => setGoalDate(e.target.value)}
                 className="mt-2"
               />
-            </Text>
-            <Button onClick={addGoal} disabled={!goalName.trim()}>
+            </label>
+            <button type="button" className="ui-button ui-button-primary" onClick={addGoal} disabled={!goalName.trim()}>
               Simpan matlamat
-            </Button>
-          </Flex>
+            </button>
+          </div>
         )}
 
         {data.goals.length === 0 && !goalOpen && (
-          <Text as="p" size="2" color="gray" mb="0">
-            Belum ada matlamat.
-          </Text>
+          <p className="mb-0 text-sm text-[var(--muted)]">Belum ada matlamat.</p>
         )}
 
         {data.goals.map((goal) => {
           const left = monthsToTarget(worth, goal.target, growth)
           return (
-            <Flex key={goal.id} direction="column" gap="2" mt="3">
-              <Flex justify="between">
-                <Text size="2">{goal.name}</Text>
-                <Text size="2" className="amt">
-                  {formatRM(worth)} / {formatRM(goal.target)}
-                </Text>
-              </Flex>
+            <div key={goal.id} className="mt-3 flex flex-col gap-2">
+              <div className="flex justify-between">
+                <span className="text-sm">{goal.name}</span>
+                <span className="text-sm tabular-nums">{formatRM(worth)} / {formatRM(goal.target)}</span>
+              </div>
               <Progress value={Math.round(goalProgress(worth, goal.target) * 100)} />
-              <Flex justify="between" align="center" gap="2">
-                <Text size="2" color="gray">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm text-[var(--muted)]">
                   {left === 0
                     ? 'Dah sampai.'
                     : left === null
                       ? 'Takkan sampai pada kadar sekarang.'
                       : `Anggaran sampai ${formatMonth(projectedMonth(month, left))} (${left} bulan) pada purata ${formatRM(growth)} sebulan.`}
-                </Text>
-                <Button
-                  variant="ghost"
-                  size="1"
+                </span>
+                <button
+                  type="button"
+                  className="ui-button ui-button-secondary"
                   onClick={() => dispatch({ type: 'removeGoal', id: goal.id })}
                 >
                   Buang
-                </Button>
-              </Flex>
-            </Flex>
+                </button>
+              </div>
+            </div>
           )
         })}
       </Card>
       </div>
 
-      <Flex justify="center" mt="4">
-        <Badge tone="neutral">
-          Bukan nasihat pelaburan
-        </Badge>
-      </Flex>
+      <div className="mt-4 flex justify-center">
+        <Badge tone="neutral">Bukan nasihat pelaburan</Badge>
+      </div>
     </>
   )
 }
-
-
-
-

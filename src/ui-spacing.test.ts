@@ -120,7 +120,7 @@ describe('ui spacing', () => {
     expect(heading.length).toBe(1)
     expect(save.length).toBe(1)
     expect(save.hasClass('w-full')).toBe(false)
-    expect($('input[type=month]').closest('.rt-TextFieldRoot').hasClass('w-[220px]')).toBe(true)
+    expect($('input[type=month]').hasClass('w-[220px]')).toBe(true)
   })
 
   it('keeps account hover inside rounded rows with visible dividers', () => {
@@ -141,7 +141,7 @@ describe('ui spacing', () => {
     const helper = $('p').filter((_, element) => $(element).text().includes('Haul belum cukup'))
 
     expect(dateInput.length).toBe(1)
-    expect(dateInput.closest('.rt-TextFieldRoot').hasClass('mt-2')).toBe(true)
+    expect(dateInput.hasClass('mt-2')).toBe(true)
     expect(helper.length).toBe(1)
     expect(helper.hasClass('mt-2')).toBe(true)
   })

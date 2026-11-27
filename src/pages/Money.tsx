@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Select, TextField } from '@radix-ui/themes'
+import { Select } from '../components/form-controls'
+import { Input } from '../components/form-controls'
 
 import { Link } from 'react-router-dom'
 import { Pencil, Plus, Search, X } from 'lucide-react'
@@ -106,7 +107,7 @@ export default function Money() {
       </Card>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <TextField.Root
+        <Input
           type="month"
           value={month}
           onChange={(e) => changeMonth(e.target.value)}
@@ -169,11 +170,11 @@ export default function Money() {
             )}
             <label className="text-sm text-[var(--text)]">
               Jumlah (RM)
-              <TextField.Root type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="mt-2 w-full" />
+              <Input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="mt-2 w-full" />
             </label>
             <label className="text-sm text-[var(--text)]">
               Tarikh
-              <TextField.Root type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-2 w-full" />
+              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-2 w-full" />
             </label>
             {kind === 'expense' && (
               <>
@@ -200,7 +201,7 @@ export default function Money() {
             )}
             <label className="text-sm text-[var(--text)] md:col-span-2">
               Nota
-              <TextField.Root value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nasi lemak" className="mt-2 w-full" />
+              <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nasi lemak" className="mt-2 w-full" />
             </label>
           </div>
           <div className="transaction-form-footer mt-3 flex justify-end">

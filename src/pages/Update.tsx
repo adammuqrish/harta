@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Flex, Text, TextField } from '@radix-ui/themes'
 import { Link } from 'react-router-dom'
 import { Save } from 'lucide-react'
 import { useHarta } from '../data/store'
@@ -10,6 +9,7 @@ import { isPerformanceAccount } from '../lib/performance'
 import { balanceUpdatesToSave } from '../lib/update-plan'
 import { suggestedWithdrawal } from '../lib/withdrawal-suggestion'
 import { Button, PageTitle, Card, Section } from '../components/ui'
+import { Input } from '../components/form-controls'
 
 export default function Update() {
   const { data, dispatch } = useHarta()
@@ -90,12 +90,10 @@ export default function Update() {
 
   if (active.length === 0) {
     return (
-      <Flex direction="column" align="center" gap="2" p="6">
-        <Text size="3" color="gray">
-          Tiada akaun lagi.
-        </Text>
+      <div className="flex flex-col items-center gap-2 p-6">
+        <span className="text-base text-[var(--muted)]">Tiada akaun lagi.</span>
         <Link to="/accounts">Tambah akaun</Link>
-      </Flex>
+      </div>
     )
   }
 
@@ -103,7 +101,7 @@ export default function Update() {
     <>
       <PageTitle title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
       <div className="mb-4">
-        <TextField.Root type="month" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[220px]" />
+        <Input type="month" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[220px]" />
       </div>
 
       <Section
@@ -120,60 +118,57 @@ export default function Update() {
                 <div className="flex h-full flex-col justify-between gap-3">
                   <div className="balance-card-row flex items-center justify-between gap-3">
                     <div className="flex min-w-0 flex-col gap-1">
-                      <Text as="label" size="3" htmlFor={`balance-${account.id}`} className="block truncate">
+                      <label htmlFor={`balance-${account.id}`} className="block truncate text-base">
                         {account.name}
-                      </Text>
-                      <Text size="2" color="gray" className="block break-words">
+                      </label>
+                      <span className="block break-words text-sm text-[var(--muted)]">
                         {data.balances.some(
                           (b) => b.accountId === account.id && b.month <= prevMonth(month),
                         )
                           ? <>Bulan lepas: <span data-money>{formatRM(accountValue(data, account, prevMonth(month)))}</span></>
                           : 'Belum ada baki sebelum ini'}
-                      </Text>
+                      </span>
                     </div>
-                    <TextField.Root
+                    <Input
                       id={`balance-${account.id}`}
                       type="number"
                       min="0"
-                      size="2"
                       value={valueOf(account.id)}
                       onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
                       placeholder="Baki baru"
-                      className="w-[140px] shrink-0 [&_input]:text-right"
+                      className="w-[140px] shrink-0 text-right"
                     />
                   </div>
                   {isPerformanceAccount(account) && (
                     <div className="flex flex-col gap-2">
-                      <Text as="label" size="1" color="gray" htmlFor={`contribution-${account.id}`}>
+                      <label htmlFor={`contribution-${account.id}`} className="text-xs text-[var(--muted)]">
                         Modal ditambah untuk {account.name}
-                      </Text>
-                      <TextField.Root
+                      </label>
+                      <Input
                         id={`contribution-${account.id}`}
                         type="number"
                         min="0"
-                        size="2"
                         value={contributionValueOf(account.id)}
                         onChange={(e) => setContributions({ ...contributions, [account.id]: e.target.value })}
                         placeholder="Contoh: 1,000"
                         className="contribution-input w-full max-w-none"
                       />
-                      <Text as="label" size="1" color="gray" htmlFor={`withdrawal-${account.id}`}>
+                      <label htmlFor={`withdrawal-${account.id}`} className="text-xs text-[var(--muted)]">
                         Wang ditarik untuk {account.name}
-                      </Text>
-                      <TextField.Root
+                      </label>
+                      <Input
                         id={`withdrawal-${account.id}`}
                         type="number"
                         min="0"
-                        size="2"
                         value={withdrawalValueOf(account.id)}
                         onChange={(e) => setWithdrawals({ ...withdrawals, [account.id]: e.target.value })}
                         placeholder="Contoh: 300"
                         className="withdrawal-input w-full max-w-none"
                       />
                       {isPerformanceAccount(account) && account.bucket === 'spending' && suggestedWithdrawal(data, month, account.id) > 0 && (
-                        <Text size="1" color="gray">
+                        <span className="text-xs text-[var(--muted)]">
                           Cadangan (perbelanjaan): {formatRM(suggestedWithdrawal(data, month, account.id))}
-                        </Text>
+                        </span>
                       )}
                     </div>
                   )}
@@ -187,5 +182,3 @@ export default function Update() {
     </>
   )
 }
-
-
