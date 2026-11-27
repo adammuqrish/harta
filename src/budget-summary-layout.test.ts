@@ -13,7 +13,7 @@ describe('budget summary layout', () => {
   it('makes the total value larger, spent sentence body text, divider before grid', () => {
     const code = src('./pages/Budget.tsx')
 
-    expect(code).toContain('text-lg')
+    expect(code).toContain('text-3xl')
     expect(code).toContain('text-[var(--text)]" data-money>Dah belanja')
     expect(code).toContain('<Divider />\n        <div className="mt-3 grid grid-cols-1 items-start gap-3 lg:grid-cols-2">')
 

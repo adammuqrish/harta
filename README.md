@@ -87,6 +87,22 @@ mysqldump -u root -p harta > harta-2026-11-13.sql
 
 Atau guna butang **Tetapan → Eksport data** dalam app, yang hasilkan fail `json`.
 
+## Migrasi pangkalan data sedia ada
+
+Kalau pangkalan data dah wujud sebelum lajur `withdrawal` ditambah, jalankan sekali:
+
+```bash
+mysql -u root -p harta < server/migration-add-withdrawal.sql
+```
+
+Atau dengan klien XAMPP:
+
+```bash
+C:\xampp\mysql\bin\mysql.exe -u root -p harta < server/migration-add-withdrawal.sql
+```
+
+Pemasangan baharu tak perlu: `server/schema.sql` dah ada lajur `withdrawal`.
+
 ## Ujian
 
 ```bash

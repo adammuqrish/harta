@@ -81,7 +81,7 @@ export default function Budget() {
       <Card className="mb-4">
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm text-[var(--muted)]">Had bulan ini</span>
-          <Money value={total === 0 ? null : total} className="text-lg text-xl text-2xl text-3xl font-semibold" />
+          <Money value={total === 0 ? null : total} className="text-3xl font-semibold" />
         </div>
         <p className="text-sm text-[var(--text)]" data-money>Dah belanja {formatRM(spent)}.</p>
         <Divider />

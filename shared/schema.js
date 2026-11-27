@@ -37,11 +37,6 @@ const balanceSchema = z.object(
       .finite('Wang ditarik mesti nombor.')
       .min(0, 'Wang ditarik mesti sifar atau lebih.')
       .optional(),
-    withdrawal: z
-      .number({ error: 'Wang ditarik mesti nombor.' })
-      .finite('Wang ditarik mesti nombor.')
-      .min(0, 'Wang ditarik mesti sifar atau lebih.')
-      .optional(),
   },
   { error: 'Baki mesti objek.' },
 )

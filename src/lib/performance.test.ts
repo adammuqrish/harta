@@ -24,6 +24,18 @@ describe('performance', () => {
     expect(isPerformanceAccount(bank)).toBe(false)
   })
 
+  it('adds a non-zero withdrawal back into gain', () => {
+    const out = performanceForMonth(
+      data([kwsp], [
+        { accountId: 'k', month: '2026-10', amount: 10000 },
+        { accountId: 'k', month: '2026-11', amount: 11000, contribution: 1000, withdrawal: 500 },
+      ]),
+      '2026-11',
+    )
+    expect(out.rows[0]).toEqual({ accountId: 'k', name: 'KWSP', change: 1000, contribution: 1000, withdrawal: 500, gain: 500 })
+    expect(out.gain).toBe(500)
+  })
+
   it('subtracts the contribution from the balance change', () => {
     const out = performanceForMonth(
       data([kwsp], [
