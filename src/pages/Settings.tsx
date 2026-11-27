@@ -11,7 +11,7 @@ import { PageTitle, Card, Button } from '../components/ui'
 
 function Label({ children }: { children: string }) {
   return (
-    <Flex align="center" gap="2">
+    <Flex align="center" gap="3">
       <div className="rule-sm" aria-hidden="true" />
       <Text size="2" color="gray" weight="medium">
         {children}
@@ -84,7 +84,7 @@ export default function Settings() {
         <div className="space-y-3">
           <Label>Harga emas</Label>
           {goldPerGram === null ? (
-            <Text as="p" size="2" color="gray">
+            <Text as="p" size="2" color="gray" className="leading-relaxed">
               Belum ada harga emas.
             </Text>
           ) : (
@@ -96,7 +96,7 @@ export default function Settings() {
                   / gram
                 </Text>
               </Heading>
-              <Text as="p" size="2" color="gray">
+              <Text as="p" size="2" color="gray" className="leading-relaxed">
                 {goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}
                 {isStale(goldFetchedAt, new Date()) ? ' · dah lama, elok ambil semula' : ''}
               </Text>
@@ -106,7 +106,7 @@ export default function Settings() {
             {busy ? 'Mengambil...' : 'Ambil semula'}
           </Button>
           {goldError && (
-            <Text as="p" size="2" color="red">
+            <Text as="p" size="2" color="red" className="leading-relaxed">
               {goldError}
             </Text>
           )}
@@ -116,7 +116,7 @@ export default function Settings() {
       <Card className="w-full self-start md:w-[calc(50%-0.5rem)]">
         <div className="space-y-3">
           <Label>Sandaran</Label>
-          <Text as="p" size="2" color="gray">
+          <Text as="p" size="2" color="gray" className="leading-relaxed">
             Data disimpan di komputer ini. Muat turun salinan di sini bila-bila masa.
           </Text>
           <Flex gap="3" wrap="wrap">
@@ -144,16 +144,16 @@ export default function Settings() {
             </label>
           </Flex>
           {notice && (
-            <Text as="p" size="2" color="jade">
+            <Text as="p" size="2" color="jade" className="leading-relaxed">
               {notice}
             </Text>
           )}
           {error && (
-            <Text as="p" size="2" color="red">
+            <Text as="p" size="2" color="red" className="leading-relaxed">
               {error}
             </Text>
           )}
-          <Text as="p" size="1" color="gray" mb="0">
+          <Text as="p" size="1" color="gray" mb="0" className="leading-relaxed">
             Eksport terakhir:{' '}
             {data.settings.lastExportAt
               ? new Date(data.settings.lastExportAt).toLocaleString('ms-MY')
