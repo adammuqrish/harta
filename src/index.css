@@ -268,6 +268,10 @@ input[type='number']:not(.contribution-input):not(.withdrawal-input) {
   justify-content: space-between;
 }
 
+.account-row-button:hover {
+  background-color: var(--panel-raised);
+}
+
 .account-form-action {
   min-height: 44px;
 }
