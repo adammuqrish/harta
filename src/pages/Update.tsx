@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Flex, Text, TextField } from '@radix-ui/themes'
 import { Link } from 'react-router-dom'
 import { Save } from 'lucide-react'
@@ -8,6 +8,7 @@ import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { isPerformanceAccount } from '../lib/performance'
 import { balanceUpdatesToSave } from '../lib/update-plan'
+import { suggestedWithdrawal } from '../lib/withdrawal-suggestion'
 import { Button, PageTitle, Card, Section } from '../components/ui'
 
 export default function Update() {
@@ -19,7 +20,27 @@ export default function Update() {
   const [saved, setSaved] = useState<string | null>(null)
 
   const active = data.accounts.filter((a) => a.archivedAt === null)
+  const suggested = suggestedWithdrawal(data, month)
   const updates = balanceUpdatesToSave(data, month, active, edits, contributions, withdrawals)
+
+  // Prefill suggested withdrawal for spending performance accounts only when
+  // the user has not entered (and no saved) manual withdrawal for that account.
+  useEffect(() => {
+    if (suggested <= 0) return
+    setWithdrawals((prev) => {
+      let changed = false
+      const next = { ...prev }
+      for (const account of active) {
+        if (!isPerformanceAccount(account) || account.bucket !== 'spending') continue
+        const saved = data.balances.find((b) => b.accountId === account.id && b.month === month)
+        if (saved?.withdrawal) continue
+        if (prev[account.id] !== undefined) continue
+        next[account.id] = String(suggested)
+        changed = true
+      }
+      return changed ? next : prev
+    })
+  }, [month, data, active, suggested])
 
   function changeMonth(next: string) {
     if (next === '') return
@@ -49,7 +70,10 @@ export default function Update() {
     const edit = withdrawals[accountId]
     if (edit !== undefined) return edit
     const saved = data.balances.find((b) => b.accountId === accountId && b.month === month)
-    return saved?.withdrawal ? String(saved.withdrawal) : ''
+    if (saved?.withdrawal) return String(saved.withdrawal)
+    const account = data.accounts.find((a) => a.id === accountId)
+    if (!account || !isPerformanceAccount(account) || account.bucket !== 'spending' || suggested <= 0) return ''
+    return String(suggested)
   }
 
   function save() {
@@ -143,6 +167,11 @@ export default function Update() {
                         placeholder="Contoh: 300"
                         className="withdrawal-input w-full max-w-none"
                       />
+                      {isPerformanceAccount(account) && account.bucket === 'spending' && suggested > 0 && (
+                        <Text size="1" color="gray">
+                          Cadangan (perbelanjaan): {formatRM(suggested)}
+                        </Text>
+                      )}
                     </div>
                   )}
                 </div>
