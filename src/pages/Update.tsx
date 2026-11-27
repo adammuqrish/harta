@@ -20,13 +20,12 @@ export default function Update() {
   const [saved, setSaved] = useState<string | null>(null)
 
   const active = data.accounts.filter((a) => a.archivedAt === null)
-  const suggested = suggestedWithdrawal(data, month)
   const updates = balanceUpdatesToSave(data, month, active, edits, contributions, withdrawals)
-
+  
   // Prefill suggested withdrawal for spending performance accounts only when
   // the user has not entered (and no saved) manual withdrawal for that account.
+  // Each account gets its own suggestion so Go+ and Money+ are not double-counted.
   useEffect(() => {
-    if (suggested <= 0) return
     setWithdrawals((prev) => {
       let changed = false
       const next = { ...prev }
@@ -35,12 +34,14 @@ export default function Update() {
         const saved = data.balances.find((b) => b.accountId === account.id && b.month === month)
         if (saved?.withdrawal) continue
         if (prev[account.id] !== undefined) continue
-        next[account.id] = String(suggested)
+        const suggestion = suggestedWithdrawal(data, month, account.id)
+        if (suggestion <= 0) continue
+        next[account.id] = String(suggestion)
         changed = true
       }
       return changed ? next : prev
     })
-  }, [month, data, active, suggested])
+  }, [month, data, active])
 
   function changeMonth(next: string) {
     if (next === '') return
@@ -72,8 +73,10 @@ export default function Update() {
     const saved = data.balances.find((b) => b.accountId === accountId && b.month === month)
     if (saved?.withdrawal) return String(saved.withdrawal)
     const account = data.accounts.find((a) => a.id === accountId)
-    if (!account || !isPerformanceAccount(account) || account.bucket !== 'spending' || suggested <= 0) return ''
-    return String(suggested)
+    if (!account || !isPerformanceAccount(account) || account.bucket !== 'spending') return ''
+    const suggestion = suggestedWithdrawal(data, month, account.id)
+    if (suggestion <= 0) return ''
+    return String(suggestion)
   }
 
   function save() {
@@ -167,9 +170,9 @@ export default function Update() {
                         placeholder="Contoh: 300"
                         className="withdrawal-input w-full max-w-none"
                       />
-                      {isPerformanceAccount(account) && account.bucket === 'spending' && suggested > 0 && (
+                      {isPerformanceAccount(account) && account.bucket === 'spending' && suggestedWithdrawal(data, month, account.id) > 0 && (
                         <Text size="1" color="gray">
-                          Cadangan (perbelanjaan): {formatRM(suggested)}
+                          Cadangan (perbelanjaan): {formatRM(suggestedWithdrawal(data, month, account.id))}
                         </Text>
                       )}
                     </div>

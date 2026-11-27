@@ -80,6 +80,7 @@ function normalize(args: unknown[]): {
 
 export function suggestedWithdrawal(...args: unknown[]): number {
   const { transactions, accounts, month, accountId } = normalize(args)
+  if (!month) return 0
   const accountById = new Map(accounts.map((a) => [a.id, a]))
   let total = 0
   for (const t of transactions) {
