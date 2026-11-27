@@ -6,23 +6,19 @@ function src(path: string): string {
 }
 
 describe('framework cascade', () => {
-  it('does not import Radix CSS directly in main.tsx', () => {
+  it('does not import Radix Themes in main.tsx', () => {
     const main = src('./main.tsx')
-    expect(main).not.toMatch(/import\s+['"]@radix-ui\/themes\/styles\.css['"]/)
+    expect(main).not.toMatch(/@radix-ui\/themes/)
   })
 
-  it('imports Radix CSS into a radix layer in index.css', () => {
+  it('does not import Radix CSS into index.css', () => {
     const css = src('./index.css')
-    expect(css).toMatch(/@layer\s+radix\b/)
-    expect(css).toContain('@radix-ui/themes/styles.css')
-    expect(css).toMatch(/layer\(\s*radix\s*\)/)
+    expect(css).not.toContain('@radix-ui/themes/styles.css')
+    expect(css).not.toMatch(/@layer\s+radix\b/)
   })
 
-  it('declares the radix layer before Tailwind layers', () => {
+  it('imports Tailwind CSS into index.css', () => {
     const css = src('./index.css')
-    const radixLayerIndex = css.indexOf('@layer radix')
-    const tailwindImportIndex = css.indexOf('@import "tailwindcss"')
-    expect(radixLayerIndex).toBeGreaterThanOrEqual(0)
-    expect(tailwindImportIndex).toBeGreaterThan(radixLayerIndex)
+    expect(css).toContain('@import "tailwindcss"')
   })
 })

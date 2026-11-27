@@ -1,6 +1,5 @@
-@layer radix, theme, base, components, utilities;
+@layer theme, base, components, utilities;
 
-@import "@radix-ui/themes/styles.css" layer(radix);
 @import "tailwindcss";
 
 :root {
@@ -185,41 +184,24 @@ textarea:not(.ui-control-sm) {
   line-height: var(--control-line-height);
 }
 
-.rt-TextFieldRoot {
-  height: var(--control-height);
+/* Base reset: native controls inherit font and colour. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Touch targets stay at least 44px unless opted out. */
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([data-compact-input]):not(.ui-control-sm),
+select:not(.ui-control-sm),
+textarea:not(.ui-control-sm) {
   min-height: var(--control-height);
-  padding: 0;
-  border-radius: var(--radius-btn);
-  font-size: var(--control-font-size);
-  line-height: var(--control-line-height);
 }
 
-.rt-SelectTrigger {
-  height: var(--control-height);
+button:not(.ui-button-sm):not(.ui-icon-button) {
   min-height: var(--control-height);
-  padding: 0 var(--control-padding-x);
-  border-radius: var(--radius-btn);
-  font-size: var(--control-font-size);
-  line-height: var(--control-line-height);
-}
-
-.rt-TextFieldRoot:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.rt-TextFieldRoot:has(input:focus-visible) input {
-  outline: none;
-}
-
-.rt-TextFieldInput {
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  min-height: 0;
-  padding: 0;
-  font-size: inherit;
-  line-height: inherit;
 }
 
 [data-compact-input],
@@ -243,45 +225,34 @@ input[type='month']::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
-.rt-TextFieldRoot {
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='date']):not([type='month']):not(.contribution-input):not(.withdrawal-input) {
   max-width: 360px;
 }
 
-.rt-TextFieldRoot:has(input[type='date']),
-.rt-TextFieldRoot:has(input[type='month']) {
-  max-width: var(--date-width);
-}
-
-.rt-TextFieldRoot:has(input[type='number']):not(.contribution-input):not(.withdrawal-input) {
+input[type='number']:not(.contribution-input):not(.withdrawal-input) {
   max-width: 180px;
 }
 
-.rt-TextFieldRoot.contribution-input {
+.contribution-input {
   max-width: none;
-}
-
-.contribution-input input {
   text-align: right;
 }
 
-.rt-TextFieldRoot.withdrawal-input {
+.withdrawal-input {
   max-width: none;
-}
-
-.withdrawal-input input {
   text-align: right;
 }
 
-.rt-Button.min-h-11 {
+.ui-button {
   min-height: var(--control-height);
 }
 
-.account-form-primary .rt-TextFieldRoot {
+.account-form-primary input {
   width: 100%;
   max-width: none;
 }
 
-.account-form-pair .rt-SelectTrigger {
+.account-form-pair button {
   display: flex;
   width: 100%;
   margin-top: var(--harta-space-2);
@@ -300,18 +271,18 @@ input[type='month']::-webkit-calendar-picker-indicator {
   min-height: 44px;
 }
 
-.transaction-form .rt-TextFieldRoot {
+.transaction-form input {
   width: 100% !important;
   max-width: none !important;
 }
 
-.transaction-form .rt-SelectTrigger {
+.transaction-form button {
   display: flex;
   width: 100% !important;
   margin-top: var(--harta-space-2);
 }
 
-.mobile-nav-drawer.rt-BaseDialogContent {
+.mobile-nav-drawer {
   width: 240px !important;
   max-width: 240px !important;
   padding: 12px !important;
@@ -319,7 +290,7 @@ input[type='month']::-webkit-calendar-picker-indicator {
   border-radius: 0 !important;
 }
 
-.balance-card-row .rt-TextFieldInput {
+.balance-card-row input {
   text-align: right;
 }
 

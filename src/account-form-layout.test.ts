@@ -24,10 +24,10 @@ describe('account form layout', () => {
     expect(rowRule).toContain('width: 100%')
   })
 
-  it('overrides Radix sizing in the account form', () => {
+  it('overrides native control sizing in the account form', () => {
     const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
-    const primaryRule = css.match(/\.account-form-primary \.rt-TextFieldRoot\s*\{([^}]*)\}/s)?.[1] ?? ''
-    const triggerRule = css.match(/\.account-form-pair \.rt-SelectTrigger\s*\{([^}]*)\}/s)?.[1] ?? ''
+    const primaryRule = css.match(/\.account-form-primary input\s*\{([^}]*)\}/s)?.[1] ?? ''
+    const triggerRule = css.match(/\.account-form-pair button\s*\{([^}]*)\}/s)?.[1] ?? ''
     const rowRule = css.match(/\.account-row-button\s*\{([^}]*)\}/s)?.[1] ?? ''
 
     expect(primaryRule).toContain('max-width: none')

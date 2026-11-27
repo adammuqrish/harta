@@ -15,8 +15,8 @@ describe('transaction form layout', () => {
 
   it('fills every control in its column', () => {
     const css = src('./index.css')
-    const fieldRule = css.match(/\.transaction-form \.rt-TextFieldRoot\s*\{([^}]*)\}/s)?.[1] ?? ''
-    const triggerRule = css.match(/\.transaction-form \.rt-SelectTrigger\s*\{([^}]*)\}/s)?.[1] ?? ''
+    const fieldRule = css.match(/\.transaction-form input\s*\{([^}]*)\}/s)?.[1] ?? ''
+    const triggerRule = css.match(/\.transaction-form button\s*\{([^}]*)\}/s)?.[1] ?? ''
 
     expect(fieldRule).toContain('width: 100%')
     expect(fieldRule).toContain('max-width: none')

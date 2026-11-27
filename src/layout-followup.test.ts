@@ -16,11 +16,11 @@ describe('layout follow-up', () => {
     expect(quick).toContain('min-h-0 flex-1 overflow-y-auto')
   })
 
-  it('uses one focus ring around Radix inputs', () => {
+  it('uses one focus ring on native inputs', () => {
     const css = src('./index.css')
 
-    expect(css).toContain('.rt-TextFieldRoot:focus-within')
-    expect(css).toContain('.rt-TextFieldRoot:has(input:focus-visible) input')
+    expect(css).toContain(':focus-visible')
+    expect(css).toContain('outline: 2px solid var(--accent)')
   })
 
   it('separates transaction badges from notes with consistent row padding', () => {

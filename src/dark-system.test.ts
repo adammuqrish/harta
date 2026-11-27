@@ -17,8 +17,10 @@ describe('dark system', () => {
 
   it('uses dark theme', () => {
     const main = readFileSync(new URL('./main.tsx', import.meta.url), 'utf8')
-    expect(main).toContain('appearance="dark"')
+    const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
+    expect(main).not.toContain('@radix-ui/themes')
     expect(main).toContain('theme="dark"')
+    expect(css).toContain('color-scheme: dark')
   })
 
   it('has active parent and collapsible submenus', () => {

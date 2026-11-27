@@ -1,18 +1,15 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { Theme } from '@radix-ui/themes'
 import { Toaster } from 'sonner'
 import './index.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Theme appearance="dark" accentColor="jade" grayColor="slate" radius="medium" panelBackground="solid" scaling="110%">
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-      <Toaster theme="dark" position="bottom-center" />
-    </Theme>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+    <Toaster theme="dark" position="bottom-center" />
   </StrictMode>,
 )

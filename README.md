@@ -124,7 +124,7 @@ Sengaja guna pustaka, bukan tulis sendiri:
 | Graf | `recharts` |
 | Toast "Batal" | `sonner` |
 | State | `zustand` |
-| Kawalan borang, butang, kad | `@radix-ui/themes` |
+| Kawalan borang, butang, kad | Tailwind + kawalan sendiri (`src/components/ui.tsx`, `src/components/form-controls.tsx`) |
 
 Yang masih tulisan sendiri: gaya CSS dan logik wang dalam `src/lib/`. Logik wang diuji, dan CSS ialah reka bentuk app itu sendiri.
 
