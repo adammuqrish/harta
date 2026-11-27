@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { Theme } from '@radix-ui/themes'
 import { Toaster } from 'sonner'
-import '@radix-ui/themes/styles.css'
 import './index.css'
 import App from './App.tsx'
 
