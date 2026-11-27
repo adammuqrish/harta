@@ -18,10 +18,28 @@ describe('layout corrections', () => {
   })
 
   it('uses wrapping cards for account and bucket cards', () => {
-    expect(src('./pages/Accounts.tsx')).toContain('columns-1 gap-4 md:columns-2 xl:columns-3')
-    expect(src('./pages/Accounts.tsx')).toContain('break-inside-avoid')
+    const accounts = src('./pages/Accounts.tsx')
+
+    expect(accounts).toContain('columns-1 gap-4 md:columns-2')
+    expect(accounts).not.toContain('xl:columns-3')
+    expect(accounts).toContain('break-inside-avoid')
     expect(src('./pages/Bucket.tsx')).toContain('lg:grid-cols-12')
     expect(src('./pages/Bucket.tsx')).toContain('lg:row-span-2')
+  })
+
+  it('orders account cards as retirement, fund, debt, cash, then the rest', () => {
+    const accounts = src('./pages/Accounts.tsx')
+    const order = accounts.match(/const CATEGORY_DISPLAY_ORDER: Category\[\] = \[([\s\S]*?)\n\]/)?.[1] ?? ''
+    const featured = order.split('...')[0]
+
+    expect(featured.match(/'(retirement|fund|debt|cash)'/g) ?? []).toEqual([
+      "'retirement'",
+      "'fund'",
+      "'debt'",
+      "'cash'",
+    ])
+    expect(order).toContain('CATEGORIES.filter')
+    expect(accounts).toContain('CATEGORY_DISPLAY_ORDER.map((category) =>')
   })
 
   it('centres input text with dark native controls', () => {

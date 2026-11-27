@@ -34,6 +34,14 @@ const BLANK: Form = {
   bucket: '',
 }
 
+const CATEGORY_DISPLAY_ORDER: Category[] = [
+  'retirement',
+  'fund',
+  'debt',
+  'cash',
+  ...CATEGORIES.filter((c) => !['retirement', 'fund', 'debt', 'cash'].includes(c)),
+]
+
 export default function Accounts() {
   const { data, dispatch } = useHarta()
   const [form, setForm] = useState<Form>(BLANK)
@@ -291,8 +299,8 @@ export default function Accounts() {
         </Card>
       )}
 
-      <div className="columns-1 gap-4 md:columns-2 xl:columns-3">
-        {CATEGORIES.map((category) => {
+      <div className="columns-1 gap-4 md:columns-2">
+        {CATEGORY_DISPLAY_ORDER.map((category) => {
           const accounts = active.filter((a) => a.category === category)
           if (accounts.length === 0) return null
           return (

@@ -30,9 +30,19 @@ describe('compact layout', () => {
     const bucket = readFileSync(new URL('./pages/Bucket.tsx', import.meta.url), 'utf8')
     const update = readFileSync(new URL('./pages/Update.tsx', import.meta.url), 'utf8')
 
-    expect(accounts).toContain('columns-1 gap-4 md:columns-2 xl:columns-3')
+    expect(accounts).toContain('columns-1 gap-4 md:columns-2')
+    expect(accounts).not.toContain('xl:columns-3')
     expect(bucket).toContain('lg:grid-cols-12')
     expect(update).toContain('2xl:grid-cols-4')
+  })
+
+  it('uses the display order for cards and the category list for the form', () => {
+    const accounts = readFileSync(new URL('./pages/Accounts.tsx', import.meta.url), 'utf8')
+    const cardList = accounts.match(/<div className="columns-1 gap-4 md:columns-2">([\s\S]*?)\n      <\/div>/)?.[1] ?? ''
+
+    expect(cardList).toContain('CATEGORY_DISPLAY_ORDER.map((category) =>')
+    expect(cardList).not.toContain('CATEGORIES.map')
+    expect(accounts).toContain('{CATEGORIES.map((c) => (')
   })
 
   it('uses two-column grids in plan and settings', () => {

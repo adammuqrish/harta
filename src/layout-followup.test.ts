@@ -54,13 +54,24 @@ describe('layout follow-up', () => {
     const css = src('./index.css')
     const rowRule = css.match(/\.account-row-button\s*\{([^}]*)\}/s)?.[1] ?? ''
 
-    expect(accounts).toContain('columns-1 gap-4 md:columns-2 xl:columns-3')
+    expect(accounts).toContain('columns-1 gap-4 md:columns-2')
+    expect(accounts).not.toContain('xl:columns-3')
     expect(accounts).toContain('break-inside-avoid')
     expect(accounts).toContain('account-row-button')
     expect(accounts).toContain('account-form-action')
     expect(accounts).toContain('account-form-footer')
     expect(accounts).toContain('account-form-pair grid grid-cols-1 gap-3 sm:grid-cols-2')
     expect(rowRule).toContain('min-width: 0')
+  })
+
+  it('places debt before cash without changing the category list', () => {
+    const accounts = src('./pages/Accounts.tsx')
+    const order = accounts.match(/const CATEGORY_DISPLAY_ORDER: Category\[\] = \[([\s\S]*?)\n\]/)?.[1] ?? ''
+
+    expect(order.indexOf("'retirement'")).toBeLessThan(order.indexOf("'fund'"))
+    expect(order.indexOf("'fund'")).toBeLessThan(order.indexOf("'debt'"))
+    expect(order.indexOf("'debt'")).toBeLessThan(order.indexOf("'cash'"))
+    expect(src('./data/labels.ts')).toContain("export const CATEGORIES: Category[] = ['retirement', 'fund', 'cash', 'debt']")
   })
 
   it('keeps settings cards at their content height', () => {
