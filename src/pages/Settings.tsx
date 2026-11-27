@@ -81,81 +81,85 @@ export default function Settings() {
 
       <div className="flex flex-wrap gap-4">
       <Card className="w-full self-start md:w-[calc(50%-0.5rem)]">
-        <Label>Harga emas</Label>
-        {goldPerGram === null ? (
-          <Text as="p" size="2" color="gray">
-            Belum ada harga emas.
-          </Text>
-        ) : (
-          <>
-            <Heading size="5" className="num" mt="1">
-              RM {goldPerGram.toFixed(2)}
-              <Text size="1" color="gray" weight="regular">
-                {' '}
-                / gram
-              </Text>
-            </Heading>
+        <div className="space-y-3">
+          <Label>Harga emas</Label>
+          {goldPerGram === null ? (
             <Text as="p" size="2" color="gray">
-              {goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}
-              {isStale(goldFetchedAt, new Date()) ? ' · dah lama, elok ambil semula' : ''}
+              Belum ada harga emas.
             </Text>
-          </>
-        )}
-        <Button tone="secondary" onClick={refreshGold} disabled={busy}>
-          {busy ? 'Mengambil...' : 'Ambil semula'}
-        </Button>
-        {goldError && (
-          <Text as="p" size="2" color="red">
-            {goldError}
-          </Text>
-        )}
+          ) : (
+            <>
+              <Heading size="5" className="num">
+                RM {goldPerGram.toFixed(2)}
+                <Text size="1" color="gray" weight="regular">
+                  {' '}
+                  / gram
+                </Text>
+              </Heading>
+              <Text as="p" size="2" color="gray">
+                {goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}
+                {isStale(goldFetchedAt, new Date()) ? ' · dah lama, elok ambil semula' : ''}
+              </Text>
+            </>
+          )}
+          <Button tone="secondary" onClick={refreshGold} disabled={busy}>
+            {busy ? 'Mengambil...' : 'Ambil semula'}
+          </Button>
+          {goldError && (
+            <Text as="p" size="2" color="red">
+              {goldError}
+            </Text>
+          )}
+        </div>
       </Card>
 
       <Card className="w-full self-start md:w-[calc(50%-0.5rem)]">
-        <Label>Sandaran</Label>
-        <Text as="p" size="2" color="gray">
-          Data disimpan di komputer ini. Muat turun salinan di sini bila-bila masa.
-        </Text>
-        <Flex gap="3" wrap="wrap" mt="3">
-          <Button onClick={exportData}>
-            <Flex gap="2" align="center">
-              <Download size={16} />
-              Eksport JSON
-            </Flex>
-          </Button>
-          <Button tone="secondary" onClick={exportCsv}>
-            Eksport CSV
-          </Button>
-          <label className="ui-button ui-button-secondary cursor-pointer">
-            Import fail
-            <input
-              type="file"
-              accept=".json,application/json"
-              className="sr-only"
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                if (file) void importData(file)
-                e.target.value = ''
-              }}
-            />
-          </label>
-        </Flex>
-        {notice && (
-          <Text as="p" size="2" color="jade">
-            {notice}
+        <div className="space-y-3">
+          <Label>Sandaran</Label>
+          <Text as="p" size="2" color="gray">
+            Data disimpan di komputer ini. Muat turun salinan di sini bila-bila masa.
           </Text>
-        )}
-        {error && (
-          <Text as="p" size="2" color="red">
-            {error}
+          <Flex gap="3" wrap="wrap">
+            <Button onClick={exportData}>
+              <Flex gap="2" align="center">
+                <Download size={16} />
+                Eksport JSON
+              </Flex>
+            </Button>
+            <Button tone="secondary" onClick={exportCsv}>
+              Eksport CSV
+            </Button>
+            <label className="ui-button ui-button-secondary cursor-pointer">
+              Import fail
+              <input
+                type="file"
+                accept=".json,application/json"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (file) void importData(file)
+                  e.target.value = ''
+                }}
+              />
+            </label>
+          </Flex>
+          {notice && (
+            <Text as="p" size="2" color="jade">
+              {notice}
+            </Text>
+          )}
+          {error && (
+            <Text as="p" size="2" color="red">
+              {error}
+            </Text>
+          )}
+          <Text as="p" size="1" color="gray" mb="0">
+            Eksport terakhir:{' '}
+            {data.settings.lastExportAt
+              ? new Date(data.settings.lastExportAt).toLocaleString('ms-MY')
+              : 'belum pernah'}
           </Text>
-        )}
-        <Text as="p" size="1" color="gray" mb="0">
-          Eksport terakhir:{' '}
-          {data.settings.lastExportAt
-            ? new Date(data.settings.lastExportAt).toLocaleString('ms-MY')
-            : 'belum pernah'}
-        </Text>
+        </div>
       </Card>
       </div>
 
