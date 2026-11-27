@@ -32,4 +32,14 @@ describe('input alignment', () => {
     expect(css()).not.toContain(".rt-TextFieldInput[type='number']")
     expect(css()).toMatch(/\.contribution-input input\s*\{[^}]*text-align: right/)
   })
+
+  it('widens the withdrawal input', () => {
+    const update = readFileSync(new URL('./pages/Update.tsx', import.meta.url), 'utf8')
+
+    expect(update).toContain('withdrawal-input')
+    expect(update).toContain('max-w-none')
+    expect(css()).toContain(".rt-TextFieldRoot:has(input[type='number']):not(.contribution-input):not(.withdrawal-input)")
+    expect(css()).toMatch(/\.rt-TextFieldRoot\.withdrawal-input\s*\{[^}]*max-width: none/)
+    expect(css()).toMatch(/\.withdrawal-input input\s*\{[^}]*text-align: right/)
+  })
 })

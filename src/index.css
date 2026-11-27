@@ -249,7 +249,7 @@ input[type='month']::-webkit-calendar-picker-indicator {
   max-width: var(--date-width);
 }
 
-.rt-TextFieldRoot:has(input[type='number']):not(.contribution-input) {
+.rt-TextFieldRoot:has(input[type='number']):not(.contribution-input):not(.withdrawal-input) {
   max-width: 180px;
 }
 
@@ -258,6 +258,14 @@ input[type='month']::-webkit-calendar-picker-indicator {
 }
 
 .contribution-input input {
+  text-align: right;
+}
+
+.rt-TextFieldRoot.withdrawal-input {
+  max-width: none;
+}
+
+.withdrawal-input input {
   text-align: right;
 }
 
