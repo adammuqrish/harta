@@ -19,6 +19,7 @@ create table if not exists balances (
   `month`    char(7)       not null,
   amount     decimal(15,2) not null,
   contribution decimal(15,2) not null default 0,
+  withdrawal decimal(15,2) not null default 0,
   primary key (account_id, `month`),
   constraint fk_balances_account foreign key (account_id)
     references accounts (id) on delete cascade

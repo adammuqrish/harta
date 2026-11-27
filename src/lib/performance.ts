@@ -15,6 +15,7 @@ export interface PerformanceRow {
   name: string
   change: number
   contribution: number
+  withdrawal: number
   gain: number
 }
 
@@ -22,6 +23,7 @@ export interface PerformanceSummary {
   rows: PerformanceRow[]
   change: number
   contribution: number
+  withdrawal: number
   gain: number
 }
 
@@ -32,9 +34,11 @@ export function performanceForMonth(data: HartaData, month: string): Performance
     if (!isPerformanceAccount(account)) continue
     if (account.archivedAt !== null && month >= account.archivedAt) continue
     let contribution = 0
+    let withdrawal = 0
     for (const balance of data.balances) {
       if (balance.accountId === account.id && balance.month === month) {
         contribution += balance.contribution ?? 0
+        withdrawal += balance.withdrawal ?? 0
       }
     }
     const hasPrevious = data.balances.some(
@@ -48,16 +52,18 @@ export function performanceForMonth(data: HartaData, month: string): Performance
       name: account.name,
       change,
       contribution,
-      gain: change - contribution,
+      withdrawal,
+      gain: change - contribution + withdrawal,
     })
   }
   const totals = rows.reduce(
     (sum, row) => ({
       change: sum.change + row.change,
       contribution: sum.contribution + row.contribution,
+      withdrawal: sum.withdrawal + row.withdrawal,
       gain: sum.gain + row.gain,
     }),
-    { change: 0, contribution: 0, gain: 0 },
+    { change: 0, contribution: 0, withdrawal: 0, gain: 0 },
   )
   return { rows, ...totals }
 }

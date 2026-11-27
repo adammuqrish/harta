@@ -53,10 +53,12 @@ export default function Dashboard() {
   function saveTopup() {
     const amount = Number(topupAmount)
     if (!topupAccount || !Number.isFinite(amount) || amount <= 0) return
-    const contribution = data.balances.find(
+    const savedBalance = data.balances.find(
       (b) => b.accountId === topupAccount && b.month === month,
-    )?.contribution
-    dispatch({ type: 'setBalance', accountId: topupAccount, month, amount, contribution })
+    )
+    const contribution = savedBalance?.contribution
+    const withdrawal = savedBalance?.withdrawal
+    dispatch({ type: 'setBalance', accountId: topupAccount, month, amount, contribution, withdrawal })
     setTopupGoal(null)
     setTopupAmount('')
   }

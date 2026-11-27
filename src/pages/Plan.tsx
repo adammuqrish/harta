@@ -117,7 +117,7 @@ export default function Plan() {
             {formatRM(performance.gain)}
           </Heading>
           <Text as="p" size="2" color="gray" data-money>
-            Naik {formatRM(performance.change)} · Modal {formatRM(performance.contribution)}
+            Naik {formatRM(performance.change)} · Modal {formatRM(performance.contribution)} · Ditarik {formatRM(performance.withdrawal)}
           </Text>
           {performance.rows.map((row) => (
             <div key={row.accountId}>
@@ -128,12 +128,12 @@ export default function Plan() {
                 </Text>
               </Flex>
               <Text as="p" size="1" color="gray" mb="0" data-money>
-                Naik {formatRM(row.change)} · Modal {formatRM(row.contribution)}
+                Naik {formatRM(row.change)} · Modal {formatRM(row.contribution)} · Ditarik {formatRM(row.withdrawal)}
               </Text>
             </div>
           ))}
           <Text as="p" size="1" color="gray" mb="0">
-            Untung = naik baki tolak modal ditambah.
+            Untung = naik baki tolak modal ditambah tambah wang ditarik.
           </Text>
         </Card>
       )}

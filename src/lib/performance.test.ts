@@ -32,7 +32,7 @@ describe('performance', () => {
       ]),
       '2026-11',
     )
-    expect(out.rows[0]).toEqual({ accountId: 'k', name: 'KWSP', change: 1200, contribution: 1000, gain: 200 })
+    expect(out.rows[0]).toEqual({ accountId: 'k', name: 'KWSP', change: 1200, contribution: 1000, withdrawal: 0, gain: 200 })
     expect(out.gain).toBe(200)
   })
 

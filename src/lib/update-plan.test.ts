@@ -15,13 +15,13 @@ const saved: HartaData = {
 describe('balanceUpdatesToSave', () => {
   it('keeps a saved contribution when only the balance changes', () => {
     expect(balanceUpdatesToSave(saved, '2026-11', [kwsp], { k: '11300' }, {})).toEqual([
-      { accountId: 'k', month: '2026-11', amount: 11300, contribution: 1000 },
+      { accountId: 'k', month: '2026-11', amount: 11300, contribution: 1000, withdrawal: 0 },
     ])
   })
 
   it('saves a contribution-only edit with the saved balance', () => {
     expect(balanceUpdatesToSave(saved, '2026-11', [kwsp], {}, { k: '1200' })).toEqual([
-      { accountId: 'k', month: '2026-11', amount: 11200, contribution: 1200 },
+      { accountId: 'k', month: '2026-11', amount: 11200, contribution: 1200, withdrawal: 0 },
     ])
   })
 

@@ -18,7 +18,7 @@ export async function readData() {
     'select id, name, category, liquid, zakat, performance, bucket, archived_at from accounts order by created_at, id',
   )
   const [balances] = await pool.query(
-    'select account_id, `month`, amount, contribution from balances order by `month`, account_id',
+    'select account_id, `month`, amount, contribution, withdrawal from balances order by `month`, account_id',
   )
   const [settingsRows] = await pool.query('select * from settings where id = 1')
   const [goals] = await pool.query('select id, name, target, target_date from goals order by target_date')
@@ -56,6 +56,7 @@ export async function readData() {
       month: b.month,
       amount: b.amount,
       contribution: b.contribution ?? 0,
+      withdrawal: b.withdrawal ?? 0,
     })),
     goals: goals.map((g) => ({
       id: g.id,
@@ -128,8 +129,8 @@ export async function writeData(data) {
     }
     if (data.balances.length > 0) {
       await connection.query(
-        'insert into balances (account_id, `month`, amount, contribution) values ?',
-        [data.balances.map((b) => [b.accountId, b.month, b.amount, b.contribution ?? 0])],
+        'insert into balances (account_id, `month`, amount, contribution, withdrawal) values ?',
+        [data.balances.map((b) => [b.accountId, b.month, b.amount, b.contribution ?? 0, b.withdrawal ?? 0])],
       )
     }
     if ((data.goals ?? []).length > 0) {

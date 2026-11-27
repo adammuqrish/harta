@@ -18,6 +18,7 @@ export interface Balance {
   month: string
   amount: number
   contribution?: number
+  withdrawal?: number
 }
 
 export interface Goal {

@@ -15,16 +15,18 @@ export default function Update() {
   const [month, setMonth] = useState(monthOf(new Date()))
   const [edits, setEdits] = useState<Record<string, string>>({})
   const [contributions, setContributions] = useState<Record<string, string>>({})
+  const [withdrawals, setWithdrawals] = useState<Record<string, string>>({})
   const [saved, setSaved] = useState<string | null>(null)
 
   const active = data.accounts.filter((a) => a.archivedAt === null)
-  const updates = balanceUpdatesToSave(data, month, active, edits, contributions)
+  const updates = balanceUpdatesToSave(data, month, active, edits, contributions, withdrawals)
 
   function changeMonth(next: string) {
     if (next === '') return
     setMonth(next)
     setEdits({})
     setContributions({})
+    setWithdrawals({})
     setSaved(null)
   }
 
@@ -43,11 +45,19 @@ export default function Update() {
     return saved?.contribution ? String(saved.contribution) : ''
   }
 
+  function withdrawalValueOf(accountId: string): string {
+    const edit = withdrawals[accountId]
+    if (edit !== undefined) return edit
+    const saved = data.balances.find((b) => b.accountId === accountId && b.month === month)
+    return saved?.withdrawal ? String(saved.withdrawal) : ''
+  }
+
   function save() {
     if (!/^\d{4}-\d{2}$/.test(month)) return
     for (const update of updates) dispatch({ type: 'setBalance', ...update })
     setEdits({})
     setContributions({})
+    setWithdrawals({})
     setSaved(`Disimpan ${updates.length} akaun untuk ${formatMonth(month)}.`)
   }
 
@@ -119,6 +129,19 @@ export default function Update() {
                         onChange={(e) => setContributions({ ...contributions, [account.id]: e.target.value })}
                         placeholder="Contoh: 1,000"
                         className="contribution-input w-full max-w-none"
+                      />
+                      <Text as="label" size="1" color="gray" htmlFor={`withdrawal-${account.id}`}>
+                        Wang ditarik untuk {account.name}
+                      </Text>
+                      <TextField.Root
+                        id={`withdrawal-${account.id}`}
+                        type="number"
+                        min="0"
+                        size="2"
+                        value={withdrawalValueOf(account.id)}
+                        onChange={(e) => setWithdrawals({ ...withdrawals, [account.id]: e.target.value })}
+                        placeholder="Contoh: 300"
+                        className="withdrawal-input w-full max-w-none"
                       />
                     </div>
                   )}

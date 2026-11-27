@@ -7,6 +7,7 @@ export interface BalanceUpdate {
   month: string
   amount: number
   contribution?: number
+  withdrawal?: number
 }
 
 export function balanceUpdatesToSave(
@@ -15,12 +16,14 @@ export function balanceUpdatesToSave(
   accounts: Account[],
   edits: Record<string, string>,
   contributions: Record<string, string>,
+  withdrawals: Record<string, string> = {},
 ): BalanceUpdate[] {
   const updates: BalanceUpdate[] = []
   for (const account of accounts) {
     const rawBalance = edits[account.id]
     const rawContribution = isPerformanceAccount(account) ? contributions[account.id] : undefined
-    if (rawBalance === undefined && rawContribution === undefined) continue
+    const rawWithdrawal = isPerformanceAccount(account) ? withdrawals[account.id] : undefined
+    if (rawBalance === undefined && rawContribution === undefined && rawWithdrawal === undefined) continue
 
     if (rawBalance !== undefined && parseAmount(rawBalance) === null) continue
     const saved = data.balances.find((b) => b.accountId === account.id && b.month === month)
@@ -47,11 +50,25 @@ export function balanceUpdatesToSave(
       }
     }
 
+    let withdrawal: number | undefined
+    if (isPerformanceAccount(account)) {
+      if (rawWithdrawal === undefined) {
+        withdrawal = saved?.withdrawal ?? 0
+      } else if (rawWithdrawal.trim() === '') {
+        withdrawal = 0
+      } else {
+        const parsed = parseAmount(rawWithdrawal)
+        if (parsed === null) continue
+        withdrawal = parsed
+      }
+    }
+
     updates.push({
       accountId: account.id,
       month,
       amount,
       ...(contribution !== undefined ? { contribution } : {}),
+      ...(withdrawal !== undefined ? { withdrawal } : {}),
     })
   }
   return updates
