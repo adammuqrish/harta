@@ -5,10 +5,6 @@ function css(): string {
   return readFileSync(new URL('./index.css', import.meta.url), 'utf8')
 }
 
-function ruleBody(selector: string): string {
-  return css().match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
-}
-
 describe('input alignment', () => {
   it('counts text field padding only once', () => {
     expect(css()).toContain('padding: 0 var(--control-padding-x)')

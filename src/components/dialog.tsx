@@ -79,16 +79,7 @@ export const DialogClose = DialogPrimitive.Close
 export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogPortal = DialogPrimitive.Portal
 
-export interface DialogProps
-  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root> {
-  ref?: React.Ref<React.ElementRef<typeof DialogPrimitive.Root>>
-}
-
-export function Dialog({ ref, ...props }: DialogProps) {
-  return <DialogPrimitive.Root ref={ref} {...props} />
-}
-
-Object.assign(Dialog, {
+export const Dialog = {
   Root: DialogPrimitive.Root,
   Trigger: DialogTrigger,
   Portal: DialogPortal,
@@ -97,9 +88,7 @@ Object.assign(Dialog, {
   Title: DialogTitle,
   Description: DialogDescription,
   Close: DialogClose,
-})
-
-Dialog.displayName = 'Dialog'
+}
 
 const alertDialogOverlayBase =
   'fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0'
@@ -177,16 +166,7 @@ export const AlertDialogCancel = AlertDialogPrimitive.Cancel
 export const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 export const AlertDialogPortal = AlertDialogPrimitive.Portal
 
-export interface AlertDialogProps
-  extends React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Root> {
-  ref?: React.Ref<React.ElementRef<typeof AlertDialogPrimitive.Root>>
-}
-
-export function AlertDialog({ ref, ...props }: AlertDialogProps) {
-  return <AlertDialogPrimitive.Root ref={ref} {...props} />
-}
-
-Object.assign(AlertDialog, {
+export const AlertDialog = {
   Root: AlertDialogPrimitive.Root,
   Trigger: AlertDialogTrigger,
   Portal: AlertDialogPortal,
@@ -196,8 +176,6 @@ Object.assign(AlertDialog, {
   Description: AlertDialogDescription,
   Action: AlertDialogAction,
   Cancel: AlertDialogCancel,
-})
-
-AlertDialog.displayName = 'AlertDialog'
+}
 
 export default Dialog

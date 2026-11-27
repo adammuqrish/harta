@@ -8,20 +8,24 @@ import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 const inputBase =
   'flex h-[var(--control-height)] w-full min-w-0 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel)] px-[var(--control-padding-x)] text-[var(--control-font-size)] leading-[var(--control-line-height)] text-[var(--text)] placeholder:text-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50'
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  ref?: React.Ref<HTMLInputElement>
-}
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
 
-export function Input({ ref, className = '', ...props }: InputProps) {
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
+  { className = '', ...props },
+  ref
+) {
   return <input ref={ref} className={`${inputBase} ${className}`.trim()} {...props} />
-}
+})
+
+Input.displayName = 'Input'
 
 export interface CheckboxProps
-  extends React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {
-  ref?: React.Ref<React.ElementRef<typeof CheckboxPrimitive.Root>>
-}
+  extends React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {}
 
-export function Checkbox({ ref, className = '', ...props }: CheckboxProps) {
+export const Checkbox = React.forwardRef<
+  React.ElementRef<typeof CheckboxPrimitive.Root>,
+  CheckboxProps
+>(function Checkbox({ className = '', ...props }, ref) {
   return (
     <CheckboxPrimitive.Root
       ref={ref}
@@ -33,15 +37,19 @@ export function Checkbox({ ref, className = '', ...props }: CheckboxProps) {
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )
-}
+})
+
+Checkbox.displayName = 'Checkbox'
 
 export interface ProgressProps
   extends React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root> {
-  ref?: React.Ref<React.ElementRef<typeof ProgressPrimitive.Root>>
   value?: number
 }
 
-export function Progress({ ref, className = '', value = 0, ...props }: ProgressProps) {
+export const Progress = React.forwardRef<
+  React.ElementRef<typeof ProgressPrimitive.Root>,
+  ProgressProps
+>(function Progress({ className = '', value = 0, ...props }, ref) {
   return (
     <ProgressPrimitive.Root
       ref={ref}
@@ -54,22 +62,29 @@ export function Progress({ ref, className = '', value = 0, ...props }: ProgressP
       />
     </ProgressPrimitive.Root>
   )
-}
+})
+
+Progress.displayName = 'Progress'
 
 const selectTriggerBase =
   'flex h-[var(--control-height)] w-full items-center justify-between gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel)] px-[var(--control-padding-x)] text-[var(--control-font-size)] leading-[var(--control-line-height)] text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50'
 
+export interface SelectTriggerProps
+  extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> {
+  placeholder?: string
+}
+
 export const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(function SelectTrigger({ className = '', children, ...props }, ref) {
+  SelectTriggerProps
+>(function SelectTrigger({ className = '', children, placeholder, ...props }, ref) {
   return (
     <SelectPrimitive.Trigger
       ref={ref}
       className={`${selectTriggerBase} ${className}`.trim()}
       {...props}
     >
-      {children}
+      {children ?? <SelectPrimitive.Value placeholder={placeholder} />}
       <SelectPrimitive.Icon asChild>
         <ChevronDown className="h-4 w-4 opacity-70" />
       </SelectPrimitive.Icon>
@@ -156,16 +171,7 @@ export const SelectItemIndicator = SelectPrimitive.ItemIndicator
 export const SelectSeparator = SelectPrimitive.Separator
 export const SelectViewport = SelectPrimitive.Viewport
 
-export interface SelectProps
-  extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root> {
-  ref?: React.Ref<React.ElementRef<typeof SelectPrimitive.Root>>
-}
-
-export function Select({ ref, ...props }: SelectProps) {
-  return <SelectPrimitive.Root ref={ref} {...props} />
-}
-
-Object.assign(Select, {
+export const Select = {
   Root: SelectPrimitive.Root,
   Trigger: SelectTrigger,
   Value: SelectValue,
@@ -179,8 +185,6 @@ Object.assign(Select, {
   ItemText: SelectItemText,
   ItemIndicator: SelectItemIndicator,
   Separator: SelectSeparator,
-})
-
-Select.displayName = 'Select'
+}
 
 export default Select
