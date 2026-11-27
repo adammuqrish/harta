@@ -257,15 +257,21 @@ export default function Accounts() {
             {form.id !== null && (
               <>
                 <AlertDialog.Root>
-                  <AlertDialog.Trigger className="ui-button ui-button-danger account-form-action"><button type="button">Arkib akaun ini</button></AlertDialog.Trigger>
+                  <AlertDialog.Trigger asChild>
+                    <button type="button" className="ui-button ui-button-danger account-form-action">Arkib akaun ini</button>
+                  </AlertDialog.Trigger>
                   <AlertDialog.Content className="max-w-[420px]">
                     <AlertDialog.Title>Arkib {form.name}?</AlertDialog.Title>
                     <AlertDialog.Description className="text-sm text-[var(--muted)]">
                       Baki lama kekal dalam sejarah. Akaun ini tak lagi dikira dari bulan ini.
                     </AlertDialog.Description>
                     <div className="mt-4 flex justify-end gap-3">
-                      <AlertDialog.Cancel className="ui-button ui-button-secondary account-form-action"><button type="button">Batal</button></AlertDialog.Cancel>
-                      <AlertDialog.Action className="ui-button ui-button-danger account-form-action" onClick={archiveEditing}><button type="button">Arkib</button></AlertDialog.Action>
+                      <AlertDialog.Cancel asChild>
+                        <button type="button" className="ui-button ui-button-secondary account-form-action">Batal</button>
+                      </AlertDialog.Cancel>
+                      <AlertDialog.Action asChild>
+                        <button type="button" className="ui-button ui-button-danger account-form-action" onClick={archiveEditing}>Arkib</button>
+                      </AlertDialog.Action>
                     </div>
                   </AlertDialog.Content>
                 </AlertDialog.Root>
