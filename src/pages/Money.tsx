@@ -127,7 +127,7 @@ export default function Money() {
           <div className="mb-3 flex items-center gap-2 text-sm font-medium text-[var(--text)]">
             <Pencil size={16} /> Rekod baru
           </div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="transaction-form grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className="text-sm text-[var(--text)]">
               Jenis
               <Select.Root value={kind} onValueChange={(v) => setKind(v as TransactionKind)}>
@@ -155,7 +155,7 @@ export default function Money() {
               </Select.Root>
             </label>
             {kind === 'transfer' && (
-              <label className="text-sm text-[var(--text)]">
+              <label className="text-sm text-[var(--text)] md:col-span-2">
                 Ke akaun
                 <Select.Root value={toAccountId} onValueChange={setToAccountId}>
                   <Select.Trigger className="mt-2 w-full" placeholder="Pilih akaun" />
@@ -169,11 +169,11 @@ export default function Money() {
             )}
             <label className="text-sm text-[var(--text)]">
               Jumlah (RM)
-              <TextField.Root type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="mt-2" />
+              <TextField.Root type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="mt-2 w-full" />
             </label>
             <label className="text-sm text-[var(--text)]">
               Tarikh
-              <TextField.Root type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-2" />
+              <TextField.Root type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-2 w-full" />
             </label>
             {kind === 'expense' && (
               <>
@@ -200,10 +200,10 @@ export default function Money() {
             )}
             <label className="text-sm text-[var(--text)] md:col-span-2">
               Nota
-              <TextField.Root value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nasi lemak" className="mt-2" />
+              <TextField.Root value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nasi lemak" className="mt-2 w-full" />
             </label>
           </div>
-          <div className="mt-3">
+          <div className="transaction-form-footer mt-3 flex justify-end">
             <Button onClick={saveTransaction} disabled={!canSave}>Simpan</Button>
           </div>
         </Card>

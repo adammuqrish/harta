@@ -289,6 +289,17 @@ input[type='month']::-webkit-calendar-picker-indicator {
   min-height: 44px;
 }
 
+.transaction-form .rt-TextFieldRoot {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.transaction-form .rt-SelectTrigger {
+  display: flex;
+  width: 100% !important;
+  margin-top: var(--harta-space-2);
+}
+
 .mobile-nav-drawer.rt-BaseDialogContent {
   width: 240px !important;
   max-width: 240px !important;
