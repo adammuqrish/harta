@@ -199,7 +199,7 @@ textarea:not(.ui-control-sm) {
   min-height: var(--control-height);
 }
 
-button:not(.ui-button-sm):not(.ui-icon-button) {
+button:not(.ui-button-sm):not(.ui-icon-button):not([role="checkbox"]) {
   min-height: var(--control-height);
 }
 
@@ -224,7 +224,7 @@ input[type='month']::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
-input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='date']):not([type='month']):not(.contribution-input):not(.withdrawal-input) {
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='date']):not([type='month']):not([type='number']):not(.contribution-input):not(.withdrawal-input) {
   max-width: 360px;
 }
 
@@ -258,11 +258,13 @@ input[type='number']:not(.contribution-input):not(.withdrawal-input) {
 }
 
 .account-row-button {
+  display: flex;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   min-height: 44px;
   margin: 0;
+  align-items: center;
   justify-content: space-between;
 }
 
@@ -290,6 +292,7 @@ input[type='number']:not(.contribution-input):not(.withdrawal-input) {
 }
 
 .balance-card-row input {
+  max-width: 140px !important;
   text-align: right;
 }
 
