@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Flex, Link as RadixLink, Text } from '@radix-ui/themes'
 import { RefreshCw } from 'lucide-react'
 import { KIND_LABEL, PLATFORMS, PRODUCTS } from '../data/products'
 import { API_BASE, useHarta } from '../data/store'
@@ -65,10 +64,10 @@ export default function Products() {
         </Button>
       </div>
 
-      <Text as="p" size="2" color="gray">
+      <p className="text-sm text-[var(--muted)]">
         Apa yang setiap platform awak jual, setakat 13 November 2026. Senarai berubah; app mereka
         ialah sumber terakhir.
-      </Text>
+      </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
         {PLATFORMS.map((platform) => (
@@ -94,47 +93,47 @@ export default function Products() {
 
             return (
               <Card key={product.id}>
-                <Flex justify="between" align="baseline" gap="2">
-                  <Text size="3" weight="bold" className="min-w-0 break-words">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0 break-words text-base font-bold">
                     {product.name}
-                  </Text>
+                  </span>
                   <Badge tone="neutral">
                     {KIND_LABEL[product.kind]}
                   </Badge>
-                </Flex>
-                <Text as="p" size="2" color="gray" m="0">
+                </div>
+                <p className="m-0 text-sm text-[var(--muted)]">
                   {product.manager}
-                </Text>
-                <Text as="p" size="2" color="gray" m="0">
+                </p>
+                <p className="m-0 text-sm text-[var(--muted)]">
                   Risiko {product.risk} · {product.shariah ? 'Patuh syariah' : 'Konvensional'}
                   {product.min !== null ? ` · dari RM${product.min}` : ''}
-                </Text>
+                </p>
                 {account !== undefined && month !== null && (
-                  <Text as="p" size="2" color="jade" m="0">
+                  <p className="m-0 text-sm text-[var(--accent)]">
                     Awak pegang: {formatRM(accountValue(data, account, month))}
-                  </Text>
+                  </p>
                 )}
 
                 {price !== undefined && (
-                  <Text as="p" size="2" color={stale ? 'red' : undefined} m="0" className="amt">
+                  <p className={`m-0 amt text-sm ${stale ? 'text-[var(--danger)]' : 'text-[var(--text)]'}`}>
                     {price.yieldPct !== null
                       ? `Hasil ${price.yieldPct.toFixed(2)}% setahun`
                       : `NAV ${price.nav.toFixed(4)}`}
                     {price.changePct !== null ? ` · ${price.changePct.toFixed(4)}% sehari` : ''}
-                    <Text size="1" color="gray">
+                    <span className="text-xs text-[var(--muted)]">
                       {' '}
                       · harga {price.date}
-                    </Text>
+                    </span>
                     {stale ? ' · dah lama, mungkin laman sumber berubah' : ''}
-                  </Text>
+                  </p>
                 )}
 
-                <Text as="p" size="2" color="gray" m="0" className="break-words">
+                <p className="m-0 break-words text-sm text-[var(--muted)]">
                   {product.note}
-                </Text>
-                <RadixLink href={product.source} target="_blank" rel="noreferrer" size="2" className="inline-flex min-h-8 items-center">
+                </p>
+                <a href={product.source} target="_blank" rel="noreferrer" className="inline-flex min-h-8 items-center text-sm text-[var(--accent)] hover:underline">
                   Sumber rasmi
-                </RadixLink>
+                </a>
               </Card>
             )
           })}
@@ -142,5 +141,3 @@ export default function Products() {
     </>
   )
 }
-
-

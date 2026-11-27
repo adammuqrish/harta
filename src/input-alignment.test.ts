@@ -19,7 +19,7 @@ describe('input alignment', () => {
   it('makes the add pot button as tall as the inputs', () => {
     const bucket = readFileSync(new URL('./pages/Bucket.tsx', import.meta.url), 'utf8')
 
-    expect(bucket).toMatch(/<Button[^>]*min-h-11[^>]*>[\s\S]*?Tambah pot/)
+    expect(bucket).toMatch(/<button[^>]*min-h-11[^>]*>[\s\S]*?Tambah pot/i)
     expect(css()).toMatch(/\.rt-Button\.min-h-11\s*\{[^}]*min-height: var\(--control-height\)/)
   })
 

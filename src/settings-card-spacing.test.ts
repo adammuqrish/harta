@@ -28,7 +28,7 @@ describe('settings card spacing', () => {
   it('widens the Label gap to 12px', () => {
     const settings = src('./pages/Settings.tsx')
     const label = settings.slice(settings.indexOf('function Label'), settings.indexOf('export default'))
-    expect(label).toContain('gap="3"')
-    expect(label).not.toContain('gap="2"')
+    expect(label).toContain('gap-3')
+    expect(label).not.toContain('gap-2')
   })
 })

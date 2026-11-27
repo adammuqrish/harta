@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { Box, Button, Callout, Flex, Text } from '@radix-ui/themes'
 import Dashboard from './pages/Dashboard'
 import Update from './pages/Update'
 import Accounts from './pages/Accounts'
@@ -13,6 +12,7 @@ import Bucket from './pages/Bucket'
 import FinShell from './components/FinShell'
 
 import { useHarta } from './data/store'
+import { Button } from './components/ui'
 
 export default function App() {
   const { status, reload } = useHarta()
@@ -23,27 +23,23 @@ export default function App() {
 
   if (status === 'loading') {
     return (
-      <Box className="page">
-        <Text color="gray">Memuatkan data...</Text>
-      </Box>
+      <div className="page">
+        <p className="text-sm text-[var(--muted)]">Memuatkan data...</p>
+      </div>
     )
   }
 
   if (status === 'error') {
     return (
-      <Box className="page">
-        <Callout.Root color="red">
-          <Callout.Text>
-            <Text weight="bold">Tak dapat sambung ke penyimpanan data.</Text>
-            <Text as="p" size="2">
-              Semak sambungan, kemudian cuba lagi.
-            </Text>
-            <Flex mt="2">
-              <Button onClick={reload}>Cuba lagi</Button>
-            </Flex>
-          </Callout.Text>
-        </Callout.Root>
-      </Box>
+      <div className="page">
+        <div className="rounded border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200">
+          <p className="font-bold">Tak dapat sambung ke penyimpanan data.</p>
+          <p>Semak sambungan, kemudian cuba lagi.</p>
+          <div className="mt-2">
+            <Button onClick={reload}>Cuba lagi</Button>
+          </div>
+        </div>
+      </div>
     )
   }
 

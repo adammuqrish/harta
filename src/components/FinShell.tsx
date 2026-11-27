@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Dialog } from '@radix-ui/themes'
+import { Dialog } from './dialog'
 import QuickRecord from './QuickRecord'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import {
@@ -200,7 +200,7 @@ export default function FinShell() {
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-[var(--line)] bg-[var(--panel)] px-4 py-3 sm:px-5">
             <Dialog.Root open={mobileOpen} onOpenChange={(open) => setDrawerPath(open ? pathname : null)}>
-              <Dialog.Trigger>
+              <Dialog.Trigger asChild>
                 <button
                   type="button"
                   aria-label="Buka menu"
@@ -211,7 +211,6 @@ export default function FinShell() {
               </Dialog.Trigger>
               <Dialog.Content
                 asChild
-                align="start"
                 aria-label="Menu navigasi"
                 className="mobile-nav-drawer !fixed inset-y-0 left-0 z-40 flex flex-col overflow-y-auto border-r border-[var(--line)] md:hidden"
               >

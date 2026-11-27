@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { AlertDialog, Button as RadixButton, Flex, Heading, Text } from '@radix-ui/themes'
 import { useHarta } from '../data/store'
 import type { HartaData } from '../data/types'
 import { downloadJson, downloadText, parseImport } from '../lib/backup'
@@ -8,15 +7,14 @@ import { balancesCsv } from '../lib/csv'
 import { dateOf } from '../lib/months'
 import { Download } from 'lucide-react'
 import { PageTitle, Card, Button } from '../components/ui'
+import { AlertDialog } from '../components/dialog'
 
 function Label({ children }: { children: string }) {
   return (
-    <Flex align="center" gap="3">
+    <div className="flex items-center gap-3">
       <div className="rule-sm" aria-hidden="true" />
-      <Text size="2" color="gray" weight="medium">
-        {children}
-      </Text>
-    </Flex>
+      <span className="text-sm font-medium text-[var(--muted)]">{children}</span>
+    </div>
   )
 }
 
@@ -84,31 +82,31 @@ export default function Settings() {
         <div className="space-y-3">
           <Label>Harga emas</Label>
           {goldPerGram === null ? (
-            <Text as="p" size="2" color="gray" className="leading-relaxed">
+            <p className="text-sm leading-relaxed text-[var(--muted)]">
               Belum ada harga emas.
-            </Text>
+            </p>
           ) : (
             <>
-              <Heading size="5" className="num">
+              <h2 className="num text-xl font-semibold">
                 RM {goldPerGram.toFixed(2)}
-                <Text size="1" color="gray" weight="regular">
+                <span className="text-xs font-normal text-[var(--muted)]">
                   {' '}
                   / gram
-                </Text>
-              </Heading>
-              <Text as="p" size="2" color="gray" className="leading-relaxed">
+                </span>
+              </h2>
+              <p className="text-sm leading-relaxed text-[var(--muted)]">
                 {goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}
                 {isStale(goldFetchedAt, new Date()) ? ' · dah lama, elok ambil semula' : ''}
-              </Text>
+              </p>
             </>
           )}
           <Button tone="secondary" onClick={refreshGold} disabled={busy}>
             {busy ? 'Mengambil...' : 'Ambil semula'}
           </Button>
           {goldError && (
-            <Text as="p" size="2" color="red" className="leading-relaxed">
+            <p className="text-sm leading-relaxed text-[var(--danger)]">
               {goldError}
-            </Text>
+            </p>
           )}
         </div>
       </Card>
@@ -116,15 +114,15 @@ export default function Settings() {
       <Card className="w-full self-start md:w-[calc(50%-0.5rem)]">
         <div className="space-y-3">
           <Label>Sandaran</Label>
-          <Text as="p" size="2" color="gray" className="leading-relaxed">
+          <p className="text-sm leading-relaxed text-[var(--muted)]">
             Data disimpan di komputer ini. Muat turun salinan di sini bila-bila masa.
-          </Text>
-          <Flex gap="3" wrap="wrap">
+          </p>
+          <div className="flex flex-wrap gap-3">
             <Button onClick={exportData}>
-              <Flex gap="2" align="center">
+              <span className="inline-flex items-center gap-2">
                 <Download size={16} />
                 Eksport JSON
-              </Flex>
+              </span>
             </Button>
             <Button tone="secondary" onClick={exportCsv}>
               Eksport CSV
@@ -142,51 +140,44 @@ export default function Settings() {
                 }}
               />
             </label>
-          </Flex>
+          </div>
           {notice && (
-            <Text as="p" size="2" color="jade" className="leading-relaxed">
+            <p className="text-sm leading-relaxed text-[var(--accent)]">
               {notice}
-            </Text>
+            </p>
           )}
           {error && (
-            <Text as="p" size="2" color="red" className="leading-relaxed">
+            <p className="text-sm leading-relaxed text-[var(--danger)]">
               {error}
-            </Text>
+            </p>
           )}
-          <Text as="p" size="1" color="gray" mb="0" className="leading-relaxed">
+          <p className="text-xs leading-relaxed text-[var(--muted)]">
             Eksport terakhir:{' '}
             {data.settings.lastExportAt
               ? new Date(data.settings.lastExportAt).toLocaleString('ms-MY')
               : 'belum pernah'}
-          </Text>
+          </p>
         </div>
       </Card>
       </div>
 
       <AlertDialog.Root open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
-        <AlertDialog.Content maxWidth="440px">
+        <AlertDialog.Content className="max-w-[440px]">
           <AlertDialog.Title>Ganti semua data?</AlertDialog.Title>
-          <AlertDialog.Description size="2">
+          <AlertDialog.Description className="text-sm">
             Kandungan fail sandaran akan menggantikan semua akaun, baki, belanja dan tetapan
             sekarang. Salinan data sekarang dimuat turun dahulu.
           </AlertDialog.Description>
-          <Flex gap="3" mt="4" justify="end">
-            <AlertDialog.Cancel>
-              <RadixButton variant="soft" color="gray">
-                Batal
-              </RadixButton>
+          <div className="mt-4 flex justify-end gap-3">
+            <AlertDialog.Cancel asChild>
+              <Button tone="secondary">Batal</Button>
             </AlertDialog.Cancel>
-            <AlertDialog.Action>
-              <RadixButton color="red" onClick={applyImport}>
-                Ganti data
-              </RadixButton>
+            <AlertDialog.Action asChild>
+              <Button tone="danger" onClick={applyImport}>Ganti data</Button>
             </AlertDialog.Action>
-          </Flex>
+          </div>
         </AlertDialog.Content>
       </AlertDialog.Root>
     </>
   )
 }
-
-
-
