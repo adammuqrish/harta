@@ -1,5 +1,5 @@
 import type { HartaData } from '../data/types'
-import { accountValue, latestMonth, networthAt } from './networth'
+import { accountValue, latestMonth } from './networth'
 import { monthRange } from './months'
 
 export function nisab(goldPerGram: number): number {
@@ -38,7 +38,7 @@ export function haulStatus(
   const startMonth = haulStart.slice(0, 7)
   const endMonth = latestMonth(data) ?? startMonth
   const months = monthRange(startMonth, endMonth)
-  const failingMonths = months.filter((month) => networthAt(data, month) < nisabValue)
+  const failingMonths = months.filter((month) => zakatBase(data, month) < nisabValue)
 
   return {
     days,

@@ -18,11 +18,9 @@ describe('final dark fixes', () => {
     expect(u).toContain('data-money')
   })
 
-  it('has readable topup button and dark tooltip', () => {
+  it('has a readable topup button', () => {
     const d = readFileSync(new URL('./pages/Dashboard.tsx', import.meta.url), 'utf8')
     expect(d).toContain('ui-button-primary')
-    const chart = readFileSync(new URL('./components/NetworthChart.tsx', import.meta.url), 'utf8')
-    expect(chart).toContain('var(--panel)')
   })
 
   it('has no dead Screen import', () => {

@@ -11,6 +11,8 @@ import { Button } from './ui'
 
 type Tab = 'Expense' | 'Income' | 'Investment'
 
+const TAB_LABEL: Record<Tab, string> = { Expense: 'Belanja', Income: 'Pendapatan', Investment: 'Pelaburan' }
+
 export default function QuickRecord({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { data, dispatch } = useHarta()
   const [tab, setTab] = useState<Tab>('Expense')
@@ -84,7 +86,7 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
         Rekod pantas untuk transaksi atau baki pelaburan.
       </p>
       <div className="mb-4 flex shrink-0 items-center justify-between">
-        <h2 id="quick-record-title" className="text-lg font-semibold">Quick Record</h2>
+        <h2 id="quick-record-title" className="text-lg font-semibold">Rekod Pantas</h2>
         <button type="button" onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 items-center justify-center rounded hover:bg-[var(--panel-raised)]">
           <X size={18} />
         </button>
@@ -92,7 +94,7 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
       <div className="mb-4 flex shrink-0 flex-wrap gap-2">
         {(['Expense', 'Income', 'Investment'] as Tab[]).map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={`ui-button ui-button-sm ${tab === t ? 'ui-button-primary' : 'ui-button-secondary'}`}>
-            {t}
+            {TAB_LABEL[t]}
           </button>
         ))}
       </div>

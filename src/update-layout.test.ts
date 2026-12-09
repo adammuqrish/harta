@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 import Update from './pages/Update'
 
 vi.mock('./data/store', async () => {
@@ -46,7 +47,7 @@ vi.mock('./data/store', async () => {
 
 describe('update layout', () => {
   it('uses responsive columns for account cards', () => {
-    const html = renderToStaticMarkup(createElement(Update))
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
 
     expect(html).toContain('ASB')
     expect(html).toContain('Maybank')

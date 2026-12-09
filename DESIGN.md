@@ -10,39 +10,37 @@ A private, single-person record keeper. It holds the monthly investment balances
 
 ## Personality
 
-Calm and practical, with a familiar old-Windows feel. The look should remind the owner of a computer they already know, without pretending to be a full desktop. One clear action per screen.
+Calm and practical. The screen is a quiet place to enter numbers and see where they stand. One clear action per screen, with no decoration competing with a figure.
 
 ## Background and palette
 
-The owner wants the classic Windows XP hill wallpaper as the page background. The image is supplied by the owner in `src/assets/wallpaper.*`. Do not download a copyrighted image. Until that file exists, use a blue gradient as the temporary background and say so in the report.
+One fixed dark theme. The tokens live in `src/index.css`: page `#0B1220`, panel `#111C2E`, raised panel `#17243A`, text `#E6EDF7`, muted text `#93A4BC`, line `#233450`, accent `#34D399`.
 
-Aero sky blue `#3C7FB1`, light blue `#A9D8F7`, silver `#F2F2F2` to `#CFCFCF`, crisp `#707070` borders, and white highlights. Blue is the accent for navigation and main actions. Keep status green, red and amber for meaning, always with a word as well as colour.
-
-Reason for gradients and gloss: they are the owner's requested old-Windows identity, not a default AI treatment. Use gloss on buttons, icons and the bottom bar. Keep glass to at most two surfaces.
+Reason: the owner wants a low-glare place to read money figures at night. The accent marks the primary action and the current navigation item, not every element on the page. Keep status green, red and amber for meaning, always with a word as well as colour.
 
 ## Typography
 
-`Segoe UI`, Tahoma, Geneva, Verdana, sans-serif. Keep the generous type scale and tabular figures for money. Never shrink text to fit more onto a screen. Main touch targets stay at least 44px tall. Small secondary buttons may be 32px.
+`Segoe UI`, Tahoma, Geneva, Verdana, sans-serif. Keep the generous type scale and tabular figures for money. Never shrink text to fit more onto a screen. Main touch targets stay at least 44px tall. Small secondary buttons may be 36px.
 
 ## Mood
 
-Slightly cheerful and nostalgic. Quiet, but not cold. Smooth 140ms hover transitions into a light blue glow.
+Quiet and steady. Hover and focus changes are short, and non-essential motion stops under `prefers-reduced-motion`.
 
 ## Icons
 
-Glossy, skeuomorphic icons drawn as inline SVG in this project. Each has a light-to-dark gradient and a bright top edge so it reads as glass. Do not download an icon pack. Every icon must match the thing it represents.
+Icons come from `lucide-react`. Reason: each glyph matches the action it sits on, and one thin-stroke weight keeps a data-heavy screen readable. An icon never replaces a visible label on a primary action.
 
-## Bottom bar
+## Sidebar
 
-A glossy blue Aero strip at the bottom with the same four tabs and routes as now. It must not become a Start Menu, a taskbar with a Windows orb, or a set of draggable windows. The active tab is clearly highlighted. On a phone the bar stays readable and does not overflow.
+Navigation is a left sidebar holding the four page destinations and their sub links. It collapses to icons on desktop through a real toggle, and opens as a drawer from the header button on mobile. The active item carries the accent colour and a left border so it stays clear when labels are hidden. On a phone the drawer closes on navigation and with Escape, and the primary controls stay at least 44px wide.
 
 ## Small controls
 
-Delete and reorder controls are small glossy square buttons about 32px with a `#707070` border, a silver gradient and a white inset highlight. The delete button has a soft red tint. Group reorder buttons with even spacing so they do not touch the card edge. These are secondary actions, so 32px is acceptable.
+Delete and reorder controls are small secondary buttons about 36px with a muted border. Group reorder buttons with even spacing so they do not touch the card edge. These are secondary actions, so 36px is acceptable. Form fields share one row when there is room and stack on a phone.
 
 ## Callouts
 
-Callouts use a light Aero blue with a blue border and a soft shadow. No flat yellow banner.
+Callouts use the panel surface with a border in the matching status colour and a text label. They say what happened and what to do next. No flat yellow banner.
 
 ## Boundaries
 
@@ -53,4 +51,4 @@ Callouts use a light Aero blue with a blue border and a soft shadow. No flat yel
 
 ## Avoid
 
-Anything unfriendly or impractical. Dense screens, jargon, flat icons, fake Windows branding or logos, and decoration that gets in the way of reading a number.
+Anything unfriendly or impractical. Dense screens, jargon, fake Windows branding or logos, and decoration that gets in the way of reading a number.

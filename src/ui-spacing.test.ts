@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { load } from 'cheerio'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { Field } from './components/ui'
 import Budget from './pages/Budget'
 import Money from './pages/Money'
 import Update from './pages/Update'
@@ -76,19 +75,6 @@ vi.mock('./data/store', async () => {
 })
 
 describe('ui spacing', () => {
-  it('separates field hints from inputs by 8px', () => {
-    const html = renderToStaticMarkup(
-      createElement(Field, {
-        label: 'Bulan',
-        hint: 'Pilih bulan',
-        children: createElement('input', { type: 'month' }),
-      }),
-    )
-
-    expect(html).toContain('mt-2')
-    expect(html).not.toContain('mt-1')
-  })
-
   it('cards the bill and relief sections with a small bill action', () => {
     const $ = load(renderToStaticMarkup(createElement(Budget)))
     const billHeading = $('h2').filter((_, element) => $(element).text().trim() === 'Bil bulan ini')
@@ -113,7 +99,7 @@ describe('ui spacing', () => {
   })
 
   it('moves the update save action to the section header', () => {
-    const $ = load(renderToStaticMarkup(createElement(Update)))
+    const $ = load(renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update))))
     const heading = $('h2').filter((_, element) => $(element).text().trim() === 'Baki bulanan')
     const save = heading.parent().find('button')
 

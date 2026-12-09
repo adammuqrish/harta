@@ -90,7 +90,7 @@ export default function Money() {
       <PageTitle title="Belanja" note={`Rekod duit masuk dan keluar bulan ${formatMonth(month)}.`} />
 
       <Card className="mb-4">
-        <div className="text-sm text-[var(--muted)]">Belanja bulan ini</div>
+        <div className="text-sm text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Belanja bulan ini</Badge></div>
         <div className="mt-1 text-3xl font-semibold text-[var(--danger)]">
           <MoneyValue value={spent} />
         </div>

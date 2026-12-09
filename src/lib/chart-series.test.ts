@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Account, Balance } from '../data/types'
 import { EMPTY_DATA } from '../data/types'
 import { networthAt } from './networth'
-import { scopeValue } from './chart-series'
+import { scopeAccounts, scopeValue } from './chart-series'
 
 function account(id: string, name: string, category: Account['category'], bucket?: Account['bucket']): Account {
   return { id, name, category, liquid: false, zakat: false, bucket, archivedAt: null }
@@ -61,5 +61,29 @@ describe('scopeValue', () => {
   it('uses the same value as networthAt for net', () => {
     expect(scopeValue(data, '2026-10', 'net')).toBe(networthAt(data, '2026-10'))
     expect(scopeValue(data, '2026-11', 'net')).toBe(networthAt(data, '2026-11'))
+  })
+})
+
+describe('scopeAccounts', () => {
+  it('includes debt as a negative value that sums to the net total', () => {
+    const rows = scopeAccounts(data, '2026-10', 'net')
+
+    expect(rows.find((row) => row.name === 'JPA')?.value).toBe(-1500)
+    expect(rows.reduce((sum, row) => sum + row.value, 0)).toBe(scopeValue(data, '2026-10', 'net'))
+  })
+
+  it('drops accounts with a zero value', () => {
+    const zeroed = {
+      ...data,
+      balances: data.balances.map((b) => (b.accountId === 'cash2' ? { ...b, amount: 0 } : b)),
+    }
+
+    expect(scopeAccounts(zeroed, '2026-10', 'net').some((row) => row.name === 'CIMB')).toBe(false)
+  })
+
+  it('sorts by value descending', () => {
+    expect(scopeAccounts(data, '2026-10', 'net').map((row) => row.name)).toEqual([
+      'KWSP Syariah', 'ASM', 'ASB', 'CIMB', 'BIMB', 'Tabung', 'Dompet', 'JPA',
+    ])
   })
 })

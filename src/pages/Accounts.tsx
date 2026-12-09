@@ -10,7 +10,7 @@ import type { Account, BucketId, Category } from '../data/types'
 import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 import { BUCKETS } from '../lib/buckets'
 import { defaultPerformance } from '../lib/performance'
-import { Card, Divider, PageTitle, Button as HartaButton } from '../components/ui'
+import { Badge, Card, Divider, PageTitle, Button as HartaButton } from '../components/ui'
 import { Input, Select, Checkbox } from '../components/form-controls'
 import { AlertDialog } from '../components/dialog'
 
@@ -306,7 +306,7 @@ export default function Accounts() {
           return (
             <div key={category} className="mb-4 break-inside-avoid">
               <div className="mb-2 px-4 text-sm font-medium text-[var(--muted)]">
-                {CATEGORY_LABEL[category]}
+                <Badge tone="neutral" className="border border-[var(--line)]">{CATEGORY_LABEL[category]}</Badge>
               </div>
               <Card>
                 {accounts.map((account, index) => (
@@ -363,7 +363,7 @@ export default function Accounts() {
       {archived.length > 0 && (
         <>
           <div className="mb-2 mt-4">
-            <span className="text-sm font-medium text-[var(--muted)]">Diarkib</span>
+            <Badge tone="neutral" className="border border-[var(--line)]">Diarkib</Badge>
           </div>
           {archived.map((account) => (
             <div key={account.id} className="flex items-center justify-between py-3">

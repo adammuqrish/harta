@@ -14,7 +14,7 @@ export function billTransaction(bill: Bill, month: string): Transaction {
     amount: bill.amount,
     accountId: null,
     toAccountId: null,
-    category: null,
+    category: 'bil',
     note: bill.name,
     relief: null,
   }

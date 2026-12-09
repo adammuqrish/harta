@@ -6,7 +6,7 @@ import { BUCKETS, allocatePots, bucketAccounts, bucketTotal } from '../lib/bucke
 import { formatMonth, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
-import { PageTitle, Card, Divider } from '../components/ui'
+import { Badge, PageTitle, Card, Divider } from '../components/ui'
 import { Input } from '../components/form-controls'
 
 export default function Bucket() {
@@ -77,7 +77,7 @@ export default function Bucket() {
           <div key={bucket.id} className={layoutClass}>
           <Card>
             <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
-              <span className="min-w-0 break-words text-sm font-medium text-[var(--muted)]">{bucket.label}</span>
+              <span className="min-w-0 break-words text-sm font-medium text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">{bucket.label}</Badge></span>
               <span className="min-w-0 break-words text-base font-bold tabular-nums">{formatRM(total)}</span>
             </div>
 

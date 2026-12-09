@@ -1,17 +1,18 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Link } from 'react-router-dom'
 import { ArrowDownRight, Coins, Plus, Search, ShieldCheck, TrendingUp } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { dashboardKpis } from '../lib/dashboard-kpis'
 import { annualPerformance, reviewPerformance, type ReviewRow } from '../lib/performance'
 import { carriedBudgets, spentByCategory } from '../lib/budget'
 import { accountValue, firstMonth, lastUpdated } from '../lib/networth'
-import { scopeValue } from '../lib/chart-series'
+import { scopeAccounts, scopeValue } from '../lib/chart-series'
 import { formatMonth, lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { EXPENSE_CATEGORIES } from '../data/labels'
-import { Card, Screen } from '../components/ui'
+import { Badge, Card, Screen } from '../components/ui'
 
 type Range = '1M' | '6M' | 'YTD' | 'ALL'
 
@@ -27,6 +28,33 @@ function formatPercent(value: number | null): string {
 
 function formatGain(gain: number | null, percent: number | null): string {
   return gain === null ? '—' : `${formatRM(gain)} (${formatPercent(percent)})`
+}
+
+type ChartPoint = {
+  month: string
+  value: number
+  i: number
+  fullMonth: string
+  accounts: { name: string; value: number }[]
+}
+
+export function ChartTooltip({ active, payload }: { active?: boolean; payload?: ReadonlyArray<{ payload?: unknown }> }) {
+  const point = payload?.[0]?.payload as ChartPoint | undefined
+  if (!active || !point) return null
+  return (
+    <div style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 10, fontSize: 12, padding: 8, width: 'max-content', maxWidth: 'min(260px, calc(100vw - 24px))' }}>
+      <div className="text-[var(--muted)]">{point.fullMonth}</div>
+      <div data-money className="font-semibold tabular-nums text-[var(--text)]">{formatRM(point.value)}</div>
+      <div className="mt-1" style={{ maxHeight: 180, overflowY: 'auto', paddingRight: 16 }}>
+        {point.accounts.map((account) => (
+          <div key={account.name} className="flex min-w-0 items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate text-[var(--text)]">{account.name}</span>
+            <span data-money className="shrink-0 text-right tabular-nums text-[var(--text)]">{formatRM(account.value)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 export default function Dashboard() {
@@ -51,7 +79,13 @@ export default function Dashboard() {
     return lastNMonths(month, count).filter((m) => m >= first)
   }, [data, month, range])
 
-  const chartData = months.map((m, i) => ({ month: m.slice(5), value: scopeValue(data, m, scope), i }))
+  const chartData = months.map((m, i) => ({
+    month: m.slice(5),
+    value: scopeValue(data, m, scope),
+    i,
+    fullMonth: formatMonth(m),
+    accounts: scopeAccounts(data, m, scope),
+  }))
   const scopeLabels: Record<string, string> = { net: 'Nilai bersih', investment: 'Pelaburan', saving: 'Simpanan', spending: 'Dompet', cash: 'Tunai', retirement: 'Persaraan' }
   const scopeTitle = scopeLabels[scope] ?? data.accounts.find((a) => a.id === scope)?.name ?? 'Carta'
 
@@ -72,13 +106,15 @@ export default function Dashboard() {
 
   function saveTopup() {
     const amount = Number(topupAmount)
-    if (!topupAccount || !Number.isFinite(amount) || amount <= 0) return
+    const account = data.accounts.find((a) => a.id === topupAccount)
+    if (!account || !Number.isFinite(amount) || amount <= 0) return
     const savedBalance = data.balances.find(
       (b) => b.accountId === topupAccount && b.month === month,
     )
-    const contribution = savedBalance?.contribution
-    const withdrawal = savedBalance?.withdrawal
-    dispatch({ type: 'setBalance', accountId: topupAccount, month, amount, contribution, withdrawal })
+    const balance = accountValue(data, account, month) + amount
+    const contribution = (savedBalance?.contribution ?? 0) + amount
+    const withdrawal = savedBalance?.withdrawal ?? 0
+    dispatch({ type: 'setBalance', accountId: topupAccount, month, amount: balance, contribution, withdrawal })
     setTopupGoal(null)
     setTopupAmount('')
   }
@@ -89,7 +125,7 @@ export default function Dashboard() {
     <div className="space-y-3">
       <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          title="Total Net Worth"
+          title="Jumlah Nilai Bersih"
           value={emptyText(kpis.netWorth)}
           tone={kpis.netWorth < 0 ? 'bad' : 'good'}
           note={
@@ -100,15 +136,15 @@ export default function Dashboard() {
                 : `${kpis.netChange >= 0 ? '+' : ''}${formatRM(kpis.netChange)} dari bulan lepas`
           }
         />
-        <KpiCard title="Monthly Cash Flow" value={emptyText(kpis.income - kpis.spent)} tone={kpis.income - kpis.spent < 0 ? 'bad' : 'good'} note={`Masuk ${formatRM(kpis.income)} · Keluar ${formatRM(kpis.spent)}`} />
+        <KpiCard title="Aliran Tunai Bulanan" value={emptyText(kpis.income - kpis.spent)} tone={kpis.income - kpis.spent < 0 ? 'bad' : 'good'} note={`Masuk ${formatRM(kpis.income)} · Keluar ${formatRM(kpis.spent)}`} />
         <KpiCard
-          title="Investment Value"
+          title="Nilai Pelaburan"
           value={emptyText(kpis.investmentValue)}
           tone="neutral"
           note={<span className={review.totals.gain < 0 ? 'text-[var(--danger)]' : undefined}>{investmentNote}</span>}
         />
         <KpiCard
-          title="Safe-to-Spend / day"
+          title="Selamat Belanja / hari"
           value={kpis.safeToSpend === null ? 'Belum ada bajet' : formatRM(kpis.safeToSpend)}
           tone={kpis.safeToSpend === null ? 'warn' : 'neutral'}
           note={kpis.hasBudget ? undefined : 'Belum ada bajet'}
@@ -152,12 +188,7 @@ export default function Dashboard() {
                 <LineChart data={chartData}>
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis hide />
-                  <Tooltip
-                    contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 10, fontSize: 12, padding: 8 }}
-                    labelStyle={{ color: 'var(--muted)' }}
-                    itemStyle={{ color: 'var(--text)' }}
-                    formatter={(v) => <span data-money>{formatRM(Number(v))}</span>}
-                  />
+                  <Tooltip content={<ChartTooltip />} />
                   <Line type="monotone" dataKey="value" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
@@ -166,7 +197,7 @@ export default function Dashboard() {
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold">Monthly Budget &amp; Categories</h2>
+          <h2 className="mb-3 text-sm font-semibold">Bajet &amp; Kategori Bulanan</h2>
           {categories.length === 0 ? (
             <p className="text-sm text-[var(--muted)]">Belum ada bajet atau belanja bulan ini</p>
           ) : (
@@ -193,13 +224,15 @@ export default function Dashboard() {
         <h2 className="mb-3 text-sm font-semibold">Semakan untung</h2>
         <div className="min-w-0 space-y-3">
           <section className="min-w-0">
-            <h3 className="text-xs font-semibold text-[var(--muted)]">Bulanan</h3>
+            <h3 className="text-xs font-semibold text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Bulanan</Badge></h3>
             <ReviewTable rows={review.rows} totals={review.totals} />
           </section>
           <section className="min-w-0 border-t border-[var(--line)] pt-3">
-            <h3 className="text-xs font-semibold text-[var(--muted)]">Dividen tahunan</h3>
+            <h3 className="text-xs font-semibold text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Dividen tahunan</Badge></h3>
             {annualReview.rows.some((row) => row.gain === null) && (
-              <p className="mt-1 text-xs text-[var(--muted)]">Isi baki {formatMonth(previousDecember)} untuk kiraan tahunan</p>
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                <Link to={`/update?month=${previousDecember}`} className="hover:underline">Isi baki {formatMonth(previousDecember)} untuk kiraan tahunan</Link>
+              </p>
             )}
             <ReviewTable rows={annualReview.rows} totals={annualReview.totals} yearly />
           </section>
@@ -208,7 +241,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[40fr_60fr]">
         <Card>
-          <h2 className="mb-3 text-sm font-semibold">Financial Goals</h2>
+          <h2 className="mb-3 text-sm font-semibold">Matlamat Kewangan</h2>
           {data.goals.length === 0 ? (
             <p className="text-sm text-[var(--muted)]">Belum ada matlamat</p>
           ) : (
@@ -237,7 +270,7 @@ export default function Dashboard() {
                             ))}
                           </select>
                         </label>
-                        <label className="w-24 text-xs text-[var(--muted)]">Baki baru
+                        <label className="w-24 text-xs text-[var(--muted)]">Jumlah tambah (RM)
                           <input type="number" min="0" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} className="ui-control mt-1 w-full border border-[var(--line)] bg-[var(--panel)]" />
                         </label>
                         <button type="button" onClick={saveTopup} className="ui-button ui-button-sm ui-button-primary">Simpan</button>
@@ -252,7 +285,7 @@ export default function Dashboard() {
 
         <Card>
           <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <h2 className="min-w-0 text-sm font-semibold">Recent Transactions</h2>
+            <h2 className="min-w-0 text-sm font-semibold">Transaksi Terkini</h2>
             <div className="ui-search">
               <Search size={14} />
               <input id="dashboard-transaction-search" aria-label="Cari transaksi" data-compact-input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari" />
@@ -269,7 +302,7 @@ export default function Dashboard() {
                       <div className="truncate font-medium">{t.note || t.category || t.kind}</div>
                       <div className="text-xs text-[var(--muted)]">{t.date}</div>
                     </td>
-                    <td className="py-2 text-xs text-[var(--muted)]">{t.kind}</td>
+                    <td className="py-2 text-xs text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">{t.kind}</Badge></td>
                     <td className={`py-2 text-right tabular-nums ${t.kind === 'income' ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}`} data-money>
                       {t.kind === 'income' ? '+' : '−'}{formatRM(t.amount)}
                     </td>

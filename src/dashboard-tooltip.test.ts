@@ -1,19 +1,44 @@
-import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import { createElement } from 'react'
+import { ChartTooltip } from './pages/Dashboard'
+
+afterEach(cleanup)
+
+const point = {
+  month: '12',
+  fullMonth: 'Disember 2026',
+  value: 2500,
+  i: 0,
+  accounts: [
+    { name: 'ASB', value: 3000 },
+    { name: 'JPA', value: -500 },
+  ],
+}
 
 describe('Dashboard chart tooltip', () => {
-  it('uses dark panel tokens for its surface and text', () => {
-    const code = readFileSync(new URL('./pages/Dashboard.tsx', import.meta.url), 'utf8')
-    const start = code.indexOf('<Tooltip')
-    const tooltip = code.slice(start, code.indexOf('/>', start) + 2)
+  it('shows the month name, total and account rows without a value prefix', () => {
+    render(createElement(ChartTooltip, { active: true, payload: [{ payload: point }] }))
 
-    expect(tooltip).toContain("background: 'var(--panel)'")
-    expect(tooltip).toContain("border: '1px solid var(--line)'")
-    expect(tooltip).toContain('borderRadius: 10')
-    expect(tooltip).toContain('fontSize: 12')
-    expect(tooltip).toMatch(/padding:\s*\d+/)
-    expect(tooltip).toContain("labelStyle={{ color: 'var(--muted)' }}")
-    expect(tooltip).toContain("itemStyle={{ color: 'var(--text)' }}")
-    expect(tooltip).toContain('<span data-money>{formatRM(Number(v))}</span>')
+    expect(screen.getByText('Disember 2026')).toBeTruthy()
+    expect(screen.getByText('RM 2,500.00')).toBeTruthy()
+    expect(screen.getByText('ASB')).toBeTruthy()
+    expect(screen.getByText('JPA')).toBeTruthy()
+    expect(screen.getByText('−RM 500.00')).toBeTruthy()
+    expect(screen.queryByText(/value :/)).toBeNull()
+  })
+
+  it('caps a long account list with an internal scroll', () => {
+    const { container } = render(createElement(ChartTooltip, {
+      active: true,
+      payload: [{ payload: { ...point, accounts: Array.from({ length: 13 }, (_, i) => ({ name: `Akaun ${i}`, value: 100 - i })) } }],
+    }))
+
+    const list = screen.getByText('Akaun 0').parentElement?.parentElement
+    expect(list?.style.maxHeight).toBe('180px')
+    expect(list?.style.overflowY).toBe('auto')
+    expect(list?.style.paddingRight).toBe('16px')
+    expect(container.firstElementChild).toBeTruthy()
   })
 })

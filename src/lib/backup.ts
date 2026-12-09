@@ -41,7 +41,7 @@ export function downloadJson(data: HartaData): void {
 }
 
 export function downloadText(text: string, fileName: string): void {
-  saveBlob(new Blob([text], { type: 'application/json' }), fileName)
+  saveBlob(new Blob([text], { type: 'text/csv;charset=utf-8' }), fileName)
 }
 
 function saveBlob(blob: Blob, fileName: string): void {

@@ -70,7 +70,7 @@ describe('rendered UI audit fixes', () => {
     render(<QuickRecord open onClose={() => {}} />)
     const save = screen.getByRole('button', { name: /Simpan/ }) as HTMLButtonElement
 
-    await user.click(screen.getByRole('button', { name: 'Investment' }))
+    await user.click(screen.getByRole('button', { name: 'Pelaburan' }))
     expect(save.textContent).not.toContain('RM 0.00')
     await user.type(screen.getByLabelText('Jumlah (RM)'), '12.50')
     expect(save.disabled).toBe(true)
@@ -92,7 +92,7 @@ describe('rendered UI audit fixes', () => {
     render(<QuickRecord open onClose={() => {}} />)
     const save = screen.getByRole('button', { name: /Simpan/ }) as HTMLButtonElement
 
-    await user.click(screen.getByRole('button', { name: 'Investment' }))
+    await user.click(screen.getByRole('button', { name: 'Pelaburan' }))
     await user.type(screen.getByLabelText('Jumlah (RM)'), '12.50')
     await user.selectOptions(screen.getByLabelText('Akaun'), 'account-1')
     expect(save.disabled).toBe(false)
@@ -201,11 +201,11 @@ describe('rendered UI audit fixes', () => {
 
     await user.click(screen.getByRole('button', { name: 'Topup' }))
     expect(screen.getByRole('button', { name: 'Topup' }).getAttribute('aria-expanded')).toBe('true')
-    expect(screen.getByLabelText('Baki baru')).toBeTruthy()
+    expect(screen.getByLabelText('Jumlah tambah (RM)')).toBeTruthy()
     expect(screen.getByLabelText('Pilih akaun')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Topup' }))
 
-    expect(screen.queryByLabelText('Baki baru')).toBeNull()
+    expect(screen.queryByLabelText('Jumlah tambah (RM)')).toBeNull()
   })
 
   it('gives Dashboard range buttons a full 44px width', () => {

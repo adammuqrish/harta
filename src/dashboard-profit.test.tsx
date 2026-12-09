@@ -34,7 +34,7 @@ describe('Dashboard profit percentages', () => {
         <Dashboard />
       </MemoryRouter>,
     )
-    const card = screen.getByText('Investment Value').closest('.ui-card')
+    const card = screen.getByText('Nilai Pelaburan').closest('.ui-card')
     expect(card?.textContent).toContain('ROI 5.0% · Untung RM 50.00')
 
     const review = screen.getByText('Semakan untung').closest('.ui-card') as HTMLElement

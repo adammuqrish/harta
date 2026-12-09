@@ -44,7 +44,7 @@ App ni ada dua bahagian yang berasingan sepenuhnya:
 ## Halaman Belanja
 
 - **Transaksi** — satu senarai untuk tiga jenis: **masuk** (duit diterima), **keluar** (belanja) dan **pindah** (duit bergerak antara akaun). Akaun tidak wajib.
-- **Bajet & bil** (di submenu Expenses & Budget): had per kategori, bil tetap dengan hari bayar, dan pelepasan cukai LHDN.
+- **Bajet & bil** (di submenu Belanja & Bajet): had per kategori, bil tetap dengan hari bayar, dan pelepasan cukai LHDN.
 - **Pelepasan cukai** — jumlah terkumpul tahun itu per kategori LHDN, dengan had biasa. Anggaran, bukan nasihat cukai.
 
 ## Halaman Rancang

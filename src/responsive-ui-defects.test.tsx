@@ -46,7 +46,7 @@ describe('confirmed responsive UI defects', () => {
 
   it('keeps Quick Record at least 44px wide', () => {
     const finShell = src('./components/FinShell.tsx')
-    const quickRecord = finShell.match(/<Button[\s\S]*?ariaLabel="Quick Record"[\s\S]*?<\/Button>/)?.[0] ?? ''
+    const quickRecord = finShell.match(/<Button[\s\S]*?ariaLabel="Rekod Pantas"[\s\S]*?<\/Button>/)?.[0] ?? ''
     const css = src('./index.css')
 
     expect(quickRecord).toContain('min-w-11')

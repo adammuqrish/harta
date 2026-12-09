@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Dialog } from './dialog'
 import QuickRecord from './QuickRecord'
+import BackupBanner from './BackupBanner'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import {
   ChevronDown,
@@ -21,15 +22,15 @@ import { fetchGold, isStale } from '../lib/gold'
 import { Button, Money, Screen } from './ui'
 
 const MENU = [
-  { label: 'Dashboard', to: '/', icon: LayoutDashboard, sub: [] as { label: string; to: string }[] },
+  { label: 'Papan Pemuka', to: '/', icon: LayoutDashboard, sub: [] as { label: string; to: string }[] },
   {
-    label: 'Expenses & Budget',
+    label: 'Belanja & Bajet',
     to: '/duit',
     icon: Receipt,
     sub: [{ label: 'Bajet & bil', to: '/bajet' }],
   },
   {
-    label: 'Investments',
+    label: 'Pelaburan',
     to: '/bucket',
     icon: TrendingUp,
     sub: [
@@ -38,7 +39,7 @@ const MENU = [
       { label: 'Produk', to: '/produk' },
     ],
   },
-  { label: 'Financial Goals', to: '/rancang', icon: Goal, sub: [] },
+  { label: 'Matlamat Kewangan', to: '/rancang', icon: Goal, sub: [] },
   { label: 'Tetapan', to: '/settings', icon: Settings, sub: [] },
 ]
 
@@ -223,7 +224,7 @@ export default function FinShell() {
                 </aside>
               </Dialog.Content>
             </Dialog.Root>
-            <span className="font-semibold">{pathname === '/' ? 'Dashboard' : 'Harta'}</span>
+            <span className="font-semibold">{pathname === '/' ? 'Papan Pemuka' : 'Harta'}</span>
             {month && <span className="ui-badge inline-flex border border-[var(--line)] text-[var(--muted)]">{month}</span>}
             <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
               <span data-money className="ui-badge hidden border border-amber-500/30 bg-amber-500/10 text-amber-300 md:inline-flex">
@@ -237,8 +238,8 @@ export default function FinShell() {
               >
                 <Eye size={16} />
               </button>
-              <Button onClick={() => setQuickOpen(true)} size="sm" ariaLabel="Quick Record" className="min-w-11">
-                <Plus size={14} /> <span className="hidden md:inline">Quick Record</span>
+              <Button onClick={() => setQuickOpen(true)} size="sm" ariaLabel="Rekod Pantas" className="min-w-11">
+                <Plus size={14} /> <span className="hidden md:inline">Rekod Pantas</span>
               </Button>
             </div>
           </header>
@@ -257,6 +258,7 @@ export default function FinShell() {
                 </button>
               </div>
             )}
+            <BackupBanner />
             <Outlet />
           </main>
         </div>

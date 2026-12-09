@@ -7,6 +7,7 @@ import {
   isBillTransaction,
   reconcileBillTransactions,
 } from './bills'
+import { spentByCategory } from './budget'
 
 const internet: Bill = { id: 'b1', name: 'Internet', amount: 120, dueDay: 5 }
 const endOfMonth: Bill = { id: 'b2', name: 'Sewa', amount: 900, dueDay: 31 }
@@ -25,10 +26,22 @@ describe('bills', () => {
       amount: 120,
       accountId: null,
       toAccountId: null,
-      category: null,
+      category: 'bil',
       note: 'Internet',
       relief: null,
     })
+  })
+
+  it('puts a paid bill under bil, not lain', () => {
+    const out = reconcileBillTransactions({
+      ...EMPTY_DATA,
+      bills: [internet],
+      billPayments: [{ billId: 'b1', month: '2026-11' }],
+    })
+    const spent = spentByCategory(out.transactions, '2026-11')
+
+    expect(spent.bil).toBe(120)
+    expect(spent.lain).toBeUndefined()
   })
 
   it('clamps a due day that does not exist in the month', () => {

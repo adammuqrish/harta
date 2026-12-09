@@ -10,7 +10,7 @@ describe('dark system', () => {
 
   it('exports the new components', () => {
     const ui = readFileSync(new URL('./components/ui.tsx', import.meta.url), 'utf8')
-    for (const n of ['Screen', 'Card', 'PageTitle', 'Button', 'Badge', 'Money', 'Field', 'Divider', 'Section', 'Empty']) {
+    for (const n of ['Screen', 'Card', 'PageTitle', 'Button', 'Badge', 'Money', 'Divider', 'Section', 'Empty']) {
       expect(ui).toContain(n)
     }
   })
@@ -37,10 +37,5 @@ describe('dark system', () => {
       expect(code).toContain("from '../components/ui'")
       expect(code).not.toContain('fin-ui')
     }
-  })
-
-  it('uses dark chart colours', () => {
-    const chart = readFileSync(new URL('./components/NetworthChart.tsx', import.meta.url), 'utf8')
-    expect(chart).toContain('#34D399')
   })
 })

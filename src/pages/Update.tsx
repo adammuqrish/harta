@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Save } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { accountValue } from '../lib/networth'
@@ -13,7 +13,11 @@ import { Input } from '../components/form-controls'
 
 export default function Update() {
   const { data, dispatch } = useHarta()
-  const [month, setMonth] = useState(monthOf(new Date()))
+  const [searchParams] = useSearchParams()
+  const askedMonth = searchParams.get('month')
+  const [month, setMonth] = useState(
+    askedMonth !== null && /^\d{4}-\d{2}$/.test(askedMonth) ? askedMonth : monthOf(new Date()),
+  )
   const [edits, setEdits] = useState<Record<string, string>>({})
   const [contributions, setContributions] = useState<Record<string, string>>({})
   const [withdrawals, setWithdrawals] = useState<Record<string, string>>({})
@@ -170,6 +174,11 @@ export default function Update() {
                       className="w-[140px] shrink-0 text-right"
                     />
                   </div>
+                  {isPerformanceAccount(account) && valueOf(account.id) === '' && (contributionValueOf(account.id) !== '' || withdrawalValueOf(account.id) !== '') && (
+                    <p className="text-xs text-[var(--warning)]">
+                      Isi Baki baru untuk simpan modal atau pengeluaran bulan ini.
+                    </p>
+                  )}
                   {isPerformanceAccount(account) && (
                     <div className="flex flex-col gap-2">
                       <label htmlFor={`contribution-${account.id}`} className="text-xs text-[var(--muted)]">

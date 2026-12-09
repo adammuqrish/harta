@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 import { EMPTY_DATA } from './data/types'
 
 const monthNow = (() => {
@@ -42,7 +43,7 @@ describe('Update withdrawal behaviour', () => {
         { id: 'e1', date: `${monthNow}-05`, kind: 'expense', amount: 50, accountId: 'go', toAccountId: null, category: null, note: '', relief: null },
       ],
     }
-    const html = renderToStaticMarkup(createElement(Update))
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
     // input value should be manual 999, not suggested 50
     expect(html).toContain('value="999"')
     expect(html).not.toContain('value="50"')
@@ -68,7 +69,7 @@ describe('Update withdrawal behaviour', () => {
         { id: 't1', date: `${monthNow}-05`, kind: 'transfer', amount: 50, accountId: 'x', toAccountId: 'go', category: null, note: '', relief: null },
       ],
     }
-    const html = renderToStaticMarkup(createElement(Update))
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
     expect(html).toContain('value="777"')
     expect(html).not.toContain('value="50"')
   })
@@ -104,7 +105,7 @@ describe('Update withdrawal behaviour', () => {
         { id: 't1', date: `${monthNow}-06`, kind: 'transfer', amount: 211, accountId: 'money', toAccountId: 'go', category: null, note: '', relief: null },
       ],
     }
-    const html = renderToStaticMarkup(createElement(Update))
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
     expect(html).toContain('value="422"')
     expect(html).toContain('Belanja RM 211.00 + pindahan keluar RM 211.00 = RM 422.00')
   })
@@ -139,7 +140,7 @@ describe('Update withdrawal behaviour', () => {
         { id: 't1', date: `${monthNow}-06`, kind: 'transfer', amount: 211, accountId: 'money', toAccountId: 'go', category: null, note: '', relief: null },
       ],
     }
-    const html = renderToStaticMarkup(createElement(Update))
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
     // contribution input for go prefilled 211
     expect(html).toContain('value="211"')
   })
@@ -175,9 +176,36 @@ describe('Update withdrawal behaviour', () => {
         { id: 'm1', date: `${monthNow}-06`, kind: 'expense', amount: 20, accountId: 'money', toAccountId: null, category: null, note: '', relief: null },
       ],
     }
-    const html = renderToStaticMarkup(createElement(Update))
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
     expect(html).toContain('Belanja RM 10.00 + pindahan keluar RM 0.00 = RM 10.00')
     expect(html).toContain('Belanja RM 20.00 + pindahan keluar RM 0.00 = RM 20.00')
+  })
+
+  it('warns when a suggested contribution has no new balance', () => {
+    mockData = {
+      ...EMPTY_DATA,
+      accounts: [
+        {
+          id: 'go',
+          name: 'Go+',
+          category: 'cash',
+          liquid: true,
+          zakat: false,
+          performance: true,
+          bucket: 'saving',
+          archivedAt: null,
+        },
+      ],
+      balances: [],
+      transactions: [
+        { id: 't1', date: `${monthNow}-06`, kind: 'transfer', amount: 211, accountId: 'x', toAccountId: 'go', category: null, note: '', relief: null },
+      ],
+    }
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
+
+    expect(html).toContain('Isi Baki baru untuk simpan modal atau pengeluaran bulan ini.')
+    expect(html).toContain('text-[var(--warning)]')
+    expect(mockDispatch).not.toHaveBeenCalled()
   })
 
   it('no silent save on mount', () => {
@@ -200,7 +228,7 @@ describe('Update withdrawal behaviour', () => {
         { id: 'e1', date: `${monthNow}-05`, kind: 'expense', amount: 50, accountId: 'go', toAccountId: null, category: null, note: '', relief: null },
       ],
     }
-    renderToStaticMarkup(createElement(Update))
+    renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
     expect(mockDispatch).not.toHaveBeenCalled()
   })
 
@@ -235,7 +263,7 @@ describe('Update withdrawal behaviour', () => {
         { id: 't1', date: `${monthNow}-06`, kind: 'transfer', amount: 211, accountId: 'money', toAccountId: 'go', category: null, note: '', relief: null },
       ],
     }
-    const html = renderToStaticMarkup(createElement(Update))
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
     expect(html).toContain('Amaran')
     // save button not disabled due to warning (only disabled when no updates)
     // updates exist because withdrawal prefilled; button enabled

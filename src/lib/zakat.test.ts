@@ -53,6 +53,17 @@ describe('zakat', () => {
     expect(result.failingMonths).toEqual([])
   })
 
+  it('checks the zakatable base, not the whole net worth', () => {
+    const nonZakat: Account = { id: 'a5', name: 'Simpanan', category: 'cash', liquid: true, zakat: false, archivedAt: null }
+    const d = data([kwsp, nonZakat], [
+      { accountId: 'a1', month: '2026-10', amount: 1000 },
+      { accountId: 'a5', month: '2026-10', amount: 50000 },
+    ])
+    const result = haulStatus(d, '2026-10-01', 43605, new Date('2026-11-13T00:00:00Z'))
+    expect(result.failingMonths).toEqual(['2026-10'])
+    expect(result.eligible).toBe(false)
+  })
+
   it('names the months that fell below nisab', () => {
     const d = data([kwsp], [
       { accountId: 'a1', month: '2026-10', amount: 90000 },

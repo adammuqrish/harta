@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 import Update from './pages/Update'
 
 vi.mock('./data/store', async () => {
@@ -39,7 +40,7 @@ vi.mock('./data/store', async () => {
 
 describe('update balance layout', () => {
   it('flows account cards into columns instead of stretched grid rows', () => {
-    const html = renderToStaticMarkup(createElement(Update))
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
     const list = html.match(/<div class="([^"]*columns-1[^"]*)">/)?.[1] ?? ''
 
     expect(list).toContain('lg:columns-2')

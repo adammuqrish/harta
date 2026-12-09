@@ -91,24 +91,6 @@ export function Money({ value, className = '' }: { value: number | null | undefi
   )
 }
 
-export function Field({
-  label,
-  children,
-  hint,
-}: {
-  label: string
-  children: ReactNode
-  hint?: string
-}) {
-  return (
-    <label className="block text-sm text-[var(--muted)]">
-      <span className="mb-2 block">{label}</span>
-      {children}
-      {hint && <span className="mt-2 block text-xs text-[var(--muted)]">{hint}</span>}
-    </label>
-  )
-}
-
 export function Divider() {
   return <div className="my-3 h-px bg-[var(--line)]" />
 }

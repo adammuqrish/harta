@@ -69,7 +69,7 @@ describe('Semakan untung card', () => {
     expect(stash.textContent).toContain('RM 0.00')
     expect(stash.textContent).toContain('(–)')
 
-    const note = screen.getByText('Investment Value').closest('.ui-card')
+    const note = screen.getByText('Nilai Pelaburan').closest('.ui-card')
     expect(note?.textContent).toContain('ROI −3.7% · Untung −RM 395.39')
   })
 })

@@ -14,7 +14,7 @@ import {
   spentByCategory,
   spentInMonth,
 } from '../lib/budget'
-import { Bar, Empty, Button, Money, PageTitle, Card, Divider, Section } from '../components/ui'
+import { Badge, Bar, Empty, Button, Money, PageTitle, Card, Divider, Section } from '../components/ui'
 import { Input, Checkbox } from '../components/form-controls'
 
 export default function Budget() {
@@ -89,7 +89,7 @@ export default function Budget() {
 
       <Card className="mb-4">
         <div className="mb-3 flex items-center justify-between">
-          <span className="text-sm text-[var(--muted)]">Had bulan ini</span>
+          <span className="text-sm text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Had bulan ini</Badge></span>
           <Money value={total === 0 ? null : total} className="text-3xl font-semibold" />
         </div>
         <p className="text-sm text-[var(--text)]" data-money>Dah belanja {formatRM(spent)}.</p>
@@ -164,7 +164,7 @@ export default function Budget() {
                       checked={paidIds.has(bill.id)}
                       onCheckedChange={() => dispatch({ type: 'toggleBillPaid', billId: bill.id, month })}
                     />
-                    {bill.name} <span className="text-xs text-[var(--muted)]">hari {bill.dueDay}</span>
+                    {bill.name} <Badge tone="neutral" className="border border-[var(--line)]">hari {bill.dueDay}</Badge>
                   </label>
                   <Money value={bill.amount} className={paidIds.has(bill.id) ? 'text-[var(--muted)]' : ''} />
                   <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => dispatch({ type: 'removeBill', id: bill.id })} className="ui-icon-button hover:bg-[var(--panel-raised)]">
@@ -183,7 +183,7 @@ export default function Budget() {
       <Section title={`Pelepasan cukai ${month.slice(0, 4)}`}>
         <Card>
           <div className="mb-2 flex flex-wrap justify-between gap-2">
-            <span className="min-w-0 break-words text-sm text-[var(--muted)]">Jumlah terkumpul</span>
+            <span className="min-w-0 break-words text-sm text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Jumlah terkumpul</Badge></span>
             <span className="min-w-0 break-words font-semibold"><Money value={reliefTotal} /></span>
           </div>
           {reliefs.map((row, index) => (

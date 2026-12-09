@@ -101,7 +101,7 @@ export default function Plan() {
       {performance.rows.length > 0 && (
         <Card className="mb-4">
           <SectionLabel>Prestasi pelaburan</SectionLabel>
-          <span className="text-sm text-[var(--muted)]">Jumlah untung {formatMonth(month)}</span>
+          <span className="text-sm text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Jumlah untung {formatMonth(month)}</Badge></span>
           <h2 className="num mt-1 text-2xl font-semibold">{formatRM(performance.gain)}</h2>
           <p className="text-sm text-[var(--muted)]" data-money>
             Naik {formatRM(performance.change)} · Modal {formatRM(performance.contribution)} · Ditarik {formatRM(performance.withdrawal)}
