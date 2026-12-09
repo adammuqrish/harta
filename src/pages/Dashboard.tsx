@@ -152,7 +152,12 @@ export default function Dashboard() {
                 <LineChart data={chartData}>
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis hide />
-                  <Tooltip formatter={(v) => <span data-money>{formatRM(Number(v))}</span>} />
+                  <Tooltip
+                    contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 10, fontSize: 12, padding: 8 }}
+                    labelStyle={{ color: 'var(--muted)' }}
+                    itemStyle={{ color: 'var(--text)' }}
+                    formatter={(v) => <span data-money>{formatRM(Number(v))}</span>}
+                  />
                   <Line type="monotone" dataKey="value" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
@@ -189,20 +194,14 @@ export default function Dashboard() {
         <div className="min-w-0 space-y-3">
           <section className="min-w-0">
             <h3 className="text-xs font-semibold text-[var(--muted)]">Bulanan</h3>
-            <p className="mt-1 text-xs text-[var(--muted)]" data-money>
-              Jumlah bulan ini: Masuk {formatRM(review.totals.contributions)} · Keluar {formatRM(review.totals.withdrawals)} · Untung {formatRM(review.totals.gain)} ({formatPercent(review.totals.percent)})
-            </p>
-            <ReviewList rows={review.rows} />
+            <ReviewTable rows={review.rows} totals={review.totals} />
           </section>
           <section className="min-w-0 border-t border-[var(--line)] pt-3">
             <h3 className="text-xs font-semibold text-[var(--muted)]">Dividen tahunan</h3>
-            <p className="mt-1 text-xs text-[var(--muted)]" data-money>
-              Jumlah tahun ini: Masuk {formatRM(annualReview.totals.contributions)} · Keluar {formatRM(annualReview.totals.withdrawals)} · Untung <span data-money>{formatGain(annualReview.totals.gain, annualReview.totals.percent)}</span>
-            </p>
             {annualReview.rows.some((row) => row.gain === null) && (
               <p className="mt-1 text-xs text-[var(--muted)]">Isi baki {formatMonth(previousDecember)} untuk kiraan tahunan</p>
             )}
-            <ReviewList rows={annualReview.rows} yearly />
+            <ReviewTable rows={annualReview.rows} totals={annualReview.totals} yearly />
           </section>
         </div>
       </Card>
@@ -286,22 +285,42 @@ export default function Dashboard() {
   )
 }
 
-function ReviewList({ rows, yearly = false }: { rows: ReviewRow[]; yearly?: boolean }) {
+const REVIEW_COLUMNS = 'sm:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))]'
+
+function ReviewTable({ rows, totals, yearly = false }: { rows: ReviewRow[]; totals: { contributions: number; withdrawals: number; gain: number | null; percent: number | null }; yearly?: boolean }) {
   if (rows.length === 0) return <p className="mt-1 text-xs text-[var(--muted)]">Belum ada akaun</p>
   return (
-    <ul className="mt-1 space-y-2">
-      {rows.map((row) => (
-        <li key={row.accountId} className="min-w-0 border-t border-[var(--line)] pt-2 first:border-0 first:pt-0">
-          <div className="min-w-0 truncate text-sm font-medium">{row.name}</div>
-          <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs">
-            <span className="min-w-0"><span className="text-[var(--muted)]">Baki </span>{row.hasBalance ? <span data-money className="tabular-nums">{formatRM(row.balance)}</span> : <span className="text-[var(--muted)]">Belum ada baki</span>}</span>
-            <span className="min-w-0"><span className="text-[var(--muted)]">{yearly ? 'Masuk tahun ini' : 'Masuk'} </span><span data-money className="tabular-nums">{formatRM(row.contribution)}</span></span>
-            <span className="min-w-0"><span className="text-[var(--muted)]">{yearly ? 'Keluar tahun ini' : 'Keluar'} </span><span data-money className="tabular-nums">{formatRM(row.withdrawal)}</span></span>
-            <span className="min-w-0"><span className="text-[var(--muted)]">{yearly ? 'Untung tahun ini' : 'Untung'} </span><span data-money className={`tabular-nums font-semibold ${row.gain === null ? 'text-[var(--muted)]' : row.gain >= 0 ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}`}>{formatGain(row.gain, row.percent)}</span></span>
-          </div>
-        </li>
-      ))}
-    </ul>
+    <>
+      <div className={`mt-2 hidden gap-x-3 text-xs text-[var(--muted)] sm:grid ${REVIEW_COLUMNS}`}>
+        <span>Akaun</span>
+        <span className="text-right">Baki</span>
+        <span className="text-right">Masuk</span>
+        <span className="text-right">Keluar</span>
+        <span className="text-right">Untung</span>
+      </div>
+      <ul className="mt-1 space-y-2">
+        {rows.map((row) => (
+          <li key={row.accountId} className={`flex min-w-0 flex-col gap-1 border-t border-[var(--line)] pt-2 first:border-0 first:pt-0 sm:grid sm:gap-x-3 ${REVIEW_COLUMNS}`}>
+            <div className="min-w-0 truncate text-sm font-medium">{row.name}</div>
+            <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs sm:contents">
+              <span className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Baki </span>{row.hasBalance ? <span data-money className="tabular-nums">{formatRM(row.balance)}</span> : <span className="text-[var(--muted)]">Belum ada baki</span>}</span>
+              <span className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">{yearly ? 'Masuk tahun ini' : 'Masuk'} </span><span data-money className="tabular-nums">{formatRM(row.contribution)}</span></span>
+              <span className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">{yearly ? 'Keluar tahun ini' : 'Keluar'} </span><span data-money className="tabular-nums">{formatRM(row.withdrawal)}</span></span>
+              <span className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">{yearly ? 'Untung tahun ini' : 'Untung'} </span><span data-money className={`tabular-nums font-semibold ${row.gain === null ? 'text-[var(--muted)]' : row.gain >= 0 ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}`}>{formatGain(row.gain, row.percent)}</span></span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className={`mt-2 flex min-w-0 flex-col gap-1 border-t border-[var(--line)] pt-2 text-xs font-semibold sm:grid sm:gap-x-3 ${REVIEW_COLUMNS}`}>
+        <div className="min-w-0">Jumlah</div>
+        <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 sm:contents">
+          <span className="hidden sm:block" />
+          <span className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Masuk </span><span data-money className="tabular-nums">{formatRM(totals.contributions)}</span></span>
+          <span className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Keluar </span><span data-money className="tabular-nums">{formatRM(totals.withdrawals)}</span></span>
+          <span className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Untung </span><span data-money className={`tabular-nums ${totals.gain === null ? 'text-[var(--muted)]' : totals.gain >= 0 ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}`}>{formatGain(totals.gain, totals.percent)}</span></span>
+        </div>
+      </div>
+    </>
   )
 }
 

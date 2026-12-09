@@ -99,7 +99,7 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
         <div className="space-y-3">
         <label className="block text-sm">
-          Jumlah (RM)
+          <span className="block">Jumlah (RM)</span>
           <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]" />
         </label>
         {tab !== 'Investment' && (

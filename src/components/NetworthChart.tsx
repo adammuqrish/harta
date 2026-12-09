@@ -38,6 +38,8 @@ export default function NetworthChart({ months, values }: { months: string[]; va
               borderRadius: 10,
               fontSize: 12,
             }}
+            labelStyle={{ color: 'var(--muted)' }}
+            itemStyle={{ color: 'var(--text)' }}
             labelFormatter={(label) => formatMonth(String(label))}
             formatter={(value) => [formatRM(Number(value)), 'Kekayaan']}
           />

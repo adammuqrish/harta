@@ -173,7 +173,7 @@ export default function Plan() {
                   : `${haul.days} hari sejak mula. ${haul.days < 365 ? 'Haul belum cukup setahun.' : `${haul.failingMonths.length} bulan di bawah nisab.`}`}
               </p>
             )}
-            <p className="mb-0 text-xs text-[var(--muted)]">Nisab guna harga emas hari ini untuk semua bulan. Anggaran, bukan fatwa.</p>
+            <p className="mt-2 mb-0 text-xs text-[var(--muted)]">Nisab guna harga emas hari ini untuk semua bulan. Anggaran, bukan fatwa.</p>
           </>
         )}
       </Card>
