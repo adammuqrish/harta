@@ -82,6 +82,7 @@ export default function Money() {
 
   const canSave =
     parseAmount(amount) !== null &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
     (kind !== 'transfer' || (toAccountId !== '' && toAccountId !== accountId))
 
   return (
@@ -107,12 +108,15 @@ export default function Money() {
       </Card>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Input
-          type="month"
-          value={month}
-          onChange={(e) => changeMonth(e.target.value)}
-          className="w-[220px]"
-        />
+        <label className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm text-[var(--text)]">Bulan
+          <Input
+            type="month"
+            aria-label="Bulan"
+            value={month}
+            onChange={(e) => changeMonth(e.target.value)}
+            className="w-[220px] max-w-full"
+          />
+        </label>
         <div className="ml-auto flex items-center gap-2">
           <Link to="/bajet" className="ui-button ui-button-secondary">
             Bajet &amp; bil
@@ -214,23 +218,18 @@ export default function Money() {
         <div className="ui-search mb-3">
           <Search size={16} className="shrink-0 text-[var(--muted)]" />
           <input
+            id="money-transaction-search"
             aria-label="Cari transaksi"
             data-compact-input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari nota, kategori, akaun atau jumlah"
+            placeholder="Cari"
           />
         </div>
         {filtered.length === 0 ? (
           <Empty>Belum ada rekod bulan ini.</Empty>
         ) : (
-          <table className="w-full table-fixed text-sm">
-            <colgroup>
-              <col className="w-14" />
-              <col />
-              <col className="w-20" />
-              <col className="w-10" />
-            </colgroup>
+          <table className="w-full text-sm">
             <tbody>
               {filtered.map((transaction) => {
                 return (
@@ -244,12 +243,11 @@ export default function Money() {
                               ? 'danger'
                               : 'info'
                         }
-                        className="w-full"
                       >
                         {KIND_LABEL[transaction.kind]}
                       </Badge>
                     </td>
-                    <td className="min-w-0 py-3 pl-3">
+                    <td className="min-w-0 w-full py-3 pl-3">
                       <div data-money className="truncate font-medium">
                         {transaction.note || (transaction.category ? CATEGORY_NAME[transaction.category] : '') || KIND_LABEL[transaction.kind]}
                       </div>
@@ -260,7 +258,7 @@ export default function Money() {
                           : nameOf(transaction.accountId)}
                       </div>
                     </td>
-                    <td className="whitespace-nowrap py-3 text-right font-medium">
+                    <td className="min-w-0 w-px whitespace-nowrap py-3 text-right font-medium">
                       <MoneyValue
                         value={transaction.kind === 'expense' ? -transaction.amount : transaction.amount}
                         className={transaction.kind === 'income' ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}

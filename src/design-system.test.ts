@@ -54,9 +54,18 @@ describe('global design system', () => {
     expect(css).toContain('.ui-button:hover')
   })
 
+  it('moves the search focus ring to the whole search box', () => {
+    const css = src('./index.css')
+    const wrapRule = css.match(/\.ui-search:has\(> input:focus-visible\)\s*\{([^}]*)\}/s)?.[1] ?? ''
+    const inputRule = css.match(/\.ui-search > input:focus-visible\s*\{([^}]*)\}/s)?.[1] ?? ''
+
+    expect(wrapRule).toContain('outline: 2px solid var(--accent)')
+    expect(wrapRule).toContain('outline-offset: 1px')
+    expect(inputRule).toContain('outline: none')
+  })
+
   it('keeps mobile tables and inputs inside their containers', () => {
-    expect(src('./pages/Money.tsx')).toContain('table-fixed')
-    expect(src('./pages/Money.tsx')).toContain('<colgroup>')
+    expect(src('./pages/Money.tsx')).toContain('<table className="w-full text-sm">')
     expect(src('./pages/Money.tsx')).toContain('truncate')
     expect(src('./pages/Update.tsx')).toContain('shrink-0')
     expect(src('./pages/Bucket.tsx')).toContain('w-[min(130px,100%)]')

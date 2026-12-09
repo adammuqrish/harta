@@ -45,12 +45,12 @@ vi.mock('./data/store', async () => {
 })
 
 describe('update layout', () => {
-  it('uses a responsive grid for account cards', () => {
+  it('uses responsive columns for account cards', () => {
     const html = renderToStaticMarkup(createElement(Update))
 
     expect(html).toContain('ASB')
     expect(html).toContain('Maybank')
-    expect(html).toContain('lg:grid-cols-2')
+    expect(html).toContain('lg:columns-2')
     expect((html.match(/id="contribution-account-1"/g) || []).length).toBe(1)
     expect(html).not.toContain('id="contribution-account-2"')
   })

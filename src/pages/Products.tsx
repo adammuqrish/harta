@@ -25,14 +25,20 @@ export default function Products() {
   const month = latestMonth(data)
   const [prices, setPrices] = useState<FundPrice[]>([])
   const [refreshing, setRefreshing] = useState(false)
+  const [priceLoading, setPriceLoading] = useState(true)
+  const [priceError, setPriceError] = useState(false)
   const [activePlatform, setActivePlatform] = useState(PLATFORMS[0])
 
   async function loadPrices() {
     try {
       const response = await fetch(`${API_BASE}/api/funds`)
-      if (response.ok) setPrices((await response.json()) as FundPrice[])
+      if (!response.ok) throw new Error('read failed')
+      setPrices((await response.json()) as FundPrice[])
+      setPriceError(false)
     } catch {
-      // prices are a bonus; the catalogue still works without them
+      setPriceError(true)
+    } finally {
+      setPriceLoading(false)
     }
   }
 
@@ -42,14 +48,14 @@ export default function Products() {
 
   async function refresh() {
     setRefreshing(true)
+    setPriceError(false)
     try {
       const response = await fetch(`${API_BASE}/api/funds/refresh`, { method: 'POST' })
-      if (response.ok) {
-        const body = (await response.json()) as { prices: FundPrice[] }
-        setPrices(body.prices)
-      }
+      if (!response.ok) throw new Error('refresh failed')
+      const body = (await response.json()) as { prices: FundPrice[] }
+      setPrices(body.prices)
     } catch {
-      // ignore, the date on screen already says how fresh it is
+      setPriceError(true)
     } finally {
       setRefreshing(false)
     }
@@ -59,10 +65,18 @@ export default function Products() {
     <>
       <PageTitle title="Produk" note="Senarai produk pelaburan dan harga terkini." />
       <div className="mb-2 flex justify-end">
-        <Button tone="secondary" onClick={refresh} disabled={refreshing}>
+        <Button tone="secondary" onClick={refresh} disabled={refreshing || priceLoading}>
           <RefreshCw size={16} /> {refreshing ? 'Mengambil...' : 'Ambil harga'}
         </Button>
       </div>
+
+      {priceLoading || refreshing ? (
+        <p role="status" className="text-sm text-[var(--muted)]">Memuatkan harga...</p>
+      ) : priceError ? (
+        <p role="alert" className="text-sm text-[var(--danger)]">Harga tak dapat dimuat. Tekan Ambil harga untuk cuba lagi.</p>
+      ) : prices.length === 0 ? (
+        <p className="text-sm text-[var(--muted)]">Belum ada harga. Tekan Ambil harga.</p>
+      ) : null}
 
       <p className="text-sm text-[var(--muted)]">
         Apa yang setiap platform awak jual, setakat 13 November 2026. Senarai berubah; app mereka
@@ -92,7 +106,7 @@ export default function Products() {
             const stale = price !== undefined && daysSince(price.date) > 4
 
             return (
-              <Card key={product.id}>
+              <Card key={product.id} className="min-w-0 break-words">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="min-w-0 break-words text-base font-bold">
                     {product.name}
@@ -131,7 +145,7 @@ export default function Products() {
                 <p className="m-0 break-words text-sm text-[var(--muted)]">
                   {product.note}
                 </p>
-                <a href={product.source} target="_blank" rel="noreferrer" className="inline-flex min-h-8 items-center text-sm text-[var(--accent)] hover:underline">
+                <a href={product.source} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-[var(--accent)] hover:underline">
                   Sumber rasmi
                 </a>
               </Card>

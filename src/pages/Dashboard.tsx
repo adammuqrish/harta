@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react'
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import type { ReactNode } from 'react'
+import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ArrowDownRight, Coins, Plus, Search, ShieldCheck, TrendingUp } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { dashboardKpis } from '../lib/dashboard-kpis'
+import { annualPerformance, reviewPerformance, type ReviewRow } from '../lib/performance'
 import { carriedBudgets, spentByCategory } from '../lib/budget'
-import { accountValue, firstMonth, lastUpdated, networthSeries } from '../lib/networth'
-import { lastNMonths, monthOf } from '../lib/months'
+import { accountValue, firstMonth, lastUpdated } from '../lib/networth'
+import { scopeValue } from '../lib/chart-series'
+import { formatMonth, lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { EXPENSE_CATEGORIES } from '../data/labels'
 import { Card, Screen } from '../components/ui'
@@ -16,16 +19,31 @@ function emptyText(value: number | null | undefined): string {
   return value === null || value === undefined ? 'Belum ada data' : formatRM(value)
 }
 
+function formatPercent(value: number | null): string {
+  if (value === null) return '–'
+  const rounded = Number((value * 100).toFixed(1))
+  return `${rounded < 0 ? '\u2212' : ''}${Math.abs(rounded).toFixed(1)}%`
+}
+
+function formatGain(gain: number | null, percent: number | null): string {
+  return gain === null ? '—' : `${formatRM(gain)} (${formatPercent(percent)})`
+}
+
 export default function Dashboard() {
   const { data, dispatch } = useHarta()
   const month = lastUpdated(data) ?? monthOf(new Date())
   const [range, setRange] = useState<Range>('6M')
+  const [scope, setScope] = useState('net')
   const [query, setQuery] = useState('')
   const [topupGoal, setTopupGoal] = useState<string | null>(null)
   const [topupAccount, setTopupAccount] = useState('')
   const [topupAmount, setTopupAmount] = useState('')
 
   const kpis = dashboardKpis(data, month)
+  const review = reviewPerformance(data, month)
+  const annualReview = annualPerformance(data, month)
+  const previousDecember = `${Number(month.slice(0, 4)) - 1}-12`
+  const investmentNote = `ROI ${formatPercent(review.totals.percent)} · Untung ${formatRM(review.totals.gain)}`
 
   const months = useMemo(() => {
     const first = firstMonth(data) ?? month
@@ -33,7 +51,9 @@ export default function Dashboard() {
     return lastNMonths(month, count).filter((m) => m >= first)
   }, [data, month, range])
 
-  const chartData = months.map((m, i) => ({ month: m.slice(5), value: networthSeries(data, [m])[0] ?? 0, i }))
+  const chartData = months.map((m, i) => ({ month: m.slice(5), value: scopeValue(data, m, scope), i }))
+  const scopeLabels: Record<string, string> = { net: 'Nilai bersih', investment: 'Pelaburan', saving: 'Simpanan', spending: 'Dompet', cash: 'Tunai', retirement: 'Persaraan' }
+  const scopeTitle = scopeLabels[scope] ?? data.accounts.find((a) => a.id === scope)?.name ?? 'Carta'
 
   const budgets = carriedBudgets(data.budgets, month)
   const spent = spentByCategory(data.transactions, month)
@@ -65,6 +85,7 @@ export default function Dashboard() {
 
   return (
     <Screen>
+    <h1 className="sr-only">Dashboard</h1>
     <div className="space-y-3">
       <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
@@ -80,7 +101,12 @@ export default function Dashboard() {
           }
         />
         <KpiCard title="Monthly Cash Flow" value={emptyText(kpis.income - kpis.spent)} tone={kpis.income - kpis.spent < 0 ? 'bad' : 'good'} note={`Masuk ${formatRM(kpis.income)} · Keluar ${formatRM(kpis.spent)}`} />
-        <KpiCard title="Investment Value" value={emptyText(kpis.investmentValue)} tone="neutral" note={kpis.roi === null ? 'Belum ada ROI' : `ROI ${(kpis.roi * 100).toFixed(1)}%`} />
+        <KpiCard
+          title="Investment Value"
+          value={emptyText(kpis.investmentValue)}
+          tone="neutral"
+          note={<span className={review.totals.gain < 0 ? 'text-[var(--danger)]' : undefined}>{investmentNote}</span>}
+        />
         <KpiCard
           title="Safe-to-Spend / day"
           value={kpis.safeToSpend === null ? 'Belum ada bajet' : formatRM(kpis.safeToSpend)}
@@ -91,14 +117,31 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[65fr_35fr]">
         <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Portfolio &amp; Net Worth Growth</h2>
-            <div className="flex gap-1">
-              {(['1M', '6M', 'YTD', 'ALL'] as Range[]).map((r) => (
-                <button key={r} type="button" onClick={() => setRange(r)} className={`rounded px-2 py-1 text-xs ${range === r ? 'bg-[var(--accent)]/10 text-[var(--accent)]' : 'text-[var(--muted)] hover:bg-[var(--panel-raised)]'}`}>
-                  {r}
-                </button>
-              ))}
+          <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <h2 className="min-w-0 text-sm font-semibold">{scopeTitle}</h2>
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="flex min-w-0 gap-1">
+                {(['1M', '6M', 'YTD', 'ALL'] as Range[]).map((r) => (
+                  <button key={r} type="button" onClick={() => setRange(r)} className={`min-w-11 rounded px-2 py-1 text-xs ${range === r ? 'bg-[var(--accent)]/10 text-[var(--accent)]' : 'text-[var(--muted)] hover:bg-[var(--panel-raised)]'}`}>
+                    {r}
+                  </button>
+                ))}
+              </div>
+              <select aria-label="Skop carta" value={scope} onChange={(e) => setScope(e.target.value)} className="ui-control w-full min-w-0 max-w-full text-xs sm:w-auto">
+                <optgroup label="Ringkasan">
+                  <option value="net">Jumlah nilai bersih</option>
+                  <option value="investment">Pelaburan</option>
+                  <option value="saving">Simpanan</option>
+                  <option value="spending">Dompet</option>
+                  <option value="cash">Tunai</option>
+                  <option value="retirement">Persaraan</option>
+                </optgroup>
+                <optgroup label="Akaun">
+                  {data.accounts.map((a) => (
+                    <option key={a.id} value={a.id}>{a.name}</option>
+                  ))}
+                </optgroup>
+              </select>
             </div>
           </div>
           {chartData.length < 2 ? (
@@ -106,12 +149,12 @@ export default function Dashboard() {
           ) : (
             <div className="h-[180px]">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData}>
+                <LineChart data={chartData}>
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis hide />
                   <Tooltip formatter={(v) => <span data-money>{formatRM(Number(v))}</span>} />
-                  <Area type="monotone" dataKey="value" stroke="#10B981" fill="#ECFDF5" strokeWidth={2} />
-                </AreaChart>
+                  <Line type="monotone" dataKey="value" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} />
+                </LineChart>
               </ResponsiveContainer>
             </div>
           )}
@@ -141,6 +184,29 @@ export default function Dashboard() {
         </Card>
       </div>
 
+      <Card>
+        <h2 className="mb-3 text-sm font-semibold">Semakan untung</h2>
+        <div className="min-w-0 space-y-3">
+          <section className="min-w-0">
+            <h3 className="text-xs font-semibold text-[var(--muted)]">Bulanan</h3>
+            <p className="mt-1 text-xs text-[var(--muted)]" data-money>
+              Jumlah bulan ini: Masuk {formatRM(review.totals.contributions)} · Keluar {formatRM(review.totals.withdrawals)} · Untung {formatRM(review.totals.gain)} ({formatPercent(review.totals.percent)})
+            </p>
+            <ReviewList rows={review.rows} />
+          </section>
+          <section className="min-w-0 border-t border-[var(--line)] pt-3">
+            <h3 className="text-xs font-semibold text-[var(--muted)]">Dividen tahunan</h3>
+            <p className="mt-1 text-xs text-[var(--muted)]" data-money>
+              Jumlah tahun ini: Masuk {formatRM(annualReview.totals.contributions)} · Keluar {formatRM(annualReview.totals.withdrawals)} · Untung <span data-money>{formatGain(annualReview.totals.gain, annualReview.totals.percent)}</span>
+            </p>
+            {annualReview.rows.some((row) => row.gain === null) && (
+              <p className="mt-1 text-xs text-[var(--muted)]">Isi baki {formatMonth(previousDecember)} untuk kiraan tahunan</p>
+            )}
+            <ReviewList rows={annualReview.rows} yearly />
+          </section>
+        </div>
+      </Card>
+
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[40fr_60fr]">
         <Card>
           <h2 className="mb-3 text-sm font-semibold">Financial Goals</h2>
@@ -152,25 +218,29 @@ export default function Dashboard() {
                 const pct = g.target > 0 ? Math.min(100, (kpis.netWorth / g.target) * 100) : 0
                 return (
                   <div key={g.id} className="rounded-lg border border-[var(--line)] p-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium">{g.name}</span>
                       <span className="text-xs text-[var(--muted)]" data-money>{formatRM(g.target)}</span>
                     </div>
                     <div className="my-2 h-2 overflow-hidden rounded bg-[var(--panel-raised)]">
                       <div className="h-full rounded bg-[var(--accent)]" style={{ width: `${Math.max(0, pct)}%` }} />
                     </div>
-                    <button type="button" onClick={() => setTopupGoal(g.id)} className="flex items-center gap-1 text-xs text-[var(--accent)] hover:underline">
+                    <button type="button" aria-expanded={topupGoal === g.id} onClick={() => setTopupGoal(topupGoal === g.id ? null : g.id)} className="flex items-center gap-1 text-xs text-[var(--accent)] hover:underline">
                       <Plus size={12} /> Topup
                     </button>
                     {topupGoal === g.id && (
-                      <div className="mt-2 flex gap-2">
-                        <select value={topupAccount} onChange={(e) => setTopupAccount(e.target.value)} className="ui-control ui-control-sm min-w-0 flex-1 border border-[var(--line)] bg-[var(--panel)]">
-                          <option value="">Pilih akaun</option>
-                          {data.accounts.filter((a) => a.archivedAt === null).map((a) => (
-                            <option key={a.id} value={a.id}>{a.name} · {formatRM(accountValue(data, a, month))}</option>
-                          ))}
-                        </select>
-                        <input type="number" min="0" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} placeholder="Baki baru" className="ui-control ui-control-sm w-24 border border-[var(--line)] bg-[var(--panel)]" />
+                      <div className="mt-2 flex flex-wrap items-end gap-2">
+                        <label className="min-w-[140px] flex-1 text-xs text-[var(--muted)]">Pilih akaun
+                          <select value={topupAccount} onChange={(e) => setTopupAccount(e.target.value)} className="ui-control mt-1 w-full min-w-0 border border-[var(--line)] bg-[var(--panel)]">
+                            <option value="">Pilih akaun</option>
+                            {data.accounts.filter((a) => a.archivedAt === null).map((a) => (
+                              <option key={a.id} value={a.id}>{a.name} · {formatRM(accountValue(data, a, month))}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="w-24 text-xs text-[var(--muted)]">Baki baru
+                          <input type="number" min="0" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} className="ui-control mt-1 w-full border border-[var(--line)] bg-[var(--panel)]" />
+                        </label>
                         <button type="button" onClick={saveTopup} className="ui-button ui-button-sm ui-button-primary">Simpan</button>
                       </div>
                     )}
@@ -182,11 +252,11 @@ export default function Dashboard() {
         </Card>
 
         <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Recent Transactions</h2>
+          <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <h2 className="min-w-0 text-sm font-semibold">Recent Transactions</h2>
             <div className="ui-search">
               <Search size={14} />
-              <input aria-label="Cari transaksi" data-compact-input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari" />
+              <input id="dashboard-transaction-search" aria-label="Cari transaksi" data-compact-input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari" />
             </div>
           </div>
           {transactions.length === 0 ? (
@@ -216,12 +286,31 @@ export default function Dashboard() {
   )
 }
 
-function KpiCard({ title, value, tone, note }: { title: string; value: string; tone: 'good' | 'bad' | 'warn' | 'neutral'; note?: string }) {
+function ReviewList({ rows, yearly = false }: { rows: ReviewRow[]; yearly?: boolean }) {
+  if (rows.length === 0) return <p className="mt-1 text-xs text-[var(--muted)]">Belum ada akaun</p>
+  return (
+    <ul className="mt-1 space-y-2">
+      {rows.map((row) => (
+        <li key={row.accountId} className="min-w-0 border-t border-[var(--line)] pt-2 first:border-0 first:pt-0">
+          <div className="min-w-0 truncate text-sm font-medium">{row.name}</div>
+          <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs">
+            <span className="min-w-0"><span className="text-[var(--muted)]">Baki </span>{row.hasBalance ? <span data-money className="tabular-nums">{formatRM(row.balance)}</span> : <span className="text-[var(--muted)]">Belum ada baki</span>}</span>
+            <span className="min-w-0"><span className="text-[var(--muted)]">{yearly ? 'Masuk tahun ini' : 'Masuk'} </span><span data-money className="tabular-nums">{formatRM(row.contribution)}</span></span>
+            <span className="min-w-0"><span className="text-[var(--muted)]">{yearly ? 'Keluar tahun ini' : 'Keluar'} </span><span data-money className="tabular-nums">{formatRM(row.withdrawal)}</span></span>
+            <span className="min-w-0"><span className="text-[var(--muted)]">{yearly ? 'Untung tahun ini' : 'Untung'} </span><span data-money className={`tabular-nums font-semibold ${row.gain === null ? 'text-[var(--muted)]' : row.gain >= 0 ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}`}>{formatGain(row.gain, row.percent)}</span></span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function KpiCard({ title, value, tone, note }: { title: string; value: string; tone: 'good' | 'bad' | 'warn' | 'neutral'; note?: ReactNode }) {
   const Icon = tone === 'good' ? TrendingUp : tone === 'bad' ? ArrowDownRight : tone === 'warn' ? ShieldCheck : Coins
   const color = tone === 'good' ? 'text-[var(--accent)]' : tone === 'bad' ? 'text-[var(--danger)]' : tone === 'warn' ? 'text-[var(--warning)]' : 'text-[var(--text)]'
   return (
     <div className="ui-card border border-[var(--line)] bg-[var(--panel)] p-4 transition hover:shadow-md">
-      <div className="mb-2 flex items-center justify-between text-xs text-[var(--muted)]">
+      <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-1 text-xs text-[var(--muted)]">
         <span>{title}</span>
         <Icon size={16} className={color} />
       </div>

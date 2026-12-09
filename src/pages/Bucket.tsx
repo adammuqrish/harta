@@ -76,15 +76,15 @@ export default function Bucket() {
         return (
           <div key={bucket.id} className={layoutClass}>
           <Card>
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-[var(--muted)]">{bucket.label}</span>
-              <span className="text-base font-bold tabular-nums">{formatRM(total)}</span>
+            <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
+              <span className="min-w-0 break-words text-sm font-medium text-[var(--muted)]">{bucket.label}</span>
+              <span className="min-w-0 break-words text-base font-bold tabular-nums">{formatRM(total)}</span>
             </div>
 
             {accounts.map((account) => (
-              <div key={account.id} className="flex items-center justify-between py-2">
-                <span className="text-base">{account.name}</span>
-                <span className="text-base tabular-nums">{formatRM(accountValue(data, account, month))}</span>
+              <div key={account.id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2">
+                <span className="min-w-0 break-words text-base">{account.name}</span>
+                <span className="min-w-0 break-words text-base tabular-nums">{formatRM(accountValue(data, account, month))}</span>
               </div>
             ))}
 
@@ -103,7 +103,7 @@ export default function Bucket() {
                 {result.rows.map((row, index) => (
                   <div
                     key={row.pot.id}
-                    className="flex cursor-grab items-center gap-2 py-2"
+                    className="flex flex-wrap cursor-grab items-center gap-2 py-2"
                     draggable
                     onDragStart={() => setDragId(row.pot.id)}
                     onDragOver={(e) => e.preventDefault()}
@@ -111,9 +111,11 @@ export default function Bucket() {
                   >
                     <span className="w-[18px] shrink-0 text-xs text-[var(--muted)]">{index + 1}</span>
                     <div className="min-w-0 flex-1">
-                      <span className="text-base">{row.pot.name}</span>
+                      <span className="min-w-0 break-words text-base">{row.pot.name}</span>
                       <span data-money className="block text-xs">Baki {formatRM(row.balance)} · Tinggal {formatRM(row.remaining)}</span>
+                      <label htmlFor={`pot-target-${row.pot.id}`} className="mt-2 block text-xs text-[var(--muted)]">Sasaran {row.pot.name}</label>
                       <Input
+                        id={`pot-target-${row.pot.id}`}
                         type="number"
                         min="0"
                         aria-label={`Sasaran ${row.pot.name}`}
@@ -123,7 +125,7 @@ export default function Bucket() {
                         }
                         onBlur={() => saveTarget(row.pot.id)}
                         placeholder="Sasaran RM"
-                        className="mt-2 w-[min(130px,100%)]"
+                        className="mt-1 w-[min(130px,100%)] min-w-[44px]"
                       />
                     </div>
                     <div className="flex shrink-0 items-center gap-1 pr-1">
@@ -158,9 +160,9 @@ export default function Bucket() {
                 ))}
 
                 {result.extra > 0 && (
-                  <div className="flex items-center justify-between py-2">
-                    <span className="text-base font-medium">Lebihan</span>
-                    <span className="text-base tabular-nums">{formatRM(result.extra)}</span>
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2">
+                    <span className="min-w-0 break-words text-base font-medium">Lebihan</span>
+                    <span className="min-w-0 break-words text-base tabular-nums">{formatRM(result.extra)}</span>
                   </div>
                 )}
 

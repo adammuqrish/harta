@@ -17,9 +17,9 @@ import { Input, Progress } from '../components/form-controls'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between py-2">
-      <span className="text-sm text-[var(--muted)]">{label}</span>
-      <span className="text-sm tabular-nums">{value}</span>
+    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2">
+      <span className="min-w-0 break-words text-sm text-[var(--muted)]">{label}</span>
+      <span className="min-w-0 break-words text-sm tabular-nums">{value}</span>
     </div>
   )
 }
@@ -35,10 +35,13 @@ export default function Plan() {
 
   if (month === null) {
     return (
-      <div className="flex flex-col items-center gap-2 p-6">
-        <span className="text-[var(--muted)]">Isi baki bulan ini dahulu.</span>
-        <Link to="/update">Kemas kini baki</Link>
-      </div>
+      <>
+        <PageTitle title="Rancang" note="Zakat, duit tahan dan matlamat." />
+        <div className="flex flex-col items-center gap-2 p-6">
+          <span className="text-[var(--muted)]">Isi baki bulan ini dahulu.</span>
+          <Link to="/update">Kemas kini baki</Link>
+        </div>
+      </>
     )
   }
 
@@ -209,7 +212,7 @@ export default function Plan() {
       </Card>
 
       <Card>
-        <div className="flex items-center justify-between">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <SectionLabel>Matlamat</SectionLabel>
           <button type="button" className="ui-button ui-button-secondary" onClick={() => setGoalOpen(!goalOpen)}>
             <span className="flex items-center gap-2">
@@ -264,13 +267,13 @@ export default function Plan() {
           const left = monthsToTarget(worth, goal.target, growth)
           return (
             <div key={goal.id} className="mt-3 flex flex-col gap-2">
-              <div className="flex justify-between">
-                <span className="text-sm">{goal.name}</span>
-                <span className="text-sm tabular-nums">{formatRM(worth)} / {formatRM(goal.target)}</span>
+              <div className="flex min-w-0 flex-wrap justify-between gap-2">
+                <span className="min-w-0 break-words text-sm">{goal.name}</span>
+                <span className="min-w-0 break-words text-sm tabular-nums">{formatRM(worth)} / {formatRM(goal.target)}</span>
               </div>
               <Progress value={Math.round(goalProgress(worth, goal.target) * 100)} />
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm text-[var(--muted)]">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0 break-words text-sm text-[var(--muted)]">
                   {left === 0
                     ? 'Dah sampai.'
                     : left === null

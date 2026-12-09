@@ -26,9 +26,9 @@ describe('layout follow-up', () => {
   it('separates transaction badges from notes with consistent row padding', () => {
     const money = src('./pages/Money.tsx')
 
-    expect(money).toContain('min-w-0 py-3 pl-3')
+    expect(money).toContain('min-w-0 w-full py-3 pl-3')
     expect(money).toContain('min-w-0 py-3 pr-0')
-    expect(money).toContain('className="w-full"')
+    expect(money).not.toContain('className="w-full"')
   })
 
   it('fills the bucket layout without empty row gaps', () => {

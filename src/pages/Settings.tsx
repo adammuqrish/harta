@@ -11,9 +11,9 @@ import { AlertDialog } from '../components/dialog'
 
 function Label({ children }: { children: string }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="rule-sm" aria-hidden="true" />
-      <span className="text-sm font-medium text-[var(--muted)]">{children}</span>
+    <div className="flex min-w-0 items-center gap-3">
+      <div className="rule-sm shrink-0" aria-hidden="true" />
+      <span className="min-w-0 break-words text-sm font-medium text-[var(--muted)]">{children}</span>
     </div>
   )
 }

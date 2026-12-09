@@ -74,6 +74,7 @@ function SidebarHeader({
       <button
         type="button"
         aria-label={mobile ? 'Tutup menu' : collapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+        aria-expanded={mobile ? true : !collapsed}
         onClick={onToggle}
         className="flex min-h-11 min-w-11 items-center justify-center rounded hover:bg-[var(--panel-raised)]"
       >
@@ -127,8 +128,9 @@ function MenuLinks({ showLabels, onNavigate }: { showLabels: boolean; onNavigate
                 <button
                   type="button"
                   aria-label={`${open ? 'Tutup' : 'Buka'} submenu ${item.label}`}
+                  aria-expanded={open}
                   onClick={() => setOpenGroups((current) => ({ ...current, [item.label]: !open }))}
-                  className="flex min-h-8 min-w-8 items-center justify-center text-[var(--muted)] hover:text-[var(--accent)]"
+                  className="flex min-h-11 min-w-11 items-center justify-center text-[var(--muted)] hover:text-[var(--accent)]"
                 >
                   <ChevronDown size={14} className={open ? '' : '-rotate-90'} />
                 </button>
@@ -140,7 +142,7 @@ function MenuLinks({ showLabels, onNavigate }: { showLabels: boolean; onNavigate
                   <Link
                     key={sub.to}
                     to={sub.to}
-                    className={`inline-flex min-h-8 items-center py-1 text-xs ${
+                    className={`inline-flex min-h-11 items-center py-1 text-xs ${
                       pathname === sub.to ? 'text-[var(--accent)]' : 'text-[var(--muted)] hover:text-[var(--accent)]'
                     }`}
                   >
@@ -198,7 +200,7 @@ export default function FinShell() {
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-[var(--line)] bg-[var(--panel)] px-4 py-3 sm:px-5">
+          <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-[var(--line)] bg-[var(--panel)] px-4 py-3 sm:px-5">
             <Dialog.Root open={mobileOpen} onOpenChange={(open) => setDrawerPath(open ? pathname : null)}>
               <Dialog.Trigger asChild>
                 <button
@@ -223,7 +225,7 @@ export default function FinShell() {
             </Dialog.Root>
             <span className="font-semibold">{pathname === '/' ? 'Dashboard' : 'Harta'}</span>
             {month && <span className="ui-badge inline-flex border border-[var(--line)] text-[var(--muted)]">{month}</span>}
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
               <span data-money className="ui-badge hidden border border-amber-500/30 bg-amber-500/10 text-amber-300 md:inline-flex">
                 Gold 999: <Money value={gold} />/g
               </span>
@@ -235,7 +237,7 @@ export default function FinShell() {
               >
                 <Eye size={16} />
               </button>
-              <Button onClick={() => setQuickOpen(true)} size="sm" ariaLabel="Quick Record">
+              <Button onClick={() => setQuickOpen(true)} size="sm" ariaLabel="Quick Record" className="min-w-11">
                 <Plus size={14} /> <span className="hidden md:inline">Quick Record</span>
               </Button>
             </div>

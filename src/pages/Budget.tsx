@@ -34,6 +34,13 @@ export default function Budget() {
   const reliefs = reliefTotals(data.transactions, month.slice(0, 4))
   const reliefTotal = reliefs.reduce((sum, r) => sum + r.spent, 0)
   const paidIds = new Set(data.billPayments.filter((p) => p.month === month).map((p) => p.billId))
+  const billDayNumber = Number(billDay)
+  const canAddBill =
+    billName.trim() !== '' &&
+    parseAmount(billAmount) !== null &&
+    Number.isInteger(billDayNumber) &&
+    billDayNumber >= 1 &&
+    billDayNumber <= 31
 
   function budgetFor(categoryId: string): string {
     const edit = budgetEdits[categoryId]
@@ -75,7 +82,9 @@ export default function Budget() {
     <>
       <PageTitle title="Bajet & bil" note={`Had belanja dan bil tetap untuk ${formatMonth(month)}.`} />
       <div className="mb-4">
-        <Input type="month" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[var(--date-width)]" />
+        <label className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm text-[var(--text)]">Bulan
+          <Input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[var(--date-width)] max-w-full" />
+        </label>
       </div>
 
       <Card className="mb-4">
@@ -91,19 +100,21 @@ export default function Budget() {
             const used = byCategory[c.id] ?? 0
             return (
               <div key={c.id}>
-                <div className="mb-1 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_7rem] items-center gap-3">
-                  <span className="truncate text-sm">{c.name}</span>
+                <div className="mb-1 grid min-w-0 grid-cols-1 items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_7rem]">
+                  <label htmlFor={`budget-${c.id}`} className="truncate text-sm">{c.name}</label>
                   <span className="whitespace-nowrap tabular-nums text-xs">
                     <Money value={used} />{limit > 0 ? ` / ${formatRM(limit)}` : ''}
                   </span>
                   <Input
+                    id={`budget-${c.id}`}
                     type="number"
                     min="0"
                     value={budgetFor(c.id)}
                     onChange={(e) => setBudgetEdits({ ...budgetEdits, [c.id]: e.target.value })}
                     onBlur={() => saveBudget(c.id)}
                     placeholder="had"
-                    className="w-28"
+                    aria-label={`Had ${c.name}`}
+                    className="w-28 max-w-[7rem] border-[var(--muted)]"
                   />
                 </div>
                 {limit > 0 && <Bar value={used} max={limit} />}
@@ -135,7 +146,7 @@ export default function Budget() {
                 <Input type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-2" />
               </label>
             </div>
-            <div className="mt-3"><Button onClick={addBill} disabled={!billName.trim()}>Simpan bil</Button></div>
+            <div className="mt-3"><Button onClick={addBill} disabled={!canAddBill}>Simpan bil</Button></div>
           </Card>
         )}
 
@@ -146,8 +157,8 @@ export default function Budget() {
             data.bills.map((bill, index) => (
               <div key={bill.id}>
                 {index > 0 && <Divider />}
-                <div className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-[var(--panel-raised)]">
-                  <label className="flex flex-1 items-center gap-2 text-sm">
+                <div className="-mx-2 flex flex-wrap items-center gap-3 rounded-lg px-2 py-2 hover:bg-[var(--panel-raised)]">
+                  <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 break-words text-sm">
                     <Checkbox
                       aria-label={`Tandakan ${bill.name} sudah dibayar`}
                       checked={paidIds.has(bill.id)}
@@ -171,16 +182,16 @@ export default function Budget() {
 
       <Section title={`Pelepasan cukai ${month.slice(0, 4)}`}>
         <Card>
-          <div className="mb-2 flex justify-between">
-            <span className="text-sm text-[var(--muted)]">Jumlah terkumpul</span>
-            <span className="font-semibold"><Money value={reliefTotal} /></span>
+          <div className="mb-2 flex flex-wrap justify-between gap-2">
+            <span className="min-w-0 break-words text-sm text-[var(--muted)]">Jumlah terkumpul</span>
+            <span className="min-w-0 break-words font-semibold"><Money value={reliefTotal} /></span>
           </div>
           {reliefs.map((row, index) => (
             <div key={row.id}>
               {index > 0 && <Divider />}
-              <div className="flex justify-between py-2 text-sm">
-                <span className="text-[var(--text)]">{row.name}</span>
-                <span className="tabular-nums"><Money value={row.spent} /> / {formatRM(row.cap)}</span>
+              <div className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+                <span className="min-w-0 break-words text-[var(--text)]">{row.name}</span>
+                <span className="min-w-0 break-words tabular-nums"><Money value={row.spent} /> / {formatRM(row.cap)}</span>
               </div>
             </div>
           ))}

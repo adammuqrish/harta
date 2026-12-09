@@ -94,11 +94,47 @@ body {
   transform: translateY(1px);
 }
 
-.ui-button {
+.ui-button,
+button:not(:disabled):not([aria-disabled="true"]),
+a[href]:not([aria-disabled="true"]),
+summary,
+select:not(:disabled),
+label[for],
+label:has(> input[type="file"]),
+input[type="file"]:not(:disabled),
+input[type="month"]:not(:disabled),
+input[type="date"]:not(:disabled),
+label:has(button[role="checkbox"], input[type="checkbox"], button[role="radio"], input[type="radio"]),
+[role="button"]:not(:disabled):not([aria-disabled="true"]),
+[role="checkbox"]:not(:disabled):not([aria-disabled="true"]):not([data-disabled]),
+[role="radio"]:not(:disabled):not([aria-disabled="true"]):not([data-disabled]),
+[role="combobox"]:not(:disabled):not([aria-disabled="true"]):not([data-disabled]),
+[role="tab"]:not(:disabled):not([aria-disabled="true"]):not([data-disabled]),
+[role="switch"]:not(:disabled):not([aria-disabled="true"]):not([data-disabled]) {
   cursor: pointer;
 }
 
-.ui-button:disabled {
+.ui-button.min-w-11 {
+  min-width: calc(var(--spacing) * 11);
+}
+
+.ui-button:disabled,
+button:disabled,
+button[aria-disabled="true"],
+a[aria-disabled="true"],
+summary[aria-disabled="true"],
+select:disabled,
+[role="button"][aria-disabled="true"],
+[role="checkbox"][aria-disabled="true"],
+[role="checkbox"][data-disabled],
+[role="radio"][aria-disabled="true"],
+[role="radio"][data-disabled],
+[role="combobox"][aria-disabled="true"],
+[role="combobox"][data-disabled],
+[role="tab"][aria-disabled="true"],
+[role="tab"][data-disabled],
+[role="switch"][aria-disabled="true"],
+[role="switch"][data-disabled] {
   cursor: not-allowed;
 }
 
@@ -147,10 +183,13 @@ body {
 .ui-search {
   display: flex;
   height: var(--control-height-sm);
+  min-height: var(--control-height);
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: var(--harta-space-2);
   padding: 0 var(--harta-space-3);
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: var(--radius-btn);
   background: var(--panel);
 }
@@ -158,7 +197,7 @@ body {
 .ui-search input {
   width: 100%;
   min-width: 0;
-  height: 100%;
+  height: var(--control-height);
   min-height: 0;
   padding: 0;
   border: 0;
@@ -167,7 +206,21 @@ body {
   line-height: var(--control-line-height);
 }
 
+.ui-search:has(> input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ui-search > input:focus-visible {
+  outline: none;
+}
+
 :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+label:has(> input.sr-only[type="file"]:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -266,6 +319,7 @@ input[type='number']:not(.contribution-input):not(.withdrawal-input) {
   margin: 0;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
 }
 
 .account-row-button:hover {
@@ -305,6 +359,48 @@ input[type='number']:not(.contribution-input):not(.withdrawal-input) {
 .money-blur [data-money] {
   filter: blur(6px);
   user-select: none;
+}
+
+:is(button, input, select, textarea, [role="checkbox"], [role="combobox"]):is(
+  .ui-button-secondary,
+  .ui-icon-button,
+  .ui-control,
+  .ui-control-sm,
+  [class~="border-[var(--line)]"]
+):not([data-state="checked"]) {
+  border-color: var(--muted);
+}
+
+table.w-full td .truncate,
+.balance-card-row label.truncate,
+.account-row-button .truncate {
+  overflow: visible;
+  overflow-wrap: break-word;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+table.w-full {
+  max-width: 100%;
+}
+
+table.w-full td,
+table.w-full th {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  [class~="md:w-[calc(50%-0.5rem)]"] {
+    width: 100%;
+  }
+
+  [class~="md:w-60"] {
+    width: 11.75rem;
+  }
+}
+
+[data-money] {
+  overflow-wrap: anywhere;
 }
 
 ::selection {

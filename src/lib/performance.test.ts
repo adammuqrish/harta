@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_DATA } from '../data/types'
 import type { Account, Balance } from '../data/types'
-import { defaultPerformance, isPerformanceAccount, performanceForMonth } from './performance'
+import { annualPerformance, defaultPerformance, isAnnualAccount, isPerformanceAccount, performanceForMonth, reviewPerformance } from './performance'
 
 const kwsp: Account = { id: 'k', name: 'KWSP', category: 'retirement', liquid: false, zakat: true, archivedAt: null }
 const bank: Account = { id: 'b', name: 'BIMB', category: 'cash', liquid: true, zakat: true, archivedAt: null }
 const old: Account = { id: 'o', name: 'ASB', category: 'fund', liquid: false, zakat: true, archivedAt: null }
+const stash: Account = { id: 's', name: 'StashAway', category: 'fund', liquid: false, zakat: true, bucket: 'investment', performance: true, archivedAt: null }
+const versa: Account = { id: 'v', name: 'Versa Cash-i', category: 'cash', liquid: true, zakat: true, bucket: 'saving', performance: true, archivedAt: null }
+const shopee: Account = { id: 'shopee', name: 'ShopeePay Money+', category: 'cash', liquid: true, zakat: false, bucket: 'spending', performance: true, archivedAt: null }
+const tng: Account = { id: 'tng', name: 'TNG GO+', category: 'cash', liquid: true, zakat: false, bucket: 'spending', performance: true, archivedAt: null }
+const loan: Account = { id: 'loan', name: 'Loan', category: 'debt', liquid: false, zakat: false, bucket: 'investment', archivedAt: null }
 
 function data(accounts: Account[], balances: Balance[]) {
   return { ...EMPTY_DATA, accounts, balances }
@@ -106,5 +111,143 @@ describe('performance', () => {
       '2026-11',
     )
     expect(out.rows).toEqual([])
+  })
+})
+
+describe('reviewPerformance', () => {
+  it('keeps an investment account with no balances, flagged as missing data', () => {
+    const out = reviewPerformance(data([stash], []), '2026-11')
+    expect(out.rows).toEqual([{
+      accountId: 's',
+      name: 'StashAway',
+      balance: 0,
+      previous: 0,
+      contribution: 0,
+      withdrawal: 0,
+      gain: 0,
+      percent: null,
+      hasBalance: false,
+    }])
+    expect(out.totals).toEqual({ gain: 0, contributions: 0, withdrawals: 0, previous: 0, percent: null })
+  })
+
+  it('excludes spending wallets and debt accounts', () => {
+    const out = reviewPerformance(
+      data([stash, versa, shopee, tng, loan], [
+        { accountId: 'shopee', month: '2026-10', amount: 100 },
+        { accountId: 'shopee', month: '2026-11', amount: 600, contribution: 500 },
+        { accountId: 'tng', month: '2026-10', amount: 50 },
+        { accountId: 'tng', month: '2026-11', amount: 300, contribution: 250 },
+        { accountId: 'loan', month: '2026-10', amount: 9000 },
+        { accountId: 'loan', month: '2026-11', amount: 9500 },
+        { accountId: 'v', month: '2026-10', amount: 500 },
+        { accountId: 'v', month: '2026-11', amount: 600, contribution: 100 },
+      ]),
+      '2026-11',
+    )
+    expect(out.rows.map((row) => row.accountId)).toEqual(['s', 'v'])
+  })
+
+  it('computes a signed percent from gain over the previous balance', () => {
+    const out = reviewPerformance(
+      data([stash, versa], [
+        { accountId: 's', month: '2026-10', amount: 10000 },
+        { accountId: 's', month: '2026-11', amount: 10200 },
+        { accountId: 'v', month: '2026-10', amount: 500 },
+        { accountId: 'v', month: '2026-11', amount: 450 },
+      ]),
+      '2026-11',
+    )
+    expect(out.rows[0].gain).toBe(200)
+    expect(out.rows[0].percent).toBeCloseTo(0.02)
+    expect(out.rows[1].gain).toBe(-50)
+    expect(out.rows[1].percent).toBeCloseTo(-0.1)
+  })
+
+  it('uses a null percent, never NaN, when the previous balance is zero', () => {
+    const out = reviewPerformance(
+      data([versa], [{ accountId: 'v', month: '2026-11', amount: 1000, contribution: 1000 }]),
+      '2026-11',
+    )
+    expect(out.rows[0].previous).toBe(0)
+    expect(out.rows[0].gain).toBe(0)
+    expect(out.rows[0].percent).toBeNull()
+    expect(out.totals.percent).toBeNull()
+  })
+
+  it('sums rows into totals that share one gain formula', () => {
+    const out = reviewPerformance(
+      data([stash, versa, old], [
+        { accountId: 's', month: '2026-10', amount: 10000 },
+        { accountId: 's', month: '2026-11', amount: 11200, contribution: 1000, withdrawal: 500 },
+        { accountId: 'v', month: '2026-10', amount: 500 },
+        { accountId: 'v', month: '2026-11', amount: 450 },
+      ]),
+      '2026-11',
+    )
+    expect(out.totals.gain).toBe(out.rows.reduce((sum, row) => sum + (row.gain ?? 0), 0))
+    expect(out.totals.contributions).toBe(out.rows.reduce((sum, row) => sum + row.contribution, 0))
+    expect(out.totals.withdrawals).toBe(out.rows.reduce((sum, row) => sum + row.withdrawal, 0))
+    expect(out.totals.previous).toBe(out.rows.reduce((sum, row) => sum + row.previous, 0))
+    expect(out.totals.percent).toBeCloseTo(out.totals.gain / out.totals.previous)
+    expect(out.rows[2].hasBalance).toBe(false)
+  })
+})
+
+describe('annual dividend review', () => {
+  const asb: Account = { id: 'asb', name: 'ASB', category: 'fund', liquid: false, zakat: true, bucket: 'saving', archivedAt: null }
+  const ria: Account = { id: 'ria', name: 'RIA ASNB', category: 'fund', liquid: false, zakat: false, bucket: 'investment', performance: true, archivedAt: null }
+  const versa: Account = { id: 'versa', name: 'Versa Cash-i', category: 'cash', liquid: true, zakat: true, bucket: 'saving', performance: true, archivedAt: null }
+
+  it('classifies retirement and fund savings as annual, the rest as monthly', () => {
+    expect(isAnnualAccount(kwsp)).toBe(true)
+    expect(isAnnualAccount(asb)).toBe(true)
+    expect(isAnnualAccount(ria)).toBe(false)
+    expect(isAnnualAccount(versa)).toBe(false)
+
+    const input = data([kwsp, asb, ria, versa], [
+      { accountId: 'kwsp', month: '2026-11', amount: 1000 },
+      { accountId: 'kwsp', month: '2026-12', amount: 1010 },
+      { accountId: 'asb', month: '2026-11', amount: 2000 },
+      { accountId: 'asb', month: '2026-12', amount: 2010 },
+      { accountId: 'ria', month: '2026-11', amount: 300 },
+      { accountId: 'ria', month: '2026-12', amount: 310 },
+      { accountId: 'versa', month: '2026-11', amount: 500 },
+      { accountId: 'versa', month: '2026-12', amount: 510 },
+    ])
+    expect(reviewPerformance(input, '2026-12').rows.map((row) => row.accountId)).toEqual(['ria', 'versa'])
+    expect(annualPerformance(input, '2026-12').rows.map((row) => row.accountId)).toEqual(['k', 'asb'])
+  })
+
+  it('computes a year-to-date gain with contributions and withdrawals since January', () => {
+    const out = annualPerformance(
+      data([asb], [
+        { accountId: 'asb', month: '2025-12', amount: 1000 },
+        { accountId: 'asb', month: '2026-01', amount: 1100, contribution: 100 },
+        { accountId: 'asb', month: '2026-06', amount: 1400, contribution: 200, withdrawal: 50 },
+        { accountId: 'asb', month: '2026-12', amount: 1600, contribution: 150, withdrawal: 100 },
+      ]),
+      '2026-12',
+    )
+    expect(out.rows[0].previous).toBe(1000)
+    expect(out.rows[0].contribution).toBe(450)
+    expect(out.rows[0].withdrawal).toBe(150)
+    expect(out.rows[0].hasBaseline).toBe(true)
+    expect(out.rows[0].gain).toBe(300)
+    expect(out.rows[0].percent).toBeCloseTo(0.3)
+    expect(out.totals.gain).toBe(300)
+  })
+
+  it('leaves gain and percent null when the previous December balance is missing', () => {
+    const out = annualPerformance(
+      data([asb], [{ accountId: 'asb', month: '2026-12', amount: 500, contribution: 500 }]),
+      '2026-12',
+    )
+    expect(out.rows[0].hasBaseline).toBe(false)
+    expect(out.rows[0].previous).toBe(0)
+    expect(out.rows[0].gain).toBeNull()
+    expect(out.rows[0].percent).toBeNull()
+    expect(out.totals.gain).toBeNull()
+    expect(out.totals.percent).toBeNull()
   })
 })

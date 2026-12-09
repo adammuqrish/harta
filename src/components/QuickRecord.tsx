@@ -26,11 +26,20 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
     if (!open && dialog.open) dialog.close()
   }, [open])
 
+  const parsedAmount = parseAmount(amount)
+  const activeAccounts = data.accounts.filter((a) => a.archivedAt === null)
+  const hasActiveAccount = activeAccounts.some((a) => a.id === accountId)
+  const canSave =
+    parsedAmount !== null &&
+    (accountId === '' || hasActiveAccount) &&
+    (tab !== 'Investment' || hasActiveAccount)
+
   function save() {
     const value = parseAmount(amount)
     if (value === null) return
+    if (accountId !== '' && !hasActiveAccount) return
     if (tab === 'Investment') {
-      if (accountId === '') return
+      if (!hasActiveAccount) return
       const month = lastUpdated(data) ?? monthOf(new Date())
       const savedBalance = data.balances.find(
         (b) => b.accountId === accountId && b.month === month,
@@ -103,7 +112,7 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
           Akaun
           <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)]">
             <option value="">Tanpa akaun</option>
-            {data.accounts.filter((a) => a.archivedAt === null).map((a) => (
+            {activeAccounts.map((a) => (
               <option key={a.id} value={a.id}>{a.name}</option>
             ))}
           </select>
@@ -116,8 +125,8 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
         </div>
       </div>
       <div className="quick-record-footer mt-3 shrink-0 border-t border-[var(--line)] pt-3">
-        <Button onClick={save} className="w-full">
-          Simpan <span data-money>{tab === 'Investment' ? formatRM(parseAmount(amount) ?? 0) : ''}</span>
+        <Button onClick={save} disabled={!canSave} className="w-full">
+          Simpan <span data-money>{tab === 'Investment' && parsedAmount !== null ? formatRM(parsedAmount) : ''}</span>
         </Button>
       </div>
     </dialog>

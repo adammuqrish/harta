@@ -24,7 +24,7 @@ export default function App() {
   if (status === 'loading') {
     return (
       <div className="page">
-        <p className="text-sm text-[var(--muted)]">Memuatkan data...</p>
+        <h1 className="text-sm text-[var(--muted)]">Memuatkan data...</h1>
       </div>
     )
   }
@@ -33,7 +33,7 @@ export default function App() {
     return (
       <div className="page">
         <div className="rounded border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200">
-          <p className="font-bold">Tak dapat sambung ke penyimpanan data.</p>
+          <h1 className="font-bold">Tak dapat sambung ke penyimpanan data.</h1>
           <p>Semak sambungan, kemudian cuba lagi.</p>
           <div className="mt-2">
             <Button onClick={reload}>Cuba lagi</Button>

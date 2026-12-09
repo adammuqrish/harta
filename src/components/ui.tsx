@@ -133,9 +133,9 @@ export function Section({
   children: ReactNode
 }) {
   return (
-    <div className="mb-4">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-[var(--muted)]">{title}</h2>
+    <div className="mb-4 min-w-0">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="min-w-0 text-sm font-semibold text-[var(--muted)]">{title}</h2>
         {action}
       </div>
       {children}

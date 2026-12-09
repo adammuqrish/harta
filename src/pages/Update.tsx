@@ -115,10 +115,13 @@ export default function Update() {
 
   if (active.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 p-6">
-        <span className="text-base text-[var(--muted)]">Tiada akaun lagi.</span>
-        <Link to="/accounts">Tambah akaun</Link>
-      </div>
+      <>
+        <PageTitle title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
+        <div className="flex flex-col items-center gap-2 p-6">
+          <span className="text-base text-[var(--muted)]">Tiada akaun lagi.</span>
+          <Link to="/accounts">Tambah akaun</Link>
+        </div>
+      </>
     )
   }
 
@@ -126,7 +129,9 @@ export default function Update() {
     <>
       <PageTitle title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
       <div className="mb-4">
-        <Input type="month" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[220px]" />
+        <label className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm text-[var(--text)]">Bulan
+          <Input type="month" aria-label="Bulan" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[220px] max-w-full" />
+        </label>
       </div>
 
       <Section
@@ -137,9 +142,10 @@ export default function Update() {
           </Button>
         }
       >
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="columns-1 gap-4 lg:columns-2 xl:columns-3 2xl:columns-4">
           {active.map((account) => (
-              <Card key={account.id}>
+            <div key={account.id} className="mb-4 break-inside-avoid">
+              <Card>
                 <div className="flex h-full flex-col justify-between gap-3">
                   <div className="balance-card-row flex items-center justify-between gap-3">
                     <div className="flex min-w-0 flex-col gap-1">
@@ -209,7 +215,8 @@ export default function Update() {
                   )}
                 </div>
               </Card>
-            ))}
+            </div>
+          ))}
           </div>
       </Section>
 

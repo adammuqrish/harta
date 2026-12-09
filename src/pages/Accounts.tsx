@@ -133,8 +133,8 @@ export default function Accounts() {
     <>
       <PageTitle title="Akaun" />
       <div className="mb-3 flex justify-end">
-        <div className="flex items-center gap-3">
-          <Link to="/produk" className="text-sm text-[var(--accent)]">Produk</Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/produk" className="inline-flex min-h-11 items-center text-sm text-[var(--accent)]">Produk</Link>
           <HartaButton
             className="account-form-action"
             onClick={() => {
@@ -319,7 +319,7 @@ export default function Accounts() {
                         className="account-row-button w-full justify-between px-2 py-3"
                       >
                         <span className="min-w-0 truncate text-base">{account.name}</span>
-                        <span className="whitespace-nowrap tabular-nums text-base">{formatRM(accountValue(data, account, month))}</span>
+                        <span className="min-w-0 break-words tabular-nums text-base">{formatRM(accountValue(data, account, month))}</span>
                       </button>
                     </div>
                   </div>
@@ -337,7 +337,7 @@ export default function Accounts() {
       <Divider />
 
       <details>
-        <summary>
+        <summary className="flex min-h-11 items-center">
           <span className="text-sm text-[var(--muted)]">Buka: cara tahu nombor yang betul</span>
         </summary>
         <div className="mt-2 flex flex-col gap-2">

@@ -62,4 +62,20 @@ describe('layout corrections', () => {
     expect(src('./pages/Update.tsx')).toContain('balance-card-row')
     expect(src('./pages/Update.tsx')).toContain('justify-between')
   })
+
+  it('sizes the money kind badge to its text instead of a quarter of the table', () => {
+    const money = src('./pages/Money.tsx')
+    const table = money.match(/<table[\s\S]*?<\/table>/)?.[0] ?? ''
+    const tableClasses = table.match(/^<table className="([^"]+)"/)?.[1] ?? ''
+    const badgeClasses = table.match(/<Badge[\s\S]*?className="([^"]+)"[\s\S]*?\{KIND_LABEL\[transaction\.kind\]\}/)?.[1] ?? ''
+    const amountClasses = table.match(/<td className="([^"]+)"[^>]*>\s*<MoneyValue/)?.[1] ?? ''
+    const noteClasses = table.match(/<td className="([^"]+)"[^>]*>\s*<div data-money/)?.[1] ?? ''
+
+    expect(tableClasses.split(/\s+/)).not.toContain('table-fixed')
+    expect(badgeClasses.split(/\s+/)).not.toContain('w-full')
+    expect(table).not.toContain('<colgroup>')
+    expect(amountClasses.split(/\s+/)).toContain('whitespace-nowrap')
+    expect(amountClasses.split(/\s+/)).not.toContain('break-words')
+    expect(noteClasses.split(/\s+/)).toContain('w-full')
+  })
 })
