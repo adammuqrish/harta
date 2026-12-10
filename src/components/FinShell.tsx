@@ -159,7 +159,7 @@ function MenuLinks({ showLabels, onNavigate }: { showLabels: boolean; onNavigate
 }
 
 export default function FinShell() {
-  const { data, saveError, conflict, pending, reload } = useHarta()
+  const { data, status, saveError, conflict, pending, reload } = useHarta()
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [drawerPath, setDrawerPath] = useState<string | null>(null)
@@ -217,7 +217,7 @@ export default function FinShell() {
             <span className="font-semibold">{pathname === '/' ? 'Papan Pemuka' : 'Harta'}</span>
             {month && <span className="ui-badge inline-flex border border-[var(--line)] text-[var(--muted)]">{month}</span>}
             <div aria-live="polite">
-              {(pending || (!saveError && !conflict)) && (
+              {(pending || (status === 'ready' && !saveError && !conflict)) && (
                 <span className="ui-badge inline-flex border border-[var(--line)] text-[var(--muted)]">
                   {pending ? 'Menyimpan...' : 'Disimpan'}
                 </span>

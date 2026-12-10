@@ -12,7 +12,10 @@ export async function fetchGoldPrice() {
   let gold
   let fx
   try {
-    const [goldRes, fxRes] = await Promise.all([fetch(GOLD_URL), fetch(FX_URL)])
+    const [goldRes, fxRes] = await Promise.all([
+      fetch(GOLD_URL, { signal: AbortSignal.timeout(10_000) }),
+      fetch(FX_URL, { signal: AbortSignal.timeout(10_000) }),
+    ])
     if (!goldRes.ok || !fxRes.ok) throw new Error(GOLD_FAILED)
     gold = await goldRes.json()
     fx = await fxRes.json()

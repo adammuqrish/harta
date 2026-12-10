@@ -21,9 +21,11 @@ interface HartaStore {
 // the server's save counter, kept outside React state so bumping it never triggers a save
 let rev = 0
 let saveTimer: ReturnType<typeof setTimeout> | null = null
+let inFlight = 0
 
 async function pushData(keepalive = false) {
   const data = useHarta.getState().data
+  inFlight++
   try {
     const response = await fetch(`${API_BASE}/api/data`, {
       method: 'PUT',
@@ -45,7 +47,8 @@ async function pushData(keepalive = false) {
   } catch {
     useHarta.setState({ saveError: true })
   } finally {
-    if (saveTimer === null) useHarta.setState({ pending: false })
+    inFlight--
+    if (inFlight === 0 && saveTimer === null) useHarta.setState({ pending: false })
   }
 }
 
