@@ -121,6 +121,27 @@ describe('validatePayload', () => {
     expect(validatePayload(bad)).toContain('Tarikh transaksi')
   })
 
+  it('rejects a transaction pointing at no account', () => {
+    const bad = {
+      ...valid,
+      transactions: [
+        { id: 't1', date: '2026-11-13', kind: 'transfer', amount: 12, accountId: 'a1', toAccountId: 'ghost', category: null, note: '', relief: null },
+      ],
+    }
+    expect(validatePayload(bad)).toContain('akaun yang tiada')
+  })
+
+  it('accepts a transaction whose accounts exist or are null', () => {
+    const good = {
+      ...valid,
+      transactions: [
+        { id: 't1', date: '2026-11-13', kind: 'transfer', amount: 12, accountId: 'a1', toAccountId: 'a1', category: null, note: '', relief: null },
+        { id: 't2', date: '2026-11-13', kind: 'income', amount: 12, accountId: null, toAccountId: null, category: 'gaji', note: '', relief: null },
+      ],
+    }
+    expect(validatePayload(good)).toBeNull()
+  })
+
   it('rejects a bill payment pointing at no bill', () => {
     const bad = { ...valid, billPayments: [{ billId: 'ghost', month: '2026-11' }] }
     expect(validatePayload(bad)).toContain('bil yang tiada')

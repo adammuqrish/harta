@@ -184,6 +184,11 @@ export const hartaSchema = z
         return
       }
       transactionIds.add(transaction.id)
+      const accountRefs = [transaction.accountId, transaction.toAccountId].filter((id) => id != null)
+      if (accountRefs.some((id) => !accountIds.has(id))) {
+        ctx.addIssue({ code: 'custom', message: 'Transaksi merujuk akaun yang tiada.' })
+        return
+      }
     }
 
     const budgetKeys = new Set()
