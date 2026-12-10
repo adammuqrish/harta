@@ -34,13 +34,7 @@ const BLANK: Form = {
   bucket: '',
 }
 
-const CATEGORY_DISPLAY_ORDER: Category[] = [
-  'retirement',
-  'fund',
-  'debt',
-  'cash',
-  ...CATEGORIES.filter((c) => !['retirement', 'fund', 'debt', 'cash'].includes(c)),
-]
+const CATEGORY_DISPLAY_ORDER: Category[] = ['retirement', 'fund', 'debt', 'cash']
 
 export default function Accounts() {
   const { data, dispatch } = useHarta()
