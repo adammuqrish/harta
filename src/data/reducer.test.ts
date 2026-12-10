@@ -200,3 +200,30 @@ describe('reduceHarta', () => {
     expect(out.accounts[0].bucket).toBeUndefined()
   })
 })
+
+describe('bill undo', () => {
+  it('restores paid months after removing and re-adding a bill', () => {
+    const bill = { id: 'b1', name: 'Internet', amount: 120, dueDay: 5 }
+    const start = {
+      ...EMPTY_DATA,
+      bills: [bill],
+      billPayments: [
+        { billId: 'b1', month: '2026-10' },
+        { billId: 'b1', month: '2026-11' },
+      ],
+      transactions: [
+        { id: 'bill-b1-2026-10', date: '2026-10-05', kind: 'expense' as const, amount: 120, accountId: null, toAccountId: null, category: 'bil', note: 'Internet', relief: null },
+        { id: 'bill-b1-2026-11', date: '2026-11-05', kind: 'expense' as const, amount: 120, accountId: null, toAccountId: null, category: 'bil', note: 'Internet', relief: null },
+      ],
+    }
+    const removed = reduceHarta(start, { type: 'removeBill', id: 'b1' })
+    expect(removed.billPayments).toEqual([])
+    expect(removed.transactions).toEqual([])
+    let restored = reduceHarta(removed, { type: 'addBill', bill })
+    for (const month of ['2026-10', '2026-11']) {
+      restored = reduceHarta(restored, { type: 'toggleBillPaid', billId: 'b1', month })
+    }
+    expect(restored.billPayments).toEqual(start.billPayments)
+    expect(restored.transactions.map((t) => t.id).sort()).toEqual(start.transactions.map((t) => t.id).sort())
+  })
+})
