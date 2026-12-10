@@ -1,4 +1,10 @@
-import type { Category } from './types'
+import type { Category, TransactionKind } from './types'
+
+export const KIND_LABEL: Record<TransactionKind, string> = {
+  income: 'Masuk',
+  expense: 'Keluar',
+  transfer: 'Pindah',
+}
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   retirement: 'Persaraan',

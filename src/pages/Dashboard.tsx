@@ -11,7 +11,7 @@ import { accountValue, firstMonth, lastUpdated } from '../lib/networth'
 import { scopeAccounts, scopeValue } from '../lib/chart-series'
 import { formatMonth, lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
-import { EXPENSE_CATEGORIES } from '../data/labels'
+import { EXPENSE_CATEGORIES, KIND_LABEL } from '../data/labels'
 import { Badge, Card, Screen } from '../components/ui'
 
 type Range = '1M' | '6M' | 'YTD' | 'ALL'
@@ -314,9 +314,9 @@ export default function Dashboard() {
                       <div className="truncate font-medium">{t.note || t.category || t.kind}</div>
                       <div className="text-xs text-[var(--muted)]">{t.date}</div>
                     </td>
-                    <td className="py-2 text-xs text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">{t.kind}</Badge></td>
-                    <td className={`py-2 text-right tabular-nums ${t.kind === 'income' ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}`} data-money>
-                      {t.kind === 'income' ? '+' : '−'}{formatRM(t.amount)}
+                    <td className="py-2 text-xs text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">{KIND_LABEL[t.kind]}</Badge></td>
+                    <td className={`py-2 text-right tabular-nums ${t.kind === 'income' ? 'text-[var(--accent)]' : t.kind === 'expense' ? 'text-[var(--danger)]' : ''}`} data-money>
+                      {t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''}{formatRM(t.amount)}
                     </td>
                   </tr>
                 ))}

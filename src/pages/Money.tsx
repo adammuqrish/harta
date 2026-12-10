@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 import { Pencil, Plus, Search, X } from 'lucide-react'
 import { useHarta } from '../data/store'
 import type { Transaction, TransactionKind } from '../data/types'
-import { EXPENSE_CATEGORIES, RELIEFS } from '../data/labels'
+import { EXPENSE_CATEGORIES, KIND_LABEL, RELIEFS } from '../data/labels'
 import { dateOf, formatMonth, monthOf } from '../lib/months'
 import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
@@ -18,12 +18,6 @@ import { filterTransactions } from '../lib/transaction-search'
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
   EXPENSE_CATEGORIES.map((c) => [c.id, c.name]),
 )
-
-const KIND_LABEL: Record<TransactionKind, string> = {
-  income: 'Masuk',
-  expense: 'Keluar',
-  transfer: 'Pindah',
-}
 
 export default function Money() {
   const { data, dispatch } = useHarta()
@@ -261,7 +255,7 @@ export default function Money() {
                     <td className="min-w-0 w-px whitespace-nowrap py-3 text-right font-medium">
                       <MoneyValue
                         value={transaction.kind === 'expense' ? -transaction.amount : transaction.amount}
-                        className={transaction.kind === 'income' ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}
+                        className={transaction.kind === 'income' ? 'text-[var(--accent)]' : transaction.kind === 'expense' ? 'text-[var(--danger)]' : ''}
                       />
                     </td>
                     <td className="py-3 pl-2 text-right">
