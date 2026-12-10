@@ -142,6 +142,22 @@ describe('validatePayload', () => {
     expect(validatePayload(good)).toBeNull()
   })
 
+  it('rejects a 41-character transaction category, relief and budget category', () => {
+    const long = 'x'.repeat(41)
+    const txn = (extra) => ({
+      ...valid,
+      transactions: [{ id: 't1', date: '2026-11-13', kind: 'expense', amount: 12, accountId: null, toAccountId: null, category: 'makan', note: '', relief: null, ...extra }],
+    })
+    expect(validatePayload(txn({ category: long }))).toContain('Kategori terlalu panjang')
+    expect(validatePayload(txn({ relief: long }))).toContain('kelegaan')
+    expect(validatePayload({ ...valid, budgets: [{ month: '2026-11', category: long, amount: 1 }] })).toContain('bajet terlalu panjang')
+  })
+
+  it('accepts a 40-character category', () => {
+    const ok = 'x'.repeat(40)
+    expect(validatePayload({ ...valid, budgets: [{ month: '2026-11', category: ok, amount: 1 }] })).toBeNull()
+  })
+
   it('rejects a bill payment pointing at no bill', () => {
     const bad = { ...valid, billPayments: [{ billId: 'ghost', month: '2026-11' }] }
     expect(validatePayload(bad)).toContain('bil yang tiada')

@@ -66,9 +66,9 @@ const transactionSchema = z.object(
     amount: z.number({ error: 'Jumlah transaksi mesti nombor.' }).finite('Jumlah transaksi mesti nombor.'),
     accountId: z.string().nullable(),
     toAccountId: z.string().nullable(),
-    category: z.string().nullable(),
+    category: z.string().max(40, 'Kategori terlalu panjang.').nullable(),
     note: z.string().max(200, 'Nota terlalu panjang.').optional(),
-    relief: z.string().nullable().optional(),
+    relief: z.string().max(40, 'Kategori kelegaan terlalu panjang.').nullable().optional(),
   },
   { error: 'Transaksi mesti objek.' },
 )
@@ -76,7 +76,10 @@ const transactionSchema = z.object(
 const budgetSchema = z.object(
   {
     month: z.string({ error: 'Bulan bajet tak sah.' }).regex(MONTH, 'Bulan bajet tak sah.'),
-    category: z.string({ error: 'Kategori bajet diperlukan.' }).min(1, 'Kategori bajet diperlukan.'),
+    category: z
+      .string({ error: 'Kategori bajet diperlukan.' })
+      .min(1, 'Kategori bajet diperlukan.')
+      .max(40, 'Kategori bajet terlalu panjang.'),
     amount: z.number({ error: 'Jumlah bajet mesti nombor.' }).finite('Jumlah bajet mesti nombor.'),
   },
   { error: 'Bajet mesti objek.' },
