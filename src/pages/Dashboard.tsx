@@ -12,7 +12,7 @@ import { scopeAccounts, scopeValue } from '../lib/chart-series'
 import { formatMonth, lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { EXPENSE_CATEGORIES, KIND_LABEL } from '../data/labels'
-import { Badge, Card, Screen } from '../components/ui'
+import { Badge, Bar, Card, Screen } from '../components/ui'
 
 type Range = '1M' | '6M' | 'YTD' | 'ALL'
 
@@ -226,9 +226,7 @@ export default function Dashboard() {
                       {formatRM(c.used)} / {formatRM(c.limit)}
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded bg-[var(--panel-raised)]">
-                    <div className={`h-full rounded ${c.pct > 100 ? 'bg-rose-500' : c.pct > 70 ? 'bg-amber-500' : 'bg-[var(--accent)]'}`} style={{ width: `${Math.min(100, c.pct)}%` }} />
-                  </div>
+                  <Bar value={c.used} max={c.limit} />
                 </div>
               ))}
             </div>
@@ -263,15 +261,14 @@ export default function Dashboard() {
           ) : (
             <div className="space-y-3">
               {data.goals.map((g) => {
-                const pct = g.target > 0 ? Math.min(100, (kpis.netWorth / g.target) * 100) : 0
                 return (
                   <div key={g.id} className="rounded-lg border border-[var(--line)] p-3">
                     <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium">{g.name}</span>
                       <span className="text-xs text-[var(--muted)]" data-money>{formatRM(g.target)}</span>
                     </div>
-                    <div className="my-2 h-2 overflow-hidden rounded bg-[var(--panel-raised)]">
-                      <div className="h-full rounded bg-[var(--accent)]" style={{ width: `${Math.max(0, pct)}%` }} />
+                    <div className="my-2">
+                      <Bar value={kpis.netWorth} max={g.target} />
                     </div>
                     <button type="button" aria-expanded={topupGoal === g.id} onClick={() => setTopupGoal(topupGoal === g.id ? null : g.id)} className="flex items-center gap-1 text-xs text-[var(--accent)] hover:underline">
                       <Plus size={12} /> Topup
