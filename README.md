@@ -90,6 +90,26 @@ mysqldump -u root -p harta > harta-2026-11-13.sql
 
 Atau guna butang **Tetapan → Eksport data** dalam app, yang hasilkan fail `json`.
 
+### Sandaran mingguan (skrip)
+
+`scripts/backup-db.ps1` jalankan `mysqldump` dan simpan fail `.sql` bertarikh dalam `C:\dev\harta-private\backups`. Ia simpan 8 fail terbaru sahaja. Kata laluan dibaca dari `.env` dan tak dipaparkan.
+
+Cuba dulu secara manual:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\backup-db.ps1
+```
+
+Kalau `mysqldump` bukan di lokasi biasa XAMPP, tambah `-MysqlDump "D:\lokasi\mysqldump.exe"`.
+
+Untuk jadualkan setiap Ahad jam 20:00, buka Command Prompt sebagai pengguna sendiri dan jalankan (ganti laluan kalau folder repo lain):
+
+```bat
+schtasks /Create /TN "Harta Sandaran Mingguan" /SC WEEKLY /D SUN /ST 20:00 /TR "powershell -NoProfile -ExecutionPolicy Bypass -File C:\dev\harta\scripts\backup-db.ps1"
+```
+
+Untuk padam tugasan itu: `schtasks /Delete /TN "Harta Sandaran Mingguan" /F`.
+
 ## Migrasi pangkalan data sedia ada
 
 Kalau pangkalan data dah wujud sebelum lajur `withdrawal` ditambah, jalankan sekali:
