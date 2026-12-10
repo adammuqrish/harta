@@ -31,7 +31,7 @@ describe('Dashboard goal topup', () => {
       accounts: [
         { id: 'a1', name: 'ASB', category: 'fund', liquid: false, zakat: true, archivedAt: null },
       ],
-      balances: [{ accountId: 'a1', month: monthNow, amount: 1803.29, contribution: 49.93, withdrawal: 0 }],
+      balances: [{ accountId: 'a1', month: monthNow, amount: 2000, contribution: 100, withdrawal: 0 }],
       goals: [{ id: 'g1', name: 'Matlamat', target: 10000, targetDate: null }],
     }
     const user = userEvent.setup()
@@ -47,8 +47,8 @@ describe('Dashboard goal topup', () => {
     expect(action.type).toBe('setBalance')
     expect(action.accountId).toBe('a1')
     expect(action.month).toBe(monthNow)
-    expect(action.amount).toBeCloseTo(1853.29, 2)
-    expect(action.contribution).toBeCloseTo(99.93, 2)
+    expect(action.amount).toBeCloseTo(2050, 2)
+    expect(action.contribution).toBeCloseTo(150, 2)
     expect(action.withdrawal).toBe(0)
   })
 })

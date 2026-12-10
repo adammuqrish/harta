@@ -68,12 +68,12 @@ describe('annual dividend review', () => {
           { id: 'ria', name: 'RIA ASNB', category: 'fund', liquid: false, zakat: false, bucket: 'investment', performance: true, archivedAt: null },
         ],
         balances: [
-          { accountId: 'asb', month: '2026-11', amount: 1753.29 },
-          { accountId: 'asb', month: '2026-12', amount: 1803.29, contribution: 49.93 },
-          { accountId: 'kwsp', month: '2026-11', amount: 3162.1 },
-          { accountId: 'kwsp', month: '2026-12', amount: 3162.1 },
-          { accountId: 'ria', month: '2026-11', amount: 300.08 },
-          { accountId: 'ria', month: '2026-12', amount: 295.52 },
+          { accountId: 'asb', month: '2026-11', amount: 1000 },
+          { accountId: 'asb', month: '2026-12', amount: 1200, contribution: 100 },
+          { accountId: 'kwsp', month: '2026-11', amount: 2000 },
+          { accountId: 'kwsp', month: '2026-12', amount: 2000 },
+          { accountId: 'ria', month: '2026-11', amount: 300 },
+          { accountId: 'ria', month: '2026-12', amount: 295.5 },
         ],
       },
     })
@@ -88,10 +88,10 @@ describe('annual dividend review', () => {
     expect(annual.textContent).toContain('Isi baki Disember 2025 untuk kiraan tahunan')
     expect(within(annual).getByRole('link', { name: /Isi baki Disember 2025 untuk kiraan tahunan/ }).getAttribute('href')).toBe('/update?month=2025-12')
     expect(within(annual).getAllByText('—')).toHaveLength(3)
-    expect(annual.textContent).not.toContain('RM 4,915.46')
-    expect(annual.textContent).not.toContain('RM 1,753.36')
+    expect(annual.textContent).not.toContain('RM 3,000.00')
+    expect(annual.textContent).not.toContain('RM 1,000.36')
 
     const note = screen.getByText('Nilai Pelaburan').closest('.ui-card')
-    expect(note?.textContent).toContain('ROI −1.5% · Untung −RM 4.56')
+    expect(note?.textContent).toContain('ROI −1.5% · Untung −RM 4.50')
   })
 })

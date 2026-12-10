@@ -7,7 +7,7 @@ describe('formatRM', () => {
   })
 
   it('keeps the sen', () => {
-    expect(formatRM(1753.29)).toBe('RM 1,753.29')
+    expect(formatRM(1000.50)).toBe('RM 1,000.50')
   })
 
   it('puts the minus before RM', () => {

@@ -11,8 +11,8 @@ describe('balancesCsv', () => {
         { id: 'a2', name: 'Kereta', category: 'debt' as const, liquid: false, zakat: false, archivedAt: null },
       ],
       balances: [
-        { accountId: 'a1', month: '2026-11', amount: 1753.29 },
-        { accountId: 'a2', month: '2026-11', amount: 7493.9 },
+        { accountId: 'a1', month: '2026-11', amount: 1000 },
+        { accountId: 'a2', month: '2026-11', amount: 1000 },
         { accountId: 'a1', month: '2026-10', amount: 1700 },
       ],
     }
@@ -20,7 +20,7 @@ describe('balancesCsv', () => {
     expect(lines[0]).toBe('bulan,akaun,kategori,jumlah')
     expect(lines).toHaveLength(4)
     expect(lines[1]).toBe('2026-10,ASB,Amanah Saham,1700.00')
-    expect(lines[3]).toBe('2026-11,Kereta,Hutang,-7493.90')
+    expect(lines[3]).toBe('2026-11,Kereta,Hutang,-1000.00')
   })
 
   it('quotes a name that contains a comma', () => {

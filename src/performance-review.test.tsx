@@ -18,17 +18,17 @@ const data = {
     { id: 'tng', name: 'TNG GO+', category: 'cash' as const, liquid: true, zakat: true, bucket: 'spending' as const, performance: true, archivedAt: null },
   ],
   balances: [
-    { accountId: 'asb', month: '2026-11', amount: 1753.29 },
-    { accountId: 'asb', month: '2026-12', amount: 1803.29 },
-    { accountId: 'ria', month: '2026-11', amount: 300.08 },
-    { accountId: 'ria', month: '2026-12', amount: 295.52, contribution: 115, withdrawal: 0 },
-    { accountId: 'kwsp', month: '2026-11', amount: 3162.1 },
-    { accountId: 'kwsp', month: '2026-12', amount: 3162.1 },
-    { accountId: 'versa', month: '2026-11', amount: 10465.79 },
-    { accountId: 'versa', month: '2026-12', amount: 10189.96 },
-    { accountId: 'shopee', month: '2026-11', amount: 350.29 },
-    { accountId: 'shopee', month: '2026-12', amount: 600.01 },
-    { accountId: 'tng', month: '2026-11', amount: 329.21 },
+    { accountId: 'asb', month: '2026-11', amount: 5000 },
+    { accountId: 'asb', month: '2026-12', amount: 5100 },
+    { accountId: 'ria', month: '2026-11', amount: 800 },
+    { accountId: 'ria', month: '2026-12', amount: 790, contribution: 115, withdrawal: 0 },
+    { accountId: 'kwsp', month: '2026-11', amount: 2000 },
+    { accountId: 'kwsp', month: '2026-12', amount: 2000 },
+    { accountId: 'versa', month: '2026-11', amount: 12000 },
+    { accountId: 'versa', month: '2026-12', amount: 11500 },
+    { accountId: 'shopee', month: '2026-11', amount: 400 },
+    { accountId: 'shopee', month: '2026-12', amount: 700 },
+    { accountId: 'tng', month: '2026-11', amount: 350 },
     { accountId: 'tng', month: '2026-12', amount: 0 },
   ],
 }
@@ -59,9 +59,9 @@ describe('Semakan untung card', () => {
     expect(card!.textContent).not.toContain('TNG GO+')
 
     const ria = rows[0]
-    expect(ria.textContent).toContain('RM 295.52')
+    expect(ria.textContent).toContain('RM 790.00')
     expect(ria.textContent).toContain('RM 115.00')
-    const riaGain = within(ria).getByText('−RM 119.56 (−39.8%)')
+    const riaGain = within(ria).getByText('−RM 125.00 (−15.6%)')
     expect(riaGain.className).toContain('text-[var(--danger)]')
 
     const stash = rows[2]
@@ -70,6 +70,6 @@ describe('Semakan untung card', () => {
     expect(stash.textContent).toContain('(–)')
 
     const note = screen.getByText('Nilai Pelaburan').closest('.ui-card')
-    expect(note?.textContent).toContain('ROI −3.7% · Untung −RM 395.39')
+    expect(note?.textContent).toContain('ROI −4.9% · Untung −RM 625.00')
   })
 })
