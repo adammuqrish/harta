@@ -267,8 +267,8 @@ export default function Dashboard() {
                       <span className="text-sm font-medium">{g.name}</span>
                       <span className="text-xs text-[var(--muted)]" data-money>{formatRM(g.target)}</span>
                     </div>
-                    <div className="my-2">
-                      <Bar value={kpis.netWorth} max={g.target} />
+                    <div className="my-2 h-2 overflow-hidden rounded bg-[var(--panel-raised)]">
+                      <div className="h-full rounded bg-[var(--accent)]" style={{ width: `${g.target > 0 ? Math.max(0, Math.min(100, (kpis.netWorth / g.target) * 100)) : 0}%` }} />
                     </div>
                     <button type="button" aria-expanded={topupGoal === g.id} onClick={() => setTopupGoal(topupGoal === g.id ? null : g.id)} className="flex items-center gap-1 text-xs text-[var(--accent)] hover:underline">
                       <Plus size={12} /> Topup
