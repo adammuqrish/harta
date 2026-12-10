@@ -81,13 +81,17 @@ export default function Dashboard() {
     return lastNMonths(month, count).filter((m) => m >= first)
   }, [data, month, range])
 
-  const chartData = months.map((m, i) => ({
-    month: m.slice(5),
-    value: scopeValue(data, m, scope),
-    i,
-    fullMonth: formatMonth(m),
-    accounts: scopeAccounts(data, m, scope),
-  }))
+  const chartData = useMemo(
+    () =>
+      months.map((m, i) => ({
+        month: m.slice(5),
+        value: scopeValue(data, m, scope),
+        i,
+        fullMonth: formatMonth(m),
+        accounts: scopeAccounts(data, m, scope),
+      })),
+    [months, data, scope],
+  )
   const scopeLabels: Record<string, string> = { net: 'Nilai bersih', investment: 'Pelaburan', saving: 'Simpanan', spending: 'Dompet', cash: 'Tunai', retirement: 'Persaraan' }
   const scopeTitle = scopeLabels[scope] ?? data.accounts.find((a) => a.id === scope)?.name ?? 'Carta'
 
