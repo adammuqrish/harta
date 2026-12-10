@@ -102,7 +102,7 @@ export default function Money() {
       </Card>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <label className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm text-[var(--text)]">Bulan
+        <label className="inline-flex min-w-0 flex-1 items-center gap-2 text-sm text-[var(--text)]">Bulan
           <Input
             type="month"
             aria-label="Bulan"
@@ -110,9 +110,9 @@ export default function Money() {
             onChange={(e) => changeMonth(e.target.value)}
             className="w-[220px] max-w-full"
           />
+          <MonthStep month={month} onChange={changeMonth} />
         </label>
-        <MonthStep month={month} onChange={changeMonth} />
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex w-full items-center gap-2 sm:w-auto">
           <Link to="/bajet" className="ui-button ui-button-secondary">
             Bajet &amp; bil
           </Link>

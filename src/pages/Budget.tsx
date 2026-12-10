@@ -106,10 +106,10 @@ export default function Budget() {
     <>
       <PageTitle title="Bajet & bil" note={`Had belanja dan bil tetap untuk ${formatMonth(month)}.`} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <label className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm text-[var(--text)]">Bulan
+        <label className="inline-flex w-full items-center gap-2 text-sm text-[var(--text)]">Bulan
           <Input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[var(--date-width)] max-w-full" />
+          <MonthStep month={month} onChange={setMonth} />
         </label>
-        <MonthStep month={month} onChange={setMonth} />
       </div>
 
       <Card className="mb-4">

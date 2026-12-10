@@ -133,10 +133,10 @@ export default function Update() {
     <>
       <PageTitle title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <label className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm text-[var(--text)]">Bulan
+        <label className="inline-flex w-full items-center gap-2 text-sm text-[var(--text)]">Bulan
           <Input type="month" aria-label="Bulan" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[220px] max-w-full" />
+          <MonthStep month={month} onChange={changeMonth} />
         </label>
-        <MonthStep month={month} onChange={changeMonth} />
       </div>
 
       <Section

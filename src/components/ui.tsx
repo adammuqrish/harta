@@ -66,10 +66,10 @@ export function Button({
 export function MonthStep({ month, onChange }: { month: string; onChange: (month: string) => void }) {
   return (
     <>
-      <Button tone="secondary" ariaLabel="Bulan sebelum" className="min-h-9 min-w-9" onClick={() => onChange(prevMonth(month))}>
+      <Button tone="secondary" ariaLabel="Bulan sebelum" className="w-[var(--control-height)] shrink-0 px-0" onClick={() => onChange(prevMonth(month))}>
         <ChevronLeft size={16} />
       </Button>
-      <Button tone="secondary" ariaLabel="Bulan seterusnya" className="min-h-9 min-w-9" onClick={() => onChange(addMonths(month, 1))}>
+      <Button tone="secondary" ariaLabel="Bulan seterusnya" className="w-[var(--control-height)] shrink-0 px-0" onClick={() => onChange(addMonths(month, 1))}>
         <ChevronRight size={16} />
       </Button>
     </>
