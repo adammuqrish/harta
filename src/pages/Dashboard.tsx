@@ -21,13 +21,13 @@ function emptyText(value: number | null | undefined): string {
 }
 
 function formatPercent(value: number | null): string {
-  if (value === null) return '–'
+  if (value === null) return '-'
   const rounded = Number((value * 100).toFixed(1))
   return `${rounded < 0 ? '\u2212' : ''}${Math.abs(rounded).toFixed(1)}%`
 }
 
 function formatGain(gain: number | null, percent: number | null): string {
-  return gain === null ? '—' : `${formatRM(gain)} (${formatPercent(percent)})`
+  return gain === null ? '-' : `${formatRM(gain)} (${formatPercent(percent)})`
 }
 
 type ChartPoint = {
