@@ -18,7 +18,6 @@ import {
 import { useHarta } from '../data/store'
 import { formatMonth, monthOf } from '../lib/months'
 import { lastUpdated } from '../lib/networth'
-import { fetchGold, isStale } from '../lib/gold'
 import { Button, Money, Screen } from './ui'
 
 const MENU = [
@@ -160,22 +159,13 @@ function MenuLinks({ showLabels, onNavigate }: { showLabels: boolean; onNavigate
 }
 
 export default function FinShell() {
-  const { data, dispatch, saveError, conflict, pending, reload } = useHarta()
+  const { data, saveError, conflict, pending, reload } = useHarta()
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [drawerPath, setDrawerPath] = useState<string | null>(null)
   const mobileOpen = drawerPath === pathname
   const [privateMode, setPrivateMode] = useState(false)
   const [quickOpen, setQuickOpen] = useState(false)
-
-  useEffect(() => {
-    if (!isStale(data.settings.goldFetchedAt, new Date())) return
-    fetchGold()
-      .then(({ goldPerGram, fetchedAt }) =>
-        dispatch({ type: 'updateSettings', patch: { goldPerGram, goldFetchedAt: fetchedAt } }),
-      )
-      .catch(() => {})
-  }, [])
 
   useEffect(() => {
     const closeOnDesktop = () => {

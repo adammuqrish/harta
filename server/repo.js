@@ -99,6 +99,13 @@ export async function readData() {
   }
 }
 
+export async function saveGoldPrice({ goldPerGram, fetchedAt }) {
+  await pool.query('update settings set gold_per_gram = ?, gold_fetched_at = ? where id = 1', [
+    goldPerGram,
+    new Date(fetchedAt),
+  ])
+}
+
 // shortcut: the whole dataset is replaced on every save. A few thousand rows make this
 // instant for one user. Switch to per-row writes if a second writer appears.
 export async function writeData(data) {
@@ -189,11 +196,10 @@ export async function writeData(data) {
       ])
     }
 
+    // gold is written only by saveGoldPrice, so a tab with an old copy cannot overwrite it
     await connection.query(
-      'update settings set gold_per_gram = ?, gold_fetched_at = ?, monthly_spend = ?, haul_start = ?, last_export_at = ? where id = 1',
+      'update settings set monthly_spend = ?, haul_start = ?, last_export_at = ? where id = 1',
       [
-        settings.goldPerGram ?? null,
-        settings.goldFetchedAt ? new Date(settings.goldFetchedAt) : null,
         settings.monthlySpend ?? 0,
         settings.haulStart ?? null,
         settings.lastExportAt ? new Date(settings.lastExportAt) : null,

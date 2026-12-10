@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useHarta } from '../data/store'
 import type { HartaData } from '../data/types'
 import { downloadJson, downloadText, parseImport } from '../lib/backup'
-import { fetchGold, isStale } from '../lib/gold'
+import { isStale, requestGoldRefresh } from '../lib/gold'
 import { balancesCsv } from '../lib/csv'
 import { dateOf } from '../lib/months'
 import { Download } from 'lucide-react'
@@ -61,7 +61,7 @@ export default function Settings() {
   async function refreshGold() {
     setBusy(true)
     try {
-      const { goldPerGram, fetchedAt } = await fetchGold()
+      const { goldPerGram, fetchedAt } = await requestGoldRefresh()
       dispatch({ type: 'updateSettings', patch: { goldPerGram, goldFetchedAt: fetchedAt } })
       setGoldError(null)
     } catch (e) {

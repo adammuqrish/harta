@@ -1,8 +1,9 @@
 import cors from 'cors'
 import express from 'express'
-import { readData, writeData } from './repo.js'
+import { readData, saveGoldPrice, writeData } from './repo.js'
 import { validatePayload } from '../shared/schema.js'
 import { readFundPrices, refreshFundPrices } from './funds.js'
+import { GOLD_FAILED, fetchGoldPrice } from './gold.js'
 
 const PORT = Number(process.env.PORT ?? 3000)
 const app = express()
@@ -57,6 +58,21 @@ app.post('/api/funds/refresh', async (_req, res) => {
   }
 })
 
+async function refreshGoldPrice() {
+  const price = await fetchGoldPrice()
+  await saveGoldPrice(price)
+  return price
+}
+
+app.post('/api/gold/refresh', async (_req, res) => {
+  try {
+    res.json(await refreshGoldPrice())
+  } catch (error) {
+    console.error(error)
+    res.status(502).json({ error: GOLD_FAILED })
+  }
+})
+
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Laluan API tak wujud.' })
 })
@@ -67,6 +83,8 @@ app.listen(PORT, '127.0.0.1', () => {
 
 // refresh once at boot, then every six hours
 refreshFundPrices().catch((error) => console.error('refresh awal gagal:', error.message))
+refreshGoldPrice().catch((error) => console.error('harga emas gagal:', error.message))
 setInterval(() => {
   refreshFundPrices().catch((error) => console.error('refresh berkala gagal:', error.message))
+  refreshGoldPrice().catch((error) => console.error('harga emas berkala gagal:', error.message))
 }, 6 * 60 * 60 * 1000)

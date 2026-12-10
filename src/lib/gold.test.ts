@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { isStale, pricePerGram } from './gold'
+import { isStale } from './gold'
 
 describe('gold', () => {
-  it('converts usd per ounce to RM per gram', () => {
-    expect(pricePerGram(3915, 4.078759)).toBeCloseTo(513.4, 1)
-  })
-
   it('isStale is true when never fetched', () => {
     expect(isStale(null, new Date(2026, 10, 13))).toBe(true)
   })

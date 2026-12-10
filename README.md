@@ -153,7 +153,7 @@ Yang masih tulisan sendiri: gaya CSS dan logik wang dalam `src/lib/`. Logik wang
 
 ## Harga emas
 
-Diambil dari `api.gold-api.com` (USD per auns) dan `open.er-api.com` (kadar MYR), kemudian ditukar ke RM per gram. Tanpa internet, app guna harga terakhir yang tersimpan dalam database.
+API mengambil harga dari `api.gold-api.com` (USD per auns) dan `open.er-api.com` (kadar MYR) setiap 6 jam, kemudian menyimpannya dalam database sebagai RM per gram. Kalau pengambilan gagal, harga terakhir kekal. Butang **Ambil harga** dalam Tetapan memaksa ambil semula. Tanpa internet, app guna harga terakhir yang tersimpan dalam database.
 
 ## Harga dana
 
