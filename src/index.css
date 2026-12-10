@@ -157,9 +157,9 @@ select:disabled,
 
 .ui-icon-button {
   display: inline-flex;
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
   align-items: center;
   justify-content: center;
   padding: 0;
