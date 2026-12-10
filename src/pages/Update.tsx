@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Save } from 'lucide-react'
 import { useHarta } from '../data/store'
@@ -23,7 +23,7 @@ export default function Update() {
   const [withdrawals, setWithdrawals] = useState<Record<string, string>>({})
   const [saved, setSaved] = useState<string | null>(null)
 
-  const active = data.accounts.filter((a) => a.archivedAt === null)
+  const active = useMemo(() => data.accounts.filter((a) => a.archivedAt === null), [data.accounts])
   const updates = balanceUpdatesToSave(data, month, active, edits, contributions, withdrawals)
   
   // Prefill suggested withdrawal for spending performance accounts only when
@@ -147,7 +147,9 @@ export default function Update() {
         }
       >
         <div className="columns-1 gap-4 lg:columns-2 xl:columns-3 2xl:columns-4">
-          {active.map((account) => (
+          {active.map((account) => {
+            const breakdown = withdrawalBreakdown(data, month, account.id)
+            return (
             <div key={account.id} className="mb-4 break-inside-avoid">
               <Card>
                 <div className="flex h-full flex-col justify-between gap-3">
@@ -207,7 +209,7 @@ export default function Update() {
                       />
                       {isPerformanceAccount(account) && account.bucket === 'spending' && suggestedWithdrawal(data, month, account.id) > 0 && (
                         <span className="text-xs text-[var(--muted)]">
-                          Belanja {formatRM(withdrawalBreakdown(data, month, account.id).expenses)} + pindahan keluar {formatRM(withdrawalBreakdown(data, month, account.id).transfers)} = {formatRM(suggestedWithdrawal(data, month, account.id))}
+                          Belanja {formatRM(breakdown.expenses)} + pindahan keluar {formatRM(breakdown.transfers)} = {formatRM(suggestedWithdrawal(data, month, account.id))}
                         </span>
                       )}
                       {isPerformanceAccount(account) && suggestedContribution(data, month, account.id) > 0 && (
@@ -225,7 +227,8 @@ export default function Update() {
                 </div>
               </Card>
             </div>
-          ))}
+            )
+          })}
           </div>
       </Section>
 
