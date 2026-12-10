@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { validatePayload } from './validate.js'
+import { validatePayload } from '../shared/schema.js'
 
 const valid = {
   version: 1,

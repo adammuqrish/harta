@@ -1,7 +1,7 @@
 import cors from 'cors'
 import express from 'express'
 import { readData, writeData } from './repo.js'
-import { validatePayload } from './validate.js'
+import { validatePayload } from '../shared/schema.js'
 import { readFundPrices, refreshFundPrices } from './funds.js'
 
 const PORT = Number(process.env.PORT ?? 3000)

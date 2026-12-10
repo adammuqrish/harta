@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { pool } from './db.js'
 import { writeData } from './repo.js'
-import { validatePayload } from './validate.js'
+import { validatePayload } from '../shared/schema.js'
 import { seedBlocked } from './seed-guard.js'
 
 const data = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url), 'utf8'))
