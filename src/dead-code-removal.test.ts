@@ -10,6 +10,8 @@ describe('dead code removal', () => {
     expect(existsSync(new URL('./components/NetworthChart.tsx', import.meta.url))).toBe(false)
     expect(existsSync(new URL('./components/Dot.tsx', import.meta.url))).toBe(false)
     expect(existsSync(new URL('./data/win-icons.ts', import.meta.url))).toBe(false)
+    expect(existsSync(new URL('./assets/windows-xp.webp', import.meta.url))).toBe(false)
+    expect(existsSync(new URL('../public/icons.svg', import.meta.url))).toBe(false)
   })
 
   it('does not export Field from the shared ui module', () => {
