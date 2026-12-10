@@ -57,6 +57,10 @@ app.post('/api/funds/refresh', async (_req, res) => {
   }
 })
 
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Laluan API tak wujud.' })
+})
+
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`harta api: http://localhost:${PORT}`)
 })
