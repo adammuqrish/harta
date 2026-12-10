@@ -162,12 +162,13 @@ export default function Budget() {
                     <YAxis hide />
                     <Tooltip
                       formatter={(value) => formatRM(Number(value))}
+                      labelFormatter={(_, payload) => payload?.[0]?.payload?.fullMonth ?? ''}
                       contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 10, fontSize: 12 }}
                       itemStyle={{ color: 'var(--text)' }}
                       labelStyle={{ color: 'var(--muted)' }}
                     />
                     {trend.series.map((s, index) => (
-                      <ChartBar key={s.id} dataKey={s.id} stackId="spend" fill={TREND_COLORS[index]} />
+                      <ChartBar key={s.id} dataKey={s.id} name={s.name} stackId="spend" fill={TREND_COLORS[index]} />
                     ))}
                   </BarChart>
                 </ResponsiveContainer>

@@ -37,7 +37,6 @@ export function spentByCategory(transactions: Transaction[], month: string): Rec
 }
 
 export interface SpendTrend {
-  months: string[]
   series: { id: string; name: string }[]
   rows: { month: string; fullMonth: string; [category: string]: string | number }[]
 }
@@ -75,7 +74,7 @@ export function spendTrend(
     }
     return row
   })
-  return { months, series, rows }
+  return { series, rows }
 }
 
 export function monthlyBudgetTotal(budgets: Budget[], month: string): number {
