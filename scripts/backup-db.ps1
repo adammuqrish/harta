@@ -14,7 +14,7 @@ if (-not (Test-Path $MysqlDump)) { throw "mysqldump tak jumpa: $MysqlDump (guna 
 
 $config = @{}
 foreach ($line in Get-Content $EnvFile) {
-  if ($line -match '^\s*([A-Z_]+)\s*=\s*(.*?)\s*$') { $config[$matches[1]] = $matches[2] }
+  if ($line -match '^\s*([A-Z_]+)\s*=\s*(.*?)\s*$') { $config[$matches[1]] = $matches[2] -replace '^(["''])(.*)\1$', '$2' }
 }
 $dbHost = if ($config.DB_HOST) { $config.DB_HOST } else { '127.0.0.1' }
 $port = if ($config.DB_PORT) { $config.DB_PORT } else { '3306' }
