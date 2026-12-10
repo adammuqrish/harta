@@ -60,6 +60,8 @@ export function ChartTooltip({ active, payload }: { active?: boolean; payload?: 
 export default function Dashboard() {
   const { data, dispatch } = useHarta()
   const month = lastUpdated(data) ?? monthOf(new Date())
+  const currentMonth = monthOf(new Date())
+  const latestBalanceMonth = lastUpdated(data)
   const [range, setRange] = useState<Range>('6M')
   const [scope, setScope] = useState('net')
   const [query, setQuery] = useState('')
@@ -123,6 +125,16 @@ export default function Dashboard() {
     <Screen>
     <h1 className="sr-only">Dashboard</h1>
     <div className="space-y-3">
+      {(latestBalanceMonth === null || latestBalanceMonth < currentMonth) && (
+        <div className="mb-3 rounded-[var(--radius-btn)] border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+          {latestBalanceMonth === null ? 'Belum ada baki.' : `Baki terakhir ${formatMonth(latestBalanceMonth)}.`}{' '}
+          Bulan {formatMonth(currentMonth)} belum diisi.{' '}
+          <Link to={`/update?month=${currentMonth}`} className="font-medium underline">
+            Isi baki bulan ini
+          </Link>
+          .
+        </div>
+      )}
       <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           title="Jumlah Nilai Bersih"
