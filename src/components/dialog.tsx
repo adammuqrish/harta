@@ -5,7 +5,7 @@ import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 
 
 const overlayBase =
-  'fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0'
+  'fixed inset-0 z-50 bg-black/60'
 
 const contentBase =
   'fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--panel)] p-6 text-[var(--text)] shadow-lg focus:outline-none'
@@ -91,7 +91,7 @@ export const Dialog = {
 }
 
 const alertDialogOverlayBase =
-  'fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0'
+  'fixed inset-0 z-50 bg-black/60'
 
 const alertDialogContentBase =
   'fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--panel)] p-6 text-[var(--text)] shadow-lg focus:outline-none'
