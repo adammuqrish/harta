@@ -66,7 +66,7 @@ describe('layout follow-up', () => {
 
   it('places debt before cash without changing the category list', () => {
     const accounts = src('./pages/Accounts.tsx')
-    const order = accounts.match(/const CATEGORY_DISPLAY_ORDER: Category\[\] = \[([\s\S]*?)\n\]/)?.[1] ?? ''
+    const order = accounts.match(/const CATEGORY_DISPLAY_ORDER: Category\[\] = \[([^\]]*)\]/)?.[1] ?? ''
 
     expect(order.indexOf("'retirement'")).toBeLessThan(order.indexOf("'fund'"))
     expect(order.indexOf("'fund'")).toBeLessThan(order.indexOf("'debt'"))

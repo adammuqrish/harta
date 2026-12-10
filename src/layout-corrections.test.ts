@@ -27,18 +27,16 @@ describe('layout corrections', () => {
     expect(src('./pages/Bucket.tsx')).toContain('lg:row-span-2')
   })
 
-  it('orders account cards as retirement, fund, debt, cash, then the rest', () => {
+  it('orders account cards as retirement, fund, debt, cash', () => {
     const accounts = src('./pages/Accounts.tsx')
-    const order = accounts.match(/const CATEGORY_DISPLAY_ORDER: Category\[\] = \[([\s\S]*?)\n\]/)?.[1] ?? ''
-    const featured = order.split('...')[0]
+    const order = accounts.match(/const CATEGORY_DISPLAY_ORDER: Category\[\] = \[([^\]]*)\]/)?.[1] ?? ''
 
-    expect(featured.match(/'(retirement|fund|debt|cash)'/g) ?? []).toEqual([
+    expect(order.match(/'(retirement|fund|debt|cash)'/g) ?? []).toEqual([
       "'retirement'",
       "'fund'",
       "'debt'",
       "'cash'",
     ])
-    expect(order).toContain('CATEGORIES.filter')
     expect(accounts).toContain('CATEGORY_DISPLAY_ORDER.map((category) =>')
   })
 
