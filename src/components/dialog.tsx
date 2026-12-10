@@ -90,12 +90,6 @@ export const Dialog = {
   Close: DialogClose,
 }
 
-const alertDialogOverlayBase =
-  'fixed inset-0 z-50 bg-black/60'
-
-const alertDialogContentBase =
-  'fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--panel)] p-6 text-[var(--text)] shadow-lg focus:outline-none'
-
 export const AlertDialogOverlay = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Overlay>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Overlay>
@@ -103,7 +97,7 @@ export const AlertDialogOverlay = React.forwardRef<
   return (
     <AlertDialogPrimitive.Overlay
       ref={ref}
-      className={`${alertDialogOverlayBase} ${className}`.trim()}
+      className={`${overlayBase} ${className}`.trim()}
       {...props}
     />
   )
@@ -120,7 +114,7 @@ export const AlertDialogContent = React.forwardRef<
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
         ref={ref}
-        className={`${alertDialogContentBase} ${className}`.trim()}
+        className={`${contentBase} ${className}`.trim()}
         {...props}
       >
         {children}
