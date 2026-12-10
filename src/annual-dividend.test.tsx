@@ -87,7 +87,7 @@ describe('annual dividend review', () => {
     const annual = screen.getByRole('heading', { name: 'Dividen tahunan' }).closest('section') as HTMLElement
     expect(annual.textContent).toContain('Isi baki Disember 2025 untuk kiraan tahunan')
     expect(within(annual).getByRole('link', { name: /Isi baki Disember 2025 untuk kiraan tahunan/ }).getAttribute('href')).toBe('/update?month=2025-12')
-    expect(within(annual).getAllByText('—')).toHaveLength(3)
+    expect(within(annual).getAllByText('-')).toHaveLength(3)
     expect(annual.textContent).not.toContain('RM 3,000.00')
     expect(annual.textContent).not.toContain('RM 1,000.36')
 

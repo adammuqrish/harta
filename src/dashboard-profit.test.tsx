@@ -41,7 +41,7 @@ describe('Dashboard profit percentages', () => {
     const rows = within(review).getAllByRole('listitem')
     expect(rows).toHaveLength(2)
     expect(rows[0].textContent).toContain('Untung RM 50.00 (5.0%)')
-    expect(rows[1].textContent).toContain('Untung tahun ini —')
+    expect(rows[1].textContent).toContain('Untung tahun ini -')
     expect(review.textContent).toContain('Masuk tahun ini')
     expect(review.textContent).toContain('Keluar tahun ini')
     expect(review.textContent).toContain('Isi baki Disember 2025 untuk kiraan tahunan')
