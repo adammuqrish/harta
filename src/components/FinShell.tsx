@@ -160,7 +160,7 @@ function MenuLinks({ showLabels, onNavigate }: { showLabels: boolean; onNavigate
 }
 
 export default function FinShell() {
-  const { data, dispatch, saveError, conflict, reload } = useHarta()
+  const { data, dispatch, saveError, conflict, pending, reload } = useHarta()
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [drawerPath, setDrawerPath] = useState<string | null>(null)
@@ -226,6 +226,13 @@ export default function FinShell() {
             </Dialog.Root>
             <span className="font-semibold">{pathname === '/' ? 'Papan Pemuka' : 'Harta'}</span>
             {month && <span className="ui-badge inline-flex border border-[var(--line)] text-[var(--muted)]">{month}</span>}
+            <div aria-live="polite">
+              {(pending || (!saveError && !conflict)) && (
+                <span className="ui-badge inline-flex border border-[var(--line)] text-[var(--muted)]">
+                  {pending ? 'Menyimpan...' : 'Disimpan'}
+                </span>
+              )}
+            </div>
             <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
               <span data-money className="ui-badge hidden border border-amber-500/30 bg-amber-500/10 text-amber-300 md:inline-flex">
                 Gold 999: <Money value={gold} />/g

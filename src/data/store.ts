@@ -13,6 +13,7 @@ interface HartaStore {
   status: Status
   saveError: boolean
   conflict: boolean
+  pending: boolean
   dispatch: (action: Action) => void
   reload: () => Promise<void>
 }
@@ -43,6 +44,8 @@ async function pushData(keepalive = false) {
     useHarta.setState({ saveError: false, conflict: false })
   } catch {
     useHarta.setState({ saveError: true })
+  } finally {
+    if (saveTimer === null) useHarta.setState({ pending: false })
   }
 }
 
@@ -69,9 +72,10 @@ export const useHarta = create<HartaStore>((set) => ({
   status: 'loading',
   saveError: false,
   conflict: false,
+  pending: false,
 
   dispatch: (action) => {
-    set((state) => ({ data: reduceHarta(state.data, action) }))
+    set((state) => ({ data: reduceHarta(state.data, action), pending: true }))
     scheduleSave()
   },
 
