@@ -53,7 +53,7 @@ App ni ada dua bahagian yang berasingan sepenuhnya:
 ## Halaman Rancang
 Tiga kalkulator, semuanya guna nombor yang sama:
 
-- **Zakat** — nisab 85 gram kali harga emas, harta yang ditanda zakat tolak hutang yang ditanda zakat, kadar 2.5%. Status haul dikira dari tarikh mula yang awak set. Setiap bulan dibandingkan dengan harga emas simpanan pada akhir bulan itu. Kalau belum ada harga simpanan, ia guna harga hari ini, jadi ia anggaran.
+- **Zakat** — nisab 85 gram kali harga emas, harta yang ditanda zakat tolak hutang yang ditanda zakat, kadar 2.5%. Status haul dikira dari tarikh mula yang awak set. Setiap bulan dibandingkan dengan harga emas simpanan terdekat sebelum akhir bulan itu. Kalau langsung tiada harga simpanan, ia guna harga hari ini, jadi ia anggaran.
 - **Berapa lama duit tahan** — duit boleh cair dibahagi belanja bulanan. Ada juga nombor bebas kewangan (25 kali belanja setahun).
 - **Matlamat** — sasaran, kemajuan, dan unjuran bulan sampai ikut purata pertumbuhan 6 bulan terakhir.
 
@@ -143,7 +143,7 @@ Atau dengan klien XAMPP:
 C:\xampp\mysql\bin\mysql.exe -u root -p harta < server\migration-add-gold-prices.sql
 ```
 
-Selepas itu, harga lama belum wujud. Bulan yang tiada harga simpanan masih guna harga hari ini sampai ada harga tersimpan.
+Selepas itu, harga lama belum wujud. Bulan yang tiada harga simpanan guna harga tersimpan terdekat sebelum itu. Kalau langsung tiada, ia guna harga hari ini.
 
 ### Rekod migrasi
 

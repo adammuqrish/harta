@@ -118,7 +118,7 @@ export async function saveGoldPrice({ goldPerGram, fetchedAt }) {
 export async function saveGoldHistory({ goldPerGram, fetchedAt }) {
   await pool.query(
     'insert into gold_prices (price_date, price_per_gram) values (?, ?) on duplicate key update price_per_gram = ?',
-    [toDate(fetchedAt), goldPerGram, goldPerGram],
+    [toDate(new Date(fetchedAt)), goldPerGram, goldPerGram],
   )
 }
 
@@ -212,7 +212,7 @@ export async function writeData(data) {
       ])
     }
 
-    // gold is written only by saveGoldPrice, so a tab with an old copy cannot overwrite it
+    // gold_per_gram is written only by saveGoldPrice, so a tab with an old copy cannot overwrite it
     await connection.query(
       'update settings set monthly_spend = ?, haul_start = ?, last_export_at = ? where id = 1',
       [

@@ -49,7 +49,7 @@ export function haulStatus(
   const months = monthRange(startMonth, endMonth)
   const failingMonths = months.filter((month) => {
     const price = goldPriceForMonth(data.goldPrices ?? [], month)
-    // No stored price for that month yet: keep today's nisab.
+    // No earlier stored price at all: keep today's nisab.
     const threshold = price === null ? nisabValue : nisab(price)
     return zakatBase(data, month) < threshold
   })
