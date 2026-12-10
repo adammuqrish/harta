@@ -59,7 +59,9 @@ export default function Budget() {
       return next
     })
     if (edit.trim() === '') {
-      dispatch({ type: 'clearBudget', month, category: categoryId })
+      const hasRow = data.budgets.some((b) => b.month === month && b.category === categoryId)
+      if (hasRow) dispatch({ type: 'clearBudget', month, category: categoryId })
+      else dispatch({ type: 'setBudget', month, category: categoryId, amount: 0 })
       return
     }
     const value = parseAmount(edit)
