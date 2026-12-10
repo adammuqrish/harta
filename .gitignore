@@ -23,3 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# personal data: real seed and database backups stay on disk, out of git
+server/seed.json
+backup/harta-2026-11-13.sql

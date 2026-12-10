@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "settings": {
+    "goldPerGram": null,
+    "goldFetchedAt": null,
+    "monthlySpend": 0,
+    "haulStart": null,
+    "lastExportAt": null
+  },
+  "accounts": [
+    { "id": "kwsp", "name": "KWSP", "category": "retirement", "liquid": false, "zakat": true, "performance": true, "archivedAt": null },
+    { "id": "asb", "name": "ASB", "category": "fund", "liquid": false, "zakat": true, "performance": true, "bucket": "saving", "archivedAt": null },
+    { "id": "bank", "name": "Bank", "category": "cash", "liquid": true, "zakat": true, "bucket": "spending", "archivedAt": null },
+    { "id": "wallet", "name": "E-Wallet", "category": "cash", "liquid": true, "zakat": true, "bucket": "spending", "archivedAt": null },
+    { "id": "loan", "name": "Pinjaman", "category": "debt", "liquid": false, "zakat": false, "performance": false, "archivedAt": null }
+  ],
+  "balances": [
+    { "accountId": "kwsp", "month": "2026-01", "amount": 1000 },
+    { "accountId": "asb", "month": "2026-01", "amount": 500 },
+    { "accountId": "bank", "month": "2026-01", "amount": 250 },
+    { "accountId": "wallet", "month": "2026-01", "amount": 50 },
+    { "accountId": "loan", "month": "2026-01", "amount": 300 }
+  ],
+  "goals": [],
+  "pots": [
+    { "id": "pot-emergency", "name": "Kecemasan", "target": 0, "order": 0 }
+  ]
+}

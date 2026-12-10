@@ -131,10 +131,10 @@ describe('validatePayload', () => {
     expect(validatePayload(bad)).toContain('Hari bil')
   })
 
-  it('seeds buckets and the three original pots', () => {
-    const seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url), 'utf8'))
+  it('demo seed has buckets and passes validation', () => {
+    const seed = JSON.parse(readFileSync(new URL('./seed.example.json', import.meta.url), 'utf8'))
     expect(seed.accounts.some((a) => a.bucket)).toBe(true)
-    expect(seed.pots.map((p) => p.name)).toEqual(['Kecemasan', 'Kahwin', 'Deposit Rumah'])
     expect(seed.pots.every((p) => p.target === 0)).toBe(true)
+    expect(validatePayload(seed)).toBeNull()
   })
 })

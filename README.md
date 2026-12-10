@@ -21,8 +21,11 @@ mysql -u root -p < server/schema.sql
 
 ```bash
 npm install
+copy server\seed.example.json server\seed.json
 npm run seed
 ```
+
+`server/seed.json` ialah fail peribadi (tak masuk git). Fail `server/seed.example.json` ialah data demo. `npm run seed` tolak kalau pangkalan data dah ada akaun. Untuk tulis ganti juga, guna `npm run seed -- --force`.
 
 ## Guna setiap hari
 
