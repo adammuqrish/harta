@@ -53,7 +53,6 @@ describe('backup', () => {
     const [t] = parseImport(JSON.stringify(noNote)).transactions
     expect(t.note).toBe('')
     expect(t.relief).toBeNull()
-    expect(t.note.toLowerCase()).toBe('')
   })
 
   it('shouldWarnBackup is true when never exported', () => {
