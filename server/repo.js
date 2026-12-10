@@ -14,21 +14,33 @@ function toDate(value) {
 }
 
 export async function readData() {
-  const [accounts] = await pool.query(
-    'select id, name, category, liquid, zakat, performance, bucket, archived_at from accounts order by created_at, id',
-  )
-  const [balances] = await pool.query(
-    'select account_id, `month`, amount, contribution, withdrawal from balances order by `month`, account_id',
-  )
-  const [settingsRows] = await pool.query('select * from settings where id = 1')
-  const [goals] = await pool.query('select id, name, target, target_date from goals order by target_date')
-  const [transactions] = await pool.query(
-    'select id, occurred_on, kind, amount, account_id, to_account_id, category, note, relief from transactions order by occurred_on desc, id',
-  )
-  const [budgets] = await pool.query('select `month`, category, amount from budgets')
-  const [bills] = await pool.query('select id, name, amount, due_day from bills order by due_day, name')
-  const [payments] = await pool.query('select bill_id, `month` from bill_payments order by `month`')
-  const [pots] = await pool.query('select id, name, target, sort_order from pots order by sort_order')
+  const [
+    [accounts],
+    [balances],
+    [settingsRows],
+    [goals],
+    [transactions],
+    [budgets],
+    [bills],
+    [payments],
+    [pots],
+  ] = await Promise.all([
+    pool.query(
+      'select id, name, category, liquid, zakat, performance, bucket, archived_at from accounts order by created_at, id',
+    ),
+    pool.query(
+      'select account_id, `month`, amount, contribution, withdrawal from balances order by `month`, account_id',
+    ),
+    pool.query('select * from settings where id = 1'),
+    pool.query('select id, name, target, target_date from goals order by target_date'),
+    pool.query(
+      'select id, occurred_on, kind, amount, account_id, to_account_id, category, note, relief from transactions order by occurred_on desc, id',
+    ),
+    pool.query('select `month`, category, amount from budgets'),
+    pool.query('select id, name, amount, due_day from bills order by due_day, name'),
+    pool.query('select bill_id, `month` from bill_payments order by `month`'),
+    pool.query('select id, name, target, sort_order from pots order by sort_order'),
+  ])
   const s = settingsRows[0] ?? {}
 
   return {
