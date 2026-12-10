@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { toast } from 'sonner'
 import { useHarta } from '../data/store'
 import { firstMonth, latestMonth, networthAt, networthSeries } from '../lib/networth'
 import { formatMonth, monthRange } from '../lib/months'
@@ -283,7 +284,13 @@ export default function Plan() {
                 <button
                   type="button"
                   className="ui-button ui-button-secondary"
-                  onClick={() => dispatch({ type: 'removeGoal', id: goal.id })}
+                  onClick={() => {
+                    dispatch({ type: 'removeGoal', id: goal.id })
+                    toast('Matlamat dibuang', {
+                      action: { label: 'Batal', onClick: () => dispatch({ type: 'addGoal', goal }) },
+                      duration: 15000,
+                    })
+                  }}
                 >
                   Buang
                 </button>

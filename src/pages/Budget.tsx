@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { useHarta } from '../data/store'
 import type { Bill } from '../data/types'
 import { EXPENSE_CATEGORIES } from '../data/labels'
@@ -64,6 +65,21 @@ export default function Budget() {
     const value = parseAmount(edit)
     if (value === null) return
     dispatch({ type: 'setBudget', month, category: categoryId, amount: value })
+  }
+
+  function removeBill(bill: Bill) {
+    const paidMonths = data.billPayments.filter((p) => p.billId === bill.id).map((p) => p.month)
+    dispatch({ type: 'removeBill', id: bill.id })
+    toast('Bil dibuang', {
+      action: {
+        label: 'Batal',
+        onClick: () => {
+          dispatch({ type: 'addBill', bill })
+          for (const paidMonth of paidMonths) dispatch({ type: 'toggleBillPaid', billId: bill.id, month: paidMonth })
+        },
+      },
+      duration: 15000,
+    })
   }
 
   function addBill() {
@@ -167,7 +183,7 @@ export default function Budget() {
                     {bill.name} <Badge tone="neutral" className="border border-[var(--line)]">hari {bill.dueDay}</Badge>
                   </label>
                   <Money value={bill.amount} className={paidIds.has(bill.id) ? 'text-[var(--muted)]' : ''} />
-                  <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => dispatch({ type: 'removeBill', id: bill.id })} className="ui-icon-button hover:bg-[var(--panel-raised)]">
+                  <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => removeBill(bill)} className="ui-icon-button hover:bg-[var(--panel-raised)]">
                     <X size={14} />
                   </button>
                 </div>

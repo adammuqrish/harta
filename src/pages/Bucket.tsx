@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
+import { toast } from 'sonner'
 import { useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { BUCKETS, allocatePots, bucketAccounts, bucketTotal } from '../lib/buckets'
@@ -151,7 +152,13 @@ export default function Bucket() {
                         type="button"
                         className="ui-icon-button"
                         aria-label={`Buang ${row.pot.name}`}
-                        onClick={() => dispatch({ type: 'removePot', id: row.pot.id })}
+                        onClick={() => {
+                          dispatch({ type: 'removePot', id: row.pot.id })
+                          toast('Pot dibuang', {
+                            action: { label: 'Batal', onClick: () => dispatch({ type: 'addPot', pot: row.pot }) },
+                            duration: 15000,
+                          })
+                        }}
                       >
                         ×
                       </button>
