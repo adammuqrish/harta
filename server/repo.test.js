@@ -8,7 +8,7 @@ describe.skipIf(!scratch)('repo rev guard and readData mapping', () => {
   let db
 
   beforeAll(async () => {
-    if (scratch === 'harta') throw new Error('TEST_DB_NAME must not be the live database.')
+    if (scratch.trim().toLowerCase() === 'harta') throw new Error('TEST_DB_NAME must not be the live database.')
     process.env.DB_NAME = scratch
     repo = await import('./repo.js')
     db = await import('./db.js')
