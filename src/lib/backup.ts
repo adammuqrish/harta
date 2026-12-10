@@ -23,10 +23,13 @@ export function parseImport(text: string): HartaData {
   }
   if (!looksLikeData(parsed)) throw new Error(NOT_BACKUP)
   // an older backup may lack settings or the newer lists; fill them so nothing turns undefined
+  const data = parsed as Partial<HartaData>
   return {
     ...EMPTY_DATA,
-    ...parsed,
-    settings: { ...EMPTY_DATA.settings, ...(parsed as Partial<HartaData>).settings },
+    ...data,
+    settings: { ...EMPTY_DATA.settings, ...data.settings },
+    // note and relief are optional in the schema, but the Dashboard reads note as a string
+    transactions: (data.transactions ?? []).map((t) => ({ ...t, note: t.note ?? '', relief: t.relief ?? null })),
   }
 }
 

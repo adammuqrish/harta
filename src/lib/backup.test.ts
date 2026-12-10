@@ -45,6 +45,17 @@ describe('backup', () => {
     expect(parsed.transactions).toEqual([])
   })
 
+  it('parseImport fills a missing note and relief so the Dashboard can read them', () => {
+    const noNote = {
+      ...EMPTY_DATA,
+      transactions: [{ id: 't1', date: '2026-11-02', kind: 'expense', amount: 12, accountId: null, toAccountId: null, category: 'makan' }],
+    }
+    const [t] = parseImport(JSON.stringify(noNote)).transactions
+    expect(t.note).toBe('')
+    expect(t.relief).toBeNull()
+    expect(t.note.toLowerCase()).toBe('')
+  })
+
   it('shouldWarnBackup is true when never exported', () => {
     expect(shouldWarnBackup(null, new Date(2026, 10, 13))).toBe(true)
   })
