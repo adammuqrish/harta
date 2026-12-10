@@ -94,6 +94,7 @@ export default function Accounts() {
       })
     }
     setForm(BLANK)
+    setOpeningBalance('')
     setOpen(false)
   }
 
