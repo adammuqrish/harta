@@ -11,10 +11,12 @@ if (problem !== null) {
   process.exit(1)
 }
 
-const [[{ existing }]] = await pool.query('select count(*) as existing from accounts')
-if (seedBlocked(existing, process.argv.slice(2))) {
+const [[counts]] = await pool.query(
+  'select (select count(*) from accounts) as accounts, (select count(*) from transactions) as transactions',
+)
+if (seedBlocked(counts, process.argv.slice(2))) {
   console.error(
-    `seed dibatalkan: pangkalan data dah ada ${existing} akaun. Seed akan padam semua data sedia ada. ` +
+    `seed dibatalkan: pangkalan data dah ada ${counts.accounts} akaun dan ${counts.transactions} transaksi. Seed akan padam semua data sedia ada. ` +
       'Kalau memang nak tulis ganti, jalankan: npm run seed -- --force',
   )
   await pool.end()

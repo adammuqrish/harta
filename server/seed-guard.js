@@ -1,3 +1,3 @@
-export function seedBlocked(existingAccounts, args) {
-  return existingAccounts > 0 && !args.includes('--force')
+export function seedBlocked({ accounts, transactions }, args) {
+  return (accounts > 0 || transactions > 0) && !args.includes('--force')
 }
