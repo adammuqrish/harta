@@ -126,6 +126,16 @@ C:\xampp\mysql\bin\mysql.exe -u root -p harta < server/migration-add-withdrawal.
 
 Pemasangan baharu tak perlu: `server/schema.sql` dah ada lajur `withdrawal`.
 
+### Rekod migrasi
+
+Setiap perubahan skema direkod di sini. Bila ada migrasi baharu, tambah satu baris.
+
+| Perubahan skema | Fail | Commit |
+|---|---|---|
+| Lajur `balances.withdrawal` (pengeluaran bulanan), pemasangan baharu | `server/schema.sql` | `279858f` |
+| Lajur `balances.withdrawal`, pangkalan data sedia ada | `server/migration-add-withdrawal.sql` | `e75e41f` |
+| Betulkan migrasi `withdrawal` untuk MySQL 8 (buang `if not exists`) | `server/migration-add-withdrawal.sql` | `81b122c` |
+
 ## Ujian
 
 ```bash
