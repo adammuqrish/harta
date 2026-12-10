@@ -32,23 +32,6 @@ describe('review fixes', () => {
     expect(out.balances[0]).toEqual({ accountId: 'a', month: '2026-11', amount: 1150, contribution: 100 })
   })
 
-  it('does not mix cash gain into investment ROI', () => {
-    const d = {
-      ...EMPTY_DATA,
-      accounts: [
-        account,
-        { ...account, id: 'cash', name: 'Cash', category: 'cash' as const, bucket: undefined },
-      ],
-      balances: [
-        { accountId: 'a', month: '2026-10', amount: 1000 },
-        { accountId: 'a', month: '2026-11', amount: 1100 },
-        { accountId: 'cash', month: '2026-10', amount: 500 },
-        { accountId: 'cash', month: '2026-11', amount: 600 },
-      ],
-    }
-    expect(dashboardKpis(d, '2026-11').roi).toBeCloseTo(0.1)
-  })
-
   it('uses carried budgets for safe-to-spend', () => {
     const d = {
       ...EMPTY_DATA,

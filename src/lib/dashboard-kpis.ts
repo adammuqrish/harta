@@ -1,9 +1,8 @@
 import dayjs from 'dayjs'
 import type { HartaData } from '../data/types'
 import { accountValue, monthOverMonth, networthAt } from './networth'
-import { monthOf, prevMonth } from './months'
+import { monthOf } from './months'
 import { carriedBudgets, incomeInMonth, spentInMonth } from './budget'
-import { performanceForMonth } from './performance'
 
 export interface DashboardKpis {
   netWorth: number
@@ -11,16 +10,11 @@ export interface DashboardKpis {
   income: number
   spent: number
   investmentValue: number
-  investmentGain: number
-  investmentContributions: number
-  investmentWithdrawals: number
-  roi: number | null
   safeToSpend: number | null
   hasBudget: boolean
 }
 
 export function dashboardKpis(data: HartaData, month: string): DashboardKpis {
-  const performance = performanceForMonth(data, month)
   const investmentAccounts = data.accounts.filter(
     (a) =>
       a.category !== 'debt' &&
@@ -31,33 +25,6 @@ export function dashboardKpis(data: HartaData, month: string): DashboardKpis {
     (sum, a) => sum + accountValue(data, a, month),
     0,
   )
-  const previousBalance = investmentAccounts.reduce(
-    (sum, a) => sum + accountValue(data, a, prevMonth(month)),
-    0,
-  )
-  const investmentIds = new Set(investmentAccounts.map((a) => a.id))
-  const gain = performance.rows
-    .filter((row) => investmentIds.has(row.accountId))
-    .reduce((sum, row) => sum + row.gain, 0)
-  const roi = previousBalance > 0 ? gain / previousBalance : null
-
-  const investmentKpiAccounts = investmentAccounts.filter(
-    (a) => a.bucket === 'investment' && a.category !== 'cash' && a.category !== 'debt',
-  )
-  const investmentKpiIds = new Set(investmentKpiAccounts.map((a) => a.id))
-  const previousMonth = prevMonth(month)
-  const rawBalanceChange = investmentKpiAccounts.reduce(
-    (sum, a) => sum + (accountValue(data, a, month) - accountValue(data, a, previousMonth)),
-    0,
-  )
-  let investmentContributions = 0
-  let investmentWithdrawals = 0
-  for (const b of data.balances) {
-    if (b.month !== month || !investmentKpiIds.has(b.accountId)) continue
-    investmentContributions += b.contribution ?? 0
-    investmentWithdrawals += b.withdrawal ?? 0
-  }
-  const investmentGain = rawBalanceChange - investmentContributions + investmentWithdrawals
 
   const budgets = carriedBudgets(data.budgets, month)
   const hasBudget = budgets.reduce((sum, b) => sum + b.amount, 0) > 0
@@ -74,10 +41,6 @@ export function dashboardKpis(data: HartaData, month: string): DashboardKpis {
     income: incomeInMonth(data.transactions, month),
     spent: spentInMonth(data.transactions, month),
     investmentValue,
-    investmentGain,
-    investmentContributions,
-    investmentWithdrawals,
-    roi,
     safeToSpend,
     hasBudget,
   }
