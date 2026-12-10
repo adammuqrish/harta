@@ -36,7 +36,7 @@ describe('label chips', () => {
 
     expectChip('Bulanan')
     expectChip('Dividen tahunan')
-    expectChip('expense')
+    expectChip('Keluar')
   })
 
   it('Accounts: category label and archived label are chips', () => {
