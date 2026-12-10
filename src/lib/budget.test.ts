@@ -7,6 +7,7 @@ import {
   incomeInMonth,
   reliefTotals,
   savingsRate,
+  spendTrend,
   spentByCategory,
   spentInMonth,
 } from './budget'
@@ -128,5 +129,34 @@ describe('budget', () => {
 
   it('ignores expenses outside the year', () => {
     expect(reliefTotals(expenses, '2025').every((r) => r.spent === 0)).toBe(true)
+  })
+
+  it('puts the largest categories in the trend and groups the rest', () => {
+    const rows: Transaction[] = [
+      t('a', '2026-11-01', 'expense', 80, 'makan'),
+      t('b', '2026-12-01', 'expense', 100, 'makan'),
+      t('c', '2026-11-02', 'expense', 20, 'gaya'),
+      t('d', '2026-12-02', 'expense', 30, 'gaya'),
+      t('e', '2026-11-03', 'expense', 7, 'transport'),
+      t('f', '2026-12-03', 'expense', 3, 'lain'),
+    ]
+    const trend = spendTrend(rows, ['2026-11', '2026-12'], 1)
+    expect(trend.series).toEqual([
+      { id: 'makan', name: 'Makan' },
+      { id: 'other', name: 'Lain-lain' },
+    ])
+    expect(trend.rows[0]).toMatchObject({ month: '11', makan: 80, other: 27 })
+    expect(trend.rows[1]).toMatchObject({ month: '12', makan: 100, other: 33 })
+  })
+
+  it('has no series when nothing was spent in the window', () => {
+    const trend = spendTrend([], ['2026-11', '2026-12'])
+    expect(trend.series).toEqual([])
+    expect(trend.rows).toHaveLength(2)
+  })
+
+  it('keeps every month in the window, including empty ones', () => {
+    const trend = spendTrend([t('a', '2026-11-01', 'expense', 10, 'makan')], ['2026-11', '2026-12'])
+    expect(trend.rows[1]).toMatchObject({ month: '12', makan: 0 })
   })
 })

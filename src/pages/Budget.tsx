@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
+import { Bar as ChartBar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { toast } from 'sonner'
 import { useHarta } from '../data/store'
 import type { Bill } from '../data/types'
 import { EXPENSE_CATEGORIES } from '../data/labels'
-import { formatMonth, monthOf } from '../lib/months'
+import { formatMonth, lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import {
@@ -12,11 +13,15 @@ import {
   carriedBudgets,
   monthlyBudgetTotal,
   reliefTotals,
+  spendTrend,
   spentByCategory,
   spentInMonth,
 } from '../lib/budget'
 import { Badge, Bar, Empty, Button, Money, MonthStep, PageTitle, Card, Divider, Section } from '../components/ui'
 import { Input, Checkbox } from '../components/form-controls'
+
+// Slices need distinct fills; the legend names every slice.
+const TREND_COLORS = ['var(--accent)', 'var(--info)', 'var(--warning)', 'var(--danger)', 'var(--muted)']
 
 export default function Budget() {
   const { data, dispatch } = useHarta()
@@ -31,6 +36,7 @@ export default function Budget() {
   const total = monthlyBudgetTotal(effective, month)
   const spent = spentInMonth(data.transactions, month)
   const byCategory = spentByCategory(data.transactions, month)
+  const trend = spendTrend(data.transactions, lastNMonths(month, 6))
   const bills = billTotals(data.bills, data.billPayments, month)
   const reliefs = reliefTotals(data.transactions, month.slice(0, 4))
   const reliefTotal = reliefs.reduce((sum, r) => sum + r.spent, 0)
@@ -142,6 +148,42 @@ export default function Budget() {
           })}
         </div>
       </Card>
+
+      <Section title="Aliran belanja 6 bulan">
+        <Card>
+          {trend.series.length === 0 ? (
+            <p className="text-sm text-[var(--muted)]">Belum ada belanja dalam 6 bulan ini.</p>
+          ) : (
+            <>
+              <div className="h-[180px] min-w-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={trend.rows} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+                    <XAxis dataKey="month" tick={{ fontSize: 10 }} interval={0} />
+                    <YAxis hide />
+                    <Tooltip
+                      formatter={(value) => formatRM(Number(value))}
+                      contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 10, fontSize: 12 }}
+                      itemStyle={{ color: 'var(--text)' }}
+                      labelStyle={{ color: 'var(--muted)' }}
+                    />
+                    {trend.series.map((s, index) => (
+                      <ChartBar key={s.id} dataKey={s.id} stackId="spend" fill={TREND_COLORS[index]} />
+                    ))}
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                {trend.series.map((s, index) => (
+                  <span key={s.id} className="flex min-w-0 items-center gap-1 text-xs text-[var(--muted)]">
+                    <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 rounded-sm" style={{ background: TREND_COLORS[index] }} />
+                    {s.name}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
+        </Card>
+      </Section>
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
       <Section

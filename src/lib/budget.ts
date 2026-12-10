@@ -1,5 +1,6 @@
 import type { Bill, BillPayment, Budget, Transaction } from '../data/types'
-import { RELIEFS } from '../data/labels'
+import { EXPENSE_CATEGORIES, RELIEFS } from '../data/labels'
+import { formatMonth } from './months'
 
 export function incomeInMonth(transactions: Transaction[], month: string): number {
   let total = 0
@@ -33,6 +34,48 @@ export function spentByCategory(transactions: Transaction[], month: string): Rec
     totals[category] = (totals[category] ?? 0) + transaction.amount
   }
   return totals
+}
+
+export interface SpendTrend {
+  months: string[]
+  series: { id: string; name: string }[]
+  rows: { month: string; fullMonth: string; [category: string]: string | number }[]
+}
+
+// Largest categories become stacked slices; the rest share one "Lain-lain" slice.
+export function spendTrend(
+  transactions: Transaction[],
+  months: string[],
+  maxSeries = 4,
+): SpendTrend {
+  const byMonth = months.map((month) => spentByCategory(transactions, month))
+  const totals = new Map<string, number>()
+  for (const spent of byMonth) {
+    for (const [id, amount] of Object.entries(spent)) {
+      if (id === 'lain') continue
+      totals.set(id, (totals.get(id) ?? 0) + amount)
+    }
+  }
+  const ranked = [...totals.entries()].sort((a, b) => b[1] - a[1])
+  const restIds = ranked.slice(maxSeries).map(([id]) => id)
+  const series = ranked.slice(0, maxSeries).map(([id]) => ({
+    id,
+    name: EXPENSE_CATEGORIES.find((c) => c.id === id)?.name ?? id,
+  }))
+  const hasRest = restIds.length > 0 || byMonth.some((spent) => (spent.lain ?? 0) > 0)
+  if (hasRest) series.push({ id: 'other', name: 'Lain-lain' })
+
+  const rows = months.map((month, i) => {
+    const row: SpendTrend['rows'][number] = { month: month.slice(5), fullMonth: formatMonth(month) }
+    for (const item of series) {
+      row[item.id] =
+        item.id === 'other'
+          ? restIds.reduce((sum, id) => sum + (byMonth[i][id] ?? 0), 0) + (byMonth[i].lain ?? 0)
+          : (byMonth[i][item.id] ?? 0)
+    }
+    return row
+  })
+  return { months, series, rows }
 }
 
 export function monthlyBudgetTotal(budgets: Budget[], month: string): number {
