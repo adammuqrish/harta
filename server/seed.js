@@ -2,11 +2,22 @@ import { readFileSync } from 'node:fs'
 import { pool } from './db.js'
 import { writeData } from './repo.js'
 import { validatePayload } from './validate.js'
+import { seedBlocked } from './seed-guard.js'
 
 const data = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url), 'utf8'))
 const problem = validatePayload(data)
 if (problem !== null) {
   console.error(`seed ditolak: ${problem}`)
+  process.exit(1)
+}
+
+const [[{ existing }]] = await pool.query('select count(*) as existing from accounts')
+if (seedBlocked(existing, process.argv.slice(2))) {
+  console.error(
+    `seed dibatalkan: pangkalan data dah ada ${existing} akaun. Seed akan padam semua data sedia ada. ` +
+      'Kalau memang nak tulis ganti, jalankan: npm run seed -- --force',
+  )
+  await pool.end()
   process.exit(1)
 }
 
