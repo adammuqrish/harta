@@ -8,7 +8,7 @@ import { formatRM } from '../lib/money'
 import { isPerformanceAccount } from '../lib/performance'
 import { balanceUpdatesToSave } from '../lib/update-plan'
 import { suggestedWithdrawal, suggestedContribution, duplicateWarning, withdrawalBreakdown } from '../lib/withdrawal-suggestion'
-import { Button, PageTitle, Card, Section } from '../components/ui'
+import { Button, MonthStep, PageTitle, Card, Section } from '../components/ui'
 import { Input } from '../components/form-controls'
 
 export default function Update() {
@@ -132,10 +132,11 @@ export default function Update() {
   return (
     <>
       <PageTitle title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
-      <div className="mb-4">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <label className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm text-[var(--text)]">Bulan
           <Input type="month" aria-label="Bulan" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[220px] max-w-full" />
         </label>
+        <MonthStep month={month} onChange={changeMonth} />
       </div>
 
       <Section

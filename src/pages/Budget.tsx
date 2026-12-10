@@ -15,7 +15,7 @@ import {
   spentByCategory,
   spentInMonth,
 } from '../lib/budget'
-import { Badge, Bar, Empty, Button, Money, PageTitle, Card, Divider, Section } from '../components/ui'
+import { Badge, Bar, Empty, Button, Money, MonthStep, PageTitle, Card, Divider, Section } from '../components/ui'
 import { Input, Checkbox } from '../components/form-controls'
 
 export default function Budget() {
@@ -99,10 +99,11 @@ export default function Budget() {
   return (
     <>
       <PageTitle title="Bajet & bil" note={`Had belanja dan bil tetap untuk ${formatMonth(month)}.`} />
-      <div className="mb-4">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <label className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm text-[var(--text)]">Bulan
           <Input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[var(--date-width)] max-w-full" />
         </label>
+        <MonthStep month={month} onChange={setMonth} />
       </div>
 
       <Card className="mb-4">

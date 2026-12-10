@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { formatRM } from '../lib/money'
+import { addMonths, prevMonth } from '../lib/months'
 
 export function Screen({ children }: { children: ReactNode }) {
   return <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">{children}</div>
@@ -58,6 +60,19 @@ export function Button({
     >
       {children}
     </button>
+  )
+}
+
+export function MonthStep({ month, onChange }: { month: string; onChange: (month: string) => void }) {
+  return (
+    <>
+      <Button tone="secondary" ariaLabel="Bulan sebelum" className="min-h-9 min-w-9" onClick={() => onChange(prevMonth(month))}>
+        <ChevronLeft size={16} />
+      </Button>
+      <Button tone="secondary" ariaLabel="Bulan seterusnya" className="min-h-9 min-w-9" onClick={() => onChange(addMonths(month, 1))}>
+        <ChevronRight size={16} />
+      </Button>
+    </>
   )
 }
 

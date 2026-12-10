@@ -12,7 +12,7 @@ import { dateOf, formatMonth, monthOf } from '../lib/months'
 import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 import { isBillTransaction } from '../lib/bills'
-import { Empty, Button, Money as MoneyValue, PageTitle, Card, Badge } from '../components/ui'
+import { Empty, Button, Money as MoneyValue, MonthStep, PageTitle, Card, Badge } from '../components/ui'
 import { filterTransactions } from '../lib/transaction-search'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
@@ -111,6 +111,7 @@ export default function Money() {
             className="w-[220px] max-w-full"
           />
         </label>
+        <MonthStep month={month} onChange={changeMonth} />
         <div className="ml-auto flex items-center gap-2">
           <Link to="/bajet" className="ui-button ui-button-secondary">
             Bajet &amp; bil
