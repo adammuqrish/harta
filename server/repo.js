@@ -13,6 +13,10 @@ function toDate(value) {
   return `${d.getFullYear()}-${month}-${day}`
 }
 
+function goldHistory(rows) {
+  return rows.map((r) => ({ date: toDate(r.price_date), pricePerGram: r.price_per_gram }))
+}
+
 export async function readData() {
   const [
     [accounts],
@@ -24,6 +28,7 @@ export async function readData() {
     [bills],
     [payments],
     [pots],
+    [goldRows],
   ] = await Promise.all([
     pool.query(
       'select id, name, category, liquid, zakat, performance, bucket, archived_at from accounts order by created_at, id',
@@ -40,6 +45,8 @@ export async function readData() {
     pool.query('select id, name, amount, due_day from bills order by due_day, name'),
     pool.query('select bill_id, `month` from bill_payments order by `month`'),
     pool.query('select id, name, target, sort_order from pots order by sort_order'),
+    // the table only exists after the migration, so an old database still loads
+    pool.query('select price_date, price_per_gram from gold_prices order by price_date').catch(() => [[]]),
   ])
   const s = settingsRows[0] ?? {}
 
@@ -96,6 +103,7 @@ export async function readData() {
       target: p.target,
       order: p.sort_order ?? index,
     })),
+    goldPrices: goldHistory(goldRows),
   }
 }
 
@@ -104,6 +112,14 @@ export async function saveGoldPrice({ goldPerGram, fetchedAt }) {
     goldPerGram,
     new Date(fetchedAt),
   ])
+}
+
+// one row per day; a later fetch on the same day replaces the earlier price
+export async function saveGoldHistory({ goldPerGram, fetchedAt }) {
+  await pool.query(
+    'insert into gold_prices (price_date, price_per_gram) values (?, ?) on duplicate key update price_per_gram = ?',
+    [toDate(fetchedAt), goldPerGram, goldPerGram],
+  )
 }
 
 // shortcut: the whole dataset is replaced on every save. A few thousand rows make this

@@ -1,4 +1,4 @@
-import type { HartaData } from '../data/types'
+import type { GoldPrice, HartaData } from '../data/types'
 import { accountValue, latestMonth } from './networth'
 import { monthRange } from './months'
 
@@ -27,7 +27,16 @@ export interface HaulStatus {
   eligible: boolean
 }
 
-// Every month is compared against today's nisab, because past gold prices are not stored.
+// Latest stored price on or before the month end. An earlier month's price is the fallback.
+export function goldPriceForMonth(prices: GoldPrice[], month: string): number | null {
+  let best: GoldPrice | null = null
+  for (const price of prices) {
+    if (price.date.slice(0, 7) > month) continue
+    if (best === null || price.date > best.date) best = price
+  }
+  return best === null ? null : best.pricePerGram
+}
+
 export function haulStatus(
   data: HartaData,
   haulStart: string,
@@ -38,7 +47,12 @@ export function haulStatus(
   const startMonth = haulStart.slice(0, 7)
   const endMonth = latestMonth(data) ?? startMonth
   const months = monthRange(startMonth, endMonth)
-  const failingMonths = months.filter((month) => zakatBase(data, month) < nisabValue)
+  const failingMonths = months.filter((month) => {
+    const price = goldPriceForMonth(data.goldPrices ?? [], month)
+    // No stored price for that month yet: keep today's nisab.
+    const threshold = price === null ? nisabValue : nisab(price)
+    return zakatBase(data, month) < threshold
+  })
 
   return {
     days,

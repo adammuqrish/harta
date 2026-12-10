@@ -77,6 +77,12 @@ create table if not exists fund_prices (
   fetched_at datetime      not null default current_timestamp
 ) engine = innodb;
 
+create table if not exists gold_prices (
+  price_date     date          not null primary key,
+  price_per_gram decimal(10,2) not null,
+  fetched_at     datetime      not null default current_timestamp
+) engine = innodb;
+
 create table if not exists goals (
   id          varchar(40)   not null primary key,
   name        varchar(80)   not null,

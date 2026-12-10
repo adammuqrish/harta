@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_DATA } from '../data/types'
 import type { Account } from '../data/types'
-import { haulStatus, nisab, zakatBase, zakatDue } from './zakat'
+import { goldPriceForMonth, haulStatus, nisab, zakatBase, zakatDue } from './zakat'
 
 const kwsp: Account = { id: 'a1', name: 'KWSP', category: 'retirement', liquid: false, zakat: true, archivedAt: null }
 const asb: Account = { id: 'a2', name: 'ASB', category: 'fund', liquid: false, zakat: true, archivedAt: null }
@@ -72,5 +72,45 @@ describe('zakat', () => {
     const result = haulStatus(d, '2025-11-01', 43605, new Date('2026-11-13T00:00:00Z'))
     expect(result.eligible).toBe(false)
     expect(result.failingMonths).toContain('2026-11')
+  })
+
+  it('takes the latest stored price on or before the month end', () => {
+    const prices = [
+      { date: '2026-10-31', pricePerGram: 400 },
+      { date: '2026-11-15', pricePerGram: 420 },
+      { date: '2026-11-30', pricePerGram: 440 },
+      { date: '2026-12-01', pricePerGram: 500 },
+    ]
+    expect(goldPriceForMonth(prices, '2026-11')).toBe(440)
+  })
+
+  it('falls back to the nearest earlier price when the month has none', () => {
+    const prices = [
+      { date: '2026-09-30', pricePerGram: 380 },
+      { date: '2026-10-05', pricePerGram: 400 },
+      { date: '2026-12-02', pricePerGram: 500 },
+    ]
+    expect(goldPriceForMonth(prices, '2026-11')).toBe(400)
+  })
+
+  it('has no stored price to use when every row is later or the list is empty', () => {
+    expect(goldPriceForMonth([{ date: '2026-12-01', pricePerGram: 500 }], '2026-11')).toBeNull()
+    expect(goldPriceForMonth([], '2026-11')).toBeNull()
+  })
+
+  it('checks each haul month against its own stored nisab', () => {
+    const d = {
+      ...data([kwsp], [
+        { accountId: 'a1', month: '2026-10', amount: 40000 },
+        { accountId: 'a1', month: '2026-11', amount: 40000 },
+      ]),
+      goldPrices: [
+        { date: '2026-10-31', pricePerGram: 400 },
+        { date: '2026-11-30', pricePerGram: 500 },
+      ],
+    }
+    // 85 x 400 = 34000 in October, 85 x 500 = 42500 in November
+    const result = haulStatus(d, '2026-10-01', 999999, new Date('2026-11-13T00:00:00Z'))
+    expect(result.failingMonths).toEqual(['2026-11'])
   })
 })

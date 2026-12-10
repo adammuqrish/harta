@@ -111,6 +111,11 @@ const paymentSchema = z.object(
   { error: 'Bayaran bil mesti objek.' },
 )
 
+const goldPriceSchema = z.object({
+  date: z.string().regex(DATE, 'Tarikh harga emas tak sah.'),
+  pricePerGram: z.number().finite(),
+})
+
 const potSchema = z.object(
   {
     id: z.string({ error: 'Pot perlu id.' }).min(1, 'Pot perlu id.'),
@@ -146,6 +151,7 @@ export const hartaSchema = z
     bills: z.array(billSchema, { error: 'Senarai bil tak sah.' }).optional(),
     billPayments: z.array(paymentSchema, { error: 'Senarai bayaran bil tak sah.' }).optional(),
     pots: z.array(potSchema, { error: 'Senarai pot tak sah.' }).optional(),
+    goldPrices: z.array(goldPriceSchema).optional(),
   })
   .superRefine((data, ctx) => {
     const accountIds = new Set()

@@ -1,6 +1,6 @@
 import cors from 'cors'
 import express from 'express'
-import { readData, saveGoldPrice, writeData } from './repo.js'
+import { readData, saveGoldHistory, saveGoldPrice, writeData } from './repo.js'
 import { validatePayload } from '../shared/schema.js'
 import { readFundPrices, refreshFundPrices } from './funds.js'
 import { GOLD_FAILED, fetchGoldPrice } from './gold.js'
@@ -61,6 +61,12 @@ app.post('/api/funds/refresh', async (_req, res) => {
 async function refreshGoldPrice() {
   const price = await fetchGoldPrice()
   await saveGoldPrice(price)
+  // the history table is optional until the migration runs; keep the current price either way
+  try {
+    await saveGoldHistory(price)
+  } catch (error) {
+    console.error('rekod harga emas gagal:', error.message)
+  }
   return price
 }
 

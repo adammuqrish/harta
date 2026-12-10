@@ -67,6 +67,11 @@ export interface Pot {
   order: number
 }
 
+export interface GoldPrice {
+  date: string
+  pricePerGram: number
+}
+
 export interface Settings {
   goldPerGram: number | null
   goldFetchedAt: string | null
@@ -86,6 +91,7 @@ export interface HartaData {
   bills: Bill[]
   billPayments: BillPayment[]
   pots: Pot[]
+  goldPrices: GoldPrice[]
 }
 
 export const EMPTY_DATA: HartaData = {
@@ -105,4 +111,5 @@ export const EMPTY_DATA: HartaData = {
   bills: [],
   billPayments: [],
   pots: [],
+  goldPrices: [],
 }

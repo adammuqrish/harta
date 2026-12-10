@@ -53,7 +53,7 @@ App ni ada dua bahagian yang berasingan sepenuhnya:
 ## Halaman Rancang
 Tiga kalkulator, semuanya guna nombor yang sama:
 
-- **Zakat** — nisab 85 gram kali harga emas, harta yang ditanda zakat tolak hutang yang ditanda zakat, kadar 2.5%. Status haul dikira dari tarikh mula yang awak set. Setiap bulan dibandingkan dengan harga emas hari ini, jadi ia anggaran.
+- **Zakat** — nisab 85 gram kali harga emas, harta yang ditanda zakat tolak hutang yang ditanda zakat, kadar 2.5%. Status haul dikira dari tarikh mula yang awak set. Setiap bulan dibandingkan dengan harga emas simpanan pada akhir bulan itu. Kalau belum ada harga simpanan, ia guna harga hari ini, jadi ia anggaran.
 - **Berapa lama duit tahan** — duit boleh cair dibahagi belanja bulanan. Ada juga nombor bebas kewangan (25 kali belanja setahun).
 - **Matlamat** — sasaran, kemajuan, dan unjuran bulan sampai ikut purata pertumbuhan 6 bulan terakhir.
 
@@ -69,6 +69,7 @@ Tiga kalkulator, semuanya guna nombor yang sama:
 | `bills`, `bill_payments` | Bil tetap dan tanda sudah bayar setiap bulan |
 | `settings` | Satu baris: harga emas, belanja bulanan, tarikh haul, eksport terakhir, `rev` |
 | `fund_prices` | NAV terkini dua dana, diambil dari laman pengurus dana |
+| `gold_prices` | Satu baris sehari: harga emas RM per gram, untuk semakan haul zakat |
 
 Tanya soalan sendiri bila-bila:
 
@@ -126,6 +127,24 @@ C:\xampp\mysql\bin\mysql.exe -u root -p harta < server/migration-add-withdrawal.
 
 Pemasangan baharu tak perlu: `server/schema.sql` dah ada lajur `withdrawal`.
 
+### Jadual `gold_prices`
+
+Harga emas kini disimpan satu baris sehari. API menulisnya setiap kali ambil harga (sekali setiap 6 jam dan bila butang **Ambil harga** ditekan). Kalau jadual itu tiada, pengambilan harga tetap jalan, cuma sejarah tidak disimpan. Pemasangan baharu tak perlu buat apa-apa: `server/schema.sql` dah ada jadual itu.
+
+Untuk pangkalan data sedia ada, jalankan arahan ini sendiri sekali sahaja:
+
+```bash
+mysql -u root -p harta < server/migration-add-gold-prices.sql
+```
+
+Atau dengan klien XAMPP:
+
+```bash
+C:\xampp\mysql\bin\mysql.exe -u root -p harta < server\migration-add-gold-prices.sql
+```
+
+Selepas itu, harga lama belum wujud. Bulan yang tiada harga simpanan masih guna harga hari ini sampai ada harga tersimpan.
+
 ### Rekod migrasi
 
 Setiap perubahan skema direkod di sini. Bila ada migrasi baharu, tambah satu baris.
@@ -163,7 +182,7 @@ Yang masih tulisan sendiri: gaya CSS dan logik wang dalam `src/lib/`. Logik wang
 
 ## Harga emas
 
-API mengambil harga dari `api.gold-api.com` (USD per auns) dan `open.er-api.com` (kadar MYR) setiap 6 jam, kemudian menyimpannya dalam database sebagai RM per gram. Kalau pengambilan gagal, harga terakhir kekal. Butang **Ambil harga** dalam Tetapan memaksa ambil semula. Tanpa internet, app guna harga terakhir yang tersimpan dalam database.
+API mengambil harga dari `api.gold-api.com` (USD per auns) dan `open.er-api.com` (kadar MYR) setiap 6 jam, kemudian menyimpannya dalam database sebagai RM per gram. Satu baris juga disimpan dalam `gold_prices` setiap hari untuk semakan haul. Kalau pengambilan gagal, harga terakhir kekal. Butang **Ambil harga** dalam Tetapan memaksa ambil semula. Tanpa internet, app guna harga terakhir yang tersimpan dalam database.
 
 ## Harga dana
 
