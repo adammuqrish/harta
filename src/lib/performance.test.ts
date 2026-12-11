@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_DATA } from '../data/types'
 import type { Account, Balance } from '../data/types'
-import { annualPerformance, defaultPerformance, isAnnualAccount, isPerformanceAccount, performanceForMonth, reviewPerformance } from './performance'
+import { allTimePerformance, annualPerformance, defaultPerformance, isAnnualAccount, isPerformanceAccount, performanceForMonth, reviewPerformance } from './performance'
 
 const kwsp: Account = { id: 'k', name: 'KWSP', category: 'retirement', liquid: false, zakat: true, archivedAt: null }
 const bank: Account = { id: 'b', name: 'BIMB', category: 'cash', liquid: true, zakat: true, archivedAt: null }
@@ -191,6 +191,95 @@ describe('reviewPerformance', () => {
     expect(out.totals.previous).toBe(out.rows.reduce((sum, row) => sum + row.previous, 0))
     expect(out.totals.percent).toBeCloseTo(out.totals.gain / out.totals.previous)
     expect(out.rows[2].hasBalance).toBe(false)
+  })
+})
+
+describe('allTimePerformance', () => {
+  it('excludes the first month flows and uses that first balance as the denominator', () => {
+    const out = allTimePerformance(
+      data([stash], [
+        { accountId: 's', month: '2026-09', amount: 1000, contribution: 1000 },
+        { accountId: 's', month: '2026-10', amount: 1250, contribution: 200 },
+        { accountId: 's', month: '2026-11', amount: 1400, contribution: 100 },
+      ]),
+      '2026-11',
+    )
+    expect(out.rows[0].previous).toBe(1000)
+    expect(out.rows[0].contribution).toBe(300)
+    expect(out.rows[0].withdrawal).toBe(0)
+    expect(out.rows[0].gain).toBe(100)
+    expect(out.rows[0].percent).toBeCloseTo(0.1)
+    expect(out.totals.percent).toBeCloseTo(0.1)
+  })
+
+  it('adds later withdrawals back into the gain', () => {
+    const out = allTimePerformance(
+      data([stash], [
+        { accountId: 's', month: '2026-09', amount: 1000, withdrawal: 900 },
+        { accountId: 's', month: '2026-10', amount: 700, withdrawal: 400 },
+        { accountId: 's', month: '2026-11', amount: 900, contribution: 100, withdrawal: 200 },
+      ]),
+      '2026-11',
+    )
+    expect(out.rows[0].withdrawal).toBe(600)
+    expect(out.rows[0].contribution).toBe(100)
+    expect(out.rows[0].gain).toBe(400)
+    expect(out.rows[0].percent).toBeCloseTo(0.4)
+  })
+
+  it('gives zero gain for an account with a single balance row', () => {
+    const current = allTimePerformance(
+      data([stash], [{ accountId: 's', month: '2026-11', amount: 1000 }]),
+      '2026-11',
+    )
+    expect(current.rows).toHaveLength(1)
+    expect(current.rows[0].gain).toBe(0)
+    expect(current.rows[0].percent).toBeCloseTo(0)
+
+    const carried = allTimePerformance(
+      data([stash], [{ accountId: 's', month: '2026-09', amount: 1000 }]),
+      '2026-11',
+    )
+    expect(carried.rows[0].gain).toBe(0)
+  })
+
+  it('uses a null percent when the first balance is zero and excludes non-performance accounts', () => {
+    const out = allTimePerformance(
+      data([stash, old, shopee, tng, loan], [
+        { accountId: 's', month: '2026-10', amount: 0 },
+        { accountId: 's', month: '2026-11', amount: 100 },
+        { accountId: 'old', month: '2026-11', amount: 500 },
+        { accountId: 'shopee', month: '2026-11', amount: 500 },
+        { accountId: 'tng', month: '2026-11', amount: 500 },
+        { accountId: 'loan', month: '2026-11', amount: 500 },
+      ]),
+      '2026-11',
+    )
+    expect(out.rows.map((row) => row.accountId)).toEqual(['s'])
+    expect(out.rows[0].gain).toBe(100)
+    expect(out.rows[0].percent).toBeNull()
+    expect(out.totals.percent).toBeNull()
+  })
+
+  it('drops archived accounts and sums totals with the total first balance', () => {
+    const archived: Account = { ...stash, id: 'arch', name: 'Archived', archivedAt: '2026-11' }
+    const empty: Account = { ...stash, id: 'empty', name: 'Empty' }
+    const out = allTimePerformance(
+      data([stash, versa, archived, empty], [
+        { accountId: 's', month: '2026-09', amount: 1000 },
+        { accountId: 's', month: '2026-11', amount: 1100 },
+        { accountId: 'v', month: '2026-09', amount: 3000 },
+        { accountId: 'v', month: '2026-11', amount: 2800 },
+        { accountId: 'arch', month: '2026-09', amount: 500 },
+      ]),
+      '2026-11',
+    )
+    expect(out.rows.map((row) => row.accountId)).toEqual(['s', 'v'])
+    expect(out.totals.gain).toBe(-100)
+    expect(out.totals.previous).toBe(4000)
+    expect(out.totals.percent).toBeCloseTo(-0.025)
+    expect(out.totals.contributions).toBe(0)
+    expect(out.totals.withdrawals).toBe(0)
   })
 })
 

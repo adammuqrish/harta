@@ -38,6 +38,8 @@ describe('Dashboard profit percentages', () => {
     expect(card?.textContent).toContain('ROI 5.0% · Untung RM 50.00')
 
     const review = screen.getByText('Semakan untung').closest('.ui-card') as HTMLElement
+    expect(review.textContent).toContain('Semua masa')
+    expect(review.textContent).toContain('Kumulatif sejak baki pertama direkodkan')
     const rows = within(review).getAllByRole('listitem')
     expect(rows).toHaveLength(2)
     expect(rows[0].textContent).toContain('Untung RM 50.00 (5.0%)')

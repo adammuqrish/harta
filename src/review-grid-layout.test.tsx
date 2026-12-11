@@ -33,6 +33,7 @@ describe('review card layout', () => {
     )
 
     const review = screen.getByText('Semakan untung').closest('.ui-card') as HTMLElement
+    expect(within(review).getByText('Semua masa')).toBeTruthy()
     const header = within(review).getByText('Akaun').parentElement as HTMLElement
     for (const label of ['Akaun', 'Baki', 'Masuk', 'Keluar', 'Untung']) {
       expect(within(header).getByText(label)).toBeTruthy()

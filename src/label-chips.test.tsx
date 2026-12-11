@@ -34,7 +34,7 @@ describe('label chips', () => {
     })
     render(<MemoryRouter><Dashboard /></MemoryRouter>)
 
-    expectChip('Bulanan')
+    expectChip('Semua masa')
     expectChip('Dividen tahunan')
     expectChip('Keluar')
   })

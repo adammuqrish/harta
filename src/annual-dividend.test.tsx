@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 describe('annual dividend review', () => {
-  it('shows two sections and keeps annual accounts out of the monthly total', () => {
+  it('shows two sections and keeps annual accounts out of the all-time total', () => {
     useHarta.setState({
       data: {
         ...EMPTY_DATA,
@@ -41,10 +41,10 @@ describe('annual dividend review', () => {
       </MemoryRouter>,
     )
 
-    const monthly = screen.getByRole('heading', { name: 'Bulanan' }).closest('section') as HTMLElement
+    const allTime = screen.getByRole('heading', { name: 'Semua masa' }).closest('section') as HTMLElement
     const annual = screen.getByRole('heading', { name: 'Dividen tahunan' }).closest('section') as HTMLElement
-    expect(within(monthly).getByText('RIA ASNB')).toBeTruthy()
-    expect(within(monthly).getByText('Versa Cash-i')).toBeTruthy()
+    expect(within(allTime).getByText('RIA ASNB')).toBeTruthy()
+    expect(within(allTime).getByText('Versa Cash-i')).toBeTruthy()
     expect(within(annual).getByText('ASB')).toBeTruthy()
     expect(within(annual).getByText('KWSP Syariah')).toBeTruthy()
     expect(annual.textContent).toContain('Masuk tahun ini')

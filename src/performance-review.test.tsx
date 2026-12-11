@@ -39,7 +39,7 @@ afterEach(() => {
 })
 
 describe('Semakan untung card', () => {
-  it('lists investment and savings accounts, marks StashAway missing and excludes spending wallets', () => {
+  it('lists all-time investment and savings accounts, excludes spending wallets and accounts with no balance', () => {
     useHarta.setState({ data })
 
     render(
@@ -51,12 +51,16 @@ describe('Semakan untung card', () => {
     const card = screen.getByText('Semakan untung').closest('.ui-card') as HTMLElement | null
     expect(card).not.toBeNull()
     const rows = within(card!).getAllByRole('listitem')
-    expect(rows).toHaveLength(5)
+    expect(rows).toHaveLength(4)
 
     const names = rows.map((row) => within(row).getAllByText(/./)[0].textContent)
-    expect(names).toEqual(['RIA ASNB', 'Versa Cash-i', 'StashAway', 'ASB', 'KWSP Syariah'])
+    expect(names).toEqual(['RIA ASNB', 'Versa Cash-i', 'ASB', 'KWSP Syariah'])
     expect(card!.textContent).not.toContain('ShopeePay')
     expect(card!.textContent).not.toContain('TNG GO+')
+    expect(card!.textContent).not.toContain('StashAway')
+    expect(card!.textContent).toContain('Semua masa')
+    expect(card!.textContent).toContain('Kumulatif sejak baki pertama direkodkan')
+    expect(card!.textContent).not.toContain('Bulanan')
 
     const ria = rows[0]
     expect(ria.textContent).toContain('RM 790.00')
@@ -64,10 +68,9 @@ describe('Semakan untung card', () => {
     const riaGain = within(ria).getByText('−RM 125.00 (−15.6%)')
     expect(riaGain.className).toContain('text-[var(--danger)]')
 
-    const stash = rows[2]
-    expect(stash.textContent).toContain('Belum ada baki')
-    expect(stash.textContent).toContain('RM 0.00')
-    expect(stash.textContent).toContain('(-)')
+    const versa = rows[1]
+    expect(versa.textContent).toContain('RM 11,500.00')
+    expect(within(versa).getByText('−RM 500.00 (−4.2%)')).toBeTruthy()
 
     const note = screen.getByText('Nilai Pelaburan').closest('.ui-card')
     expect(note?.textContent).toContain('ROI −4.9% · Untung −RM 625.00')
