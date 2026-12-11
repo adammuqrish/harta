@@ -62,6 +62,26 @@ describe('label chips', () => {
     expectChip('Belanja bulan ini')
   })
 
+  it('Money: keeps a saved transfer chip and its destination', () => {
+    const month = monthOf(new Date())
+    useHarta.setState({
+      data: {
+        ...EMPTY_DATA,
+        accounts: [
+          { id: 'a', name: 'Akaun A', category: 'cash', liquid: true, zakat: true, archivedAt: null },
+          { id: 'b', name: 'Akaun B', category: 'cash', liquid: true, zakat: true, archivedAt: null },
+        ],
+        transactions: [
+          { id: 't1', date: `${month}-05`, kind: 'transfer', amount: 50, accountId: 'a', toAccountId: 'b', category: null, note: 'Pindah modal', relief: null },
+        ],
+      },
+    })
+    render(<MemoryRouter><Money /></MemoryRouter>)
+
+    expectChip('Pindah')
+    expect(screen.getByText(/Akaun A → Akaun B/)).toBeTruthy()
+  })
+
   it('Plan: profit label is a chip', () => {
     useHarta.setState({
       data: {

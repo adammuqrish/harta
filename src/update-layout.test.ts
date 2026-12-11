@@ -34,6 +34,9 @@ vi.mock('./data/store', async () => {
             bucket: 'spending',
             archivedAt: null,
           },
+          { id: 'account-3', name: 'Versa', category: 'cash', liquid: true, zakat: true, bucket: 'saving', archivedAt: null },
+          { id: 'account-4', name: 'StashAway', category: 'fund', liquid: false, zakat: true, bucket: 'investment', archivedAt: null },
+          { id: 'account-5', name: 'Bank Islam', category: 'cash', liquid: true, zakat: true, bucket: 'saving', archivedAt: null },
         ],
         balances: [
           { accountId: 'account-1', month, amount: 1000, contribution: 100 },
@@ -54,5 +57,14 @@ describe('update layout', () => {
     expect(html).toContain('lg:columns-2')
     expect((html.match(/id="contribution-account-1"/g) || []).length).toBe(1)
     expect(html).not.toContain('id="contribution-account-2"')
+  })
+
+  it('orders investment before saving before the rest', () => {
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
+
+    expect(html.indexOf('ASB')).toBeLessThan(html.indexOf('StashAway'))
+    expect(html.indexOf('StashAway')).toBeLessThan(html.indexOf('Versa'))
+    expect(html.indexOf('Versa')).toBeLessThan(html.indexOf('Bank Islam'))
+    expect(html.indexOf('Bank Islam')).toBeLessThan(html.indexOf('Maybank'))
   })
 })
