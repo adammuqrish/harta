@@ -156,6 +156,47 @@ export function reviewPerformance(data: HartaData, month: string): ReviewSummary
   return { rows, totals: sumReviewRows(rows) }
 }
 
+export function allTimePerformance(data: HartaData, month: string): ReviewSummary {
+  const rows: ReviewRow[] = []
+  for (const account of data.accounts) {
+    if (account.category === 'debt' || account.bucket === 'spending') continue
+    if (isAnnualAccount(account)) continue
+    if (account.bucket !== 'investment' && !isPerformanceAccount(account)) continue
+    if (account.archivedAt !== null && month >= account.archivedAt) continue
+    const balances = data.balances.filter(
+      (balance) => balance.accountId === account.id && balance.month <= month,
+    )
+    if (balances.length === 0) continue
+    let first = balances[0]
+    for (const balance of balances) {
+      if (balance.month < first.month) first = balance
+    }
+    let contribution = 0
+    let withdrawal = 0
+    // the first row's closing balance already includes that month's flows
+    for (const balance of balances) {
+      if (balance.month <= first.month) continue
+      contribution += balance.contribution ?? 0
+      withdrawal += balance.withdrawal ?? 0
+    }
+    const firstBalance = first.amount
+    const latest = accountValue(data, account, month)
+    const gain = latest - firstBalance - contribution + withdrawal
+    rows.push({
+      accountId: account.id,
+      name: account.name,
+      balance: latest,
+      previous: firstBalance,
+      contribution,
+      withdrawal,
+      gain,
+      percent: firstBalance > 0 ? gain / firstBalance : null,
+      hasBalance: true,
+    })
+  }
+  return { rows, totals: sumReviewRows(rows) }
+}
+
 export function annualPerformance(data: HartaData, month: string): AnnualSummary {
   const year = month.slice(0, 4)
   const january = `${year}-01`

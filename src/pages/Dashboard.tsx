@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { ArrowDownRight, Coins, Plus, Search, ShieldCheck, TrendingUp } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { dashboardKpis } from '../lib/dashboard-kpis'
-import { annualPerformance, reviewPerformance, type ReviewRow } from '../lib/performance'
+import { allTimePerformance, annualPerformance, reviewPerformance, type ReviewRow } from '../lib/performance'
 import { carriedBudgets, spentByCategory } from '../lib/budget'
 import { accountValue, firstMonth, lastUpdated } from '../lib/networth'
 import { scopeAccounts, scopeValue } from '../lib/chart-series'
@@ -71,6 +71,7 @@ export default function Dashboard() {
 
   const kpis = dashboardKpis(data, month)
   const review = reviewPerformance(data, month)
+  const allTime = allTimePerformance(data, month)
   const annualReview = annualPerformance(data, month)
   const previousDecember = `${Number(month.slice(0, 4)) - 1}-12`
   const investmentNote = `ROI ${formatPercent(review.totals.percent)} · Untung ${formatRM(review.totals.gain)}`
@@ -238,8 +239,9 @@ export default function Dashboard() {
         <h2 className="mb-3 text-sm font-semibold">Semakan untung</h2>
         <div className="min-w-0 space-y-3">
           <section className="min-w-0">
-            <h3 className="text-xs font-semibold text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Bulanan</Badge></h3>
-            <ReviewTable rows={review.rows} totals={review.totals} />
+            <h3 className="text-xs font-semibold text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Semua masa</Badge></h3>
+            <p className="mt-1 text-xs text-[var(--muted)]">Kumulatif sejak baki pertama direkodkan</p>
+            <ReviewTable rows={allTime.rows} totals={allTime.totals} />
           </section>
           <section className="min-w-0 border-t border-[var(--line)] pt-3">
             <h3 className="text-xs font-semibold text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Dividen tahunan</Badge></h3>
