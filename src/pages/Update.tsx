@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Save } from 'lucide-react'
 import { useHarta } from '../data/store'
+import type { Account } from '../data/types'
 import { accountValue } from '../lib/networth'
 import { formatMonth, monthOf, prevMonth } from '../lib/months'
 import { formatRM } from '../lib/money'
@@ -10,6 +11,12 @@ import { balanceUpdatesToSave } from '../lib/update-plan'
 import { suggestedWithdrawal, suggestedContribution, duplicateWarning, withdrawalBreakdown } from '../lib/withdrawal-suggestion'
 import { Button, MonthStep, PageTitle, Card, Section } from '../components/ui'
 import { Input } from '../components/form-controls'
+
+function bucketRank(account: Account): number {
+  if (account.bucket === 'investment') return 0
+  if (account.bucket === 'saving') return 1
+  return 2
+}
 
 export default function Update() {
   const { data, dispatch } = useHarta()
@@ -23,7 +30,10 @@ export default function Update() {
   const [withdrawals, setWithdrawals] = useState<Record<string, string>>({})
   const [saved, setSaved] = useState<string | null>(null)
 
-  const active = useMemo(() => data.accounts.filter((a) => a.archivedAt === null), [data.accounts])
+  const active = useMemo(
+    () => data.accounts.filter((a) => a.archivedAt === null).sort((a, b) => bucketRank(a) - bucketRank(b)),
+    [data.accounts],
+  )
   const updates = balanceUpdatesToSave(data, month, active, edits, contributions, withdrawals)
   
   // Prefill suggested withdrawal for spending performance accounts only when
@@ -120,7 +130,7 @@ export default function Update() {
   if (active.length === 0) {
     return (
       <>
-        <PageTitle title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
+        <PageTitle title="Kemas kini baki" note="Isi baki akhir bulan. Akaun Pelaburan dan Simpanan diutamakan." />
         <div className="flex flex-col items-center gap-2 p-6">
           <span className="text-base text-[var(--muted)]">Tiada akaun lagi.</span>
           <Link to="/accounts">Tambah akaun</Link>
@@ -131,7 +141,7 @@ export default function Update() {
 
   return (
     <>
-      <PageTitle title="Kemas kini baki" note="Taip baki baru untuk akaun yang berubah." />
+      <PageTitle title="Kemas kini baki" note="Isi baki akhir bulan. Akaun Pelaburan dan Simpanan diutamakan." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <label className="inline-flex w-full items-center gap-2 text-sm text-[var(--text)]">Bulan
           <Input type="month" aria-label="Bulan" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[220px] max-w-full" />
