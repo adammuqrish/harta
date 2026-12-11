@@ -161,7 +161,7 @@ export function allTimePerformance(data: HartaData, month: string): ReviewSummar
   for (const account of data.accounts) {
     if (account.category === 'debt' || account.bucket === 'spending') continue
     if (isAnnualAccount(account)) continue
-    if (account.bucket !== 'investment' && !isPerformanceAccount(account)) continue
+    if (!(account.bucket === 'investment' || (account.bucket === 'saving' && isPerformanceAccount(account)))) continue
     if (account.archivedAt !== null && month >= account.archivedAt) continue
     const balances = data.balances.filter(
       (balance) => balance.accountId === account.id && balance.month <= month,

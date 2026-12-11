@@ -11,6 +11,7 @@ const versa: Account = { id: 'v', name: 'Versa Cash-i', category: 'cash', liquid
 const shopee: Account = { id: 'shopee', name: 'ShopeePay Money+', category: 'cash', liquid: true, zakat: false, bucket: 'spending', performance: true, archivedAt: null }
 const tng: Account = { id: 'tng', name: 'TNG GO+', category: 'cash', liquid: true, zakat: false, bucket: 'spending', performance: true, archivedAt: null }
 const loan: Account = { id: 'loan', name: 'Loan', category: 'debt', liquid: false, zakat: false, bucket: 'investment', archivedAt: null }
+const ptptn: Account = { id: 'p', name: 'PTPTN Simpanan', category: 'fund', liquid: false, zakat: true, archivedAt: null }
 
 function data(accounts: Account[], balances: Balance[]) {
   return { ...EMPTY_DATA, accounts, balances }
@@ -243,12 +244,12 @@ describe('allTimePerformance', () => {
     expect(carried.rows[0].gain).toBe(0)
   })
 
-  it('uses a null percent when the first balance is zero and excludes non-performance accounts', () => {
+  it('uses a null percent when the first balance is zero and excludes funds without a bucket', () => {
     const out = allTimePerformance(
-      data([stash, old, shopee, tng, loan], [
+      data([stash, ptptn, shopee, tng, loan], [
         { accountId: 's', month: '2026-10', amount: 0 },
         { accountId: 's', month: '2026-11', amount: 100 },
-        { accountId: 'old', month: '2026-11', amount: 500 },
+        { accountId: 'p', month: '2026-11', amount: 500 },
         { accountId: 'shopee', month: '2026-11', amount: 500 },
         { accountId: 'tng', month: '2026-11', amount: 500 },
         { accountId: 'loan', month: '2026-11', amount: 500 },
@@ -259,6 +260,21 @@ describe('allTimePerformance', () => {
     expect(out.rows[0].gain).toBe(100)
     expect(out.rows[0].percent).toBeNull()
     expect(out.totals.percent).toBeNull()
+  })
+
+  it('includes a saving performance account but drops a fund with no bucket', () => {
+    const out = allTimePerformance(
+      data([stash, versa, ptptn], [
+        { accountId: 's', month: '2026-10', amount: 1000 },
+        { accountId: 's', month: '2026-11', amount: 1100 },
+        { accountId: 'v', month: '2026-10', amount: 500 },
+        { accountId: 'v', month: '2026-11', amount: 600, contribution: 100 },
+        { accountId: 'p', month: '2026-10', amount: 2000 },
+        { accountId: 'p', month: '2026-11', amount: 2100 },
+      ]),
+      '2026-11',
+    )
+    expect(out.rows.map((row) => row.name)).toEqual(['StashAway', 'Versa Cash-i'])
   })
 
   it('drops archived accounts and sums totals with the total first balance', () => {
