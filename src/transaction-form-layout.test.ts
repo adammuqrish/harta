@@ -23,10 +23,10 @@ describe('transaction form layout', () => {
     expect(triggerRule).toContain('width: 100%')
   })
 
-  it('spans Nota and Ke akaun across two columns', () => {
+  it('spans Nota across two columns', () => {
     const money = src('./pages/Money.tsx')
 
-    expect((money.match(/md:col-span-2/g) ?? []).length).toBeGreaterThanOrEqual(2)
+    expect((money.match(/md:col-span-2/g) ?? []).length).toBe(1)
   })
 
   it('moves Simpan into a right-aligned footer row', () => {

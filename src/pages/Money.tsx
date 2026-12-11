@@ -27,7 +27,6 @@ export default function Money() {
   const [kind, setKind] = useState<TransactionKind>('expense')
   const [amount, setAmount] = useState('')
   const [accountId, setAccountId] = useState('')
-  const [toAccountId, setToAccountId] = useState('')
   const [category, setCategory] = useState('makan')
   const [note, setNote] = useState('')
   const [date, setDate] = useState(dateOf(new Date()))
@@ -54,7 +53,6 @@ export default function Money() {
   function saveTransaction() {
     const value = parseAmount(amount)
     if (value === null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return
-    if (kind === 'transfer' && (toAccountId === '' || toAccountId === accountId)) return
 
     const transaction: Transaction = {
       id: crypto.randomUUID(),
@@ -62,7 +60,7 @@ export default function Money() {
       kind,
       amount: value,
       accountId: accountId === '' ? null : accountId,
-      toAccountId: kind === 'transfer' ? toAccountId : null,
+      toAccountId: null,
       category: kind === 'expense' ? category : null,
       note: note.trim(),
       relief: kind === 'expense' && relief !== 'none' ? relief : null,
@@ -76,8 +74,7 @@ export default function Money() {
 
   const canSave =
     parseAmount(amount) !== null &&
-    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-    (kind !== 'transfer' || (toAccountId !== '' && toAccountId !== accountId))
+    /^\d{4}-\d{2}-\d{2}$/.test(date)
 
   return (
     <>
@@ -135,7 +132,6 @@ export default function Money() {
                 <Select.Content>
                   <Select.Item value="expense">Keluar (belanja)</Select.Item>
                   <Select.Item value="income">Masuk (duit diterima)</Select.Item>
-                  <Select.Item value="transfer">Pindah antara akaun</Select.Item>
                 </Select.Content>
               </Select.Root>
             </label>
@@ -154,19 +150,6 @@ export default function Money() {
                 </Select.Content>
               </Select.Root>
             </label>
-            {kind === 'transfer' && (
-              <label className="text-sm text-[var(--text)] md:col-span-2">
-                Ke akaun
-                <Select.Root value={toAccountId} onValueChange={setToAccountId}>
-                  <Select.Trigger className="mt-2 w-full" placeholder="Pilih akaun" />
-                  <Select.Content>
-                    {spendable.filter((a) => a.id !== accountId).map((a) => (
-                      <Select.Item key={a.id} value={a.id}>{a.name}</Select.Item>
-                    ))}
-                  </Select.Content>
-                </Select.Root>
-              </label>
-            )}
             <label className="text-sm text-[var(--text)]">
               Jumlah (RM)
               <Input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="mt-2 w-full" />
