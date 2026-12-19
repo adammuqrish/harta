@@ -165,21 +165,50 @@ describe('rendered UI audit fixes', () => {
     expect(transactions).toHaveLength(1)
     expect(transactions[0].id).toBe('t-edit')
     expect(transactions[0].amount).toBe(25)
+    expect(transactions[0].note).toBe('Nasi')
+    expect(transactions[0].category).toBe('makan')
+    expect(transactions[0].date).toBe(date)
+    expect(transactions[0].accountId).toBeNull()
+    expect(transactions[0].relief).toBeNull()
   })
 
-  it('does not offer editing for bill transactions', () => {
+  it('starts a new record after cancelling an edit', async () => {
+    const date = dateOf(new Date())
+    useHarta.setState({
+      data: {
+        ...EMPTY_DATA,
+        transactions: [
+          { id: 't-edit', date, kind: 'expense', amount: 12.5, accountId: null, toAccountId: null, category: 'makan', note: 'Nasi', relief: null },
+        ],
+      },
+    })
+    const user = userEvent.setup()
+    renderPage(<Money />)
+
+    await user.click(screen.getByRole('button', { name: 'Ubah Nasi' }))
+    expect(screen.getByText('Ubah rekod')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Tutup' }))
+    await user.click(screen.getByRole('button', { name: 'Tambah' }))
+
+    expect(screen.getByText('Rekod baru')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Simpan' })).toBeTruthy()
+    expect((screen.getByLabelText('Jumlah (RM)') as HTMLInputElement).value).toBe('')
+  })
+
+  it('does not offer editing for bill or transfer transactions', () => {
     const month = monthOf(new Date())
     useHarta.setState({
       data: {
         ...EMPTY_DATA,
         transactions: [
           { id: `bill-b1-${month}`, date: `${month}-05`, kind: 'expense', amount: 120, accountId: null, toAccountId: null, category: 'bil', note: 'Internet', relief: null },
+          { id: 't-transfer', date: `${month}-06`, kind: 'transfer', amount: 50, accountId: null, toAccountId: null, category: null, note: 'Pindah', relief: null },
         ],
       },
     })
     renderPage(<Money />)
 
-    expect(screen.getByText('Internet')).toBeTruthy()
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(2)
     expect(screen.queryByRole('button', { name: /^Ubah/ })).toBeNull()
   })
 
