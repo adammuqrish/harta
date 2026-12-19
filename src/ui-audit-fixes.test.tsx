@@ -1,7 +1,7 @@
 ﻿// @vitest-environment jsdom
 import { StrictMode, type ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
@@ -15,6 +15,7 @@ import Plan from './pages/Plan'
 import Products from './pages/Products'
 import Update from './pages/Update'
 import { EMPTY_DATA } from './data/types'
+import { dateOf, monthOf } from './lib/months'
 import { useHarta } from './data/store'
 
 afterEach(() => {
@@ -134,6 +135,52 @@ describe('rendered UI audit fixes', () => {
     renderPage(<Money />)
 
     expect(screen.getByLabelText('Bulan')).toBeTruthy()
+  })
+
+  it('edits an existing Money record without adding a duplicate row', async () => {
+    const date = dateOf(new Date())
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ rev: 1 }) })))
+    useHarta.setState({
+      data: {
+        ...EMPTY_DATA,
+        transactions: [
+          { id: 't-edit', date, kind: 'expense', amount: 12.5, accountId: null, toAccountId: null, category: 'makan', note: 'Nasi', relief: null },
+        ],
+      },
+    })
+    const user = userEvent.setup()
+    renderPage(<Money />)
+
+    await user.click(screen.getByRole('button', { name: 'Ubah Nasi' }))
+    const amount = screen.getByLabelText('Jumlah (RM)') as HTMLInputElement
+    expect(amount.value).toBe('12.5')
+    await user.clear(amount)
+    await user.type(amount, '25')
+    await user.click(screen.getByRole('button', { name: 'Simpan perubahan' }))
+
+    const rows = document.querySelectorAll('tbody tr')
+    expect(rows).toHaveLength(1)
+    expect(within(rows[0] as HTMLElement).getByText('−RM 25.00')).toBeTruthy()
+    const transactions = useHarta.getState().data.transactions
+    expect(transactions).toHaveLength(1)
+    expect(transactions[0].id).toBe('t-edit')
+    expect(transactions[0].amount).toBe(25)
+  })
+
+  it('does not offer editing for bill transactions', () => {
+    const month = monthOf(new Date())
+    useHarta.setState({
+      data: {
+        ...EMPTY_DATA,
+        transactions: [
+          { id: `bill-b1-${month}`, date: `${month}-05`, kind: 'expense', amount: 120, accountId: null, toAccountId: null, category: 'bil', note: 'Internet', relief: null },
+        ],
+      },
+    })
+    renderPage(<Money />)
+
+    expect(screen.getByText('Internet')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Ubah/ })).toBeNull()
   })
 
   it('disables adding a bill until its name, amount, and day are valid', async () => {

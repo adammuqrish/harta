@@ -10,6 +10,7 @@ export type Action =
   | { type: 'addGoal'; goal: Goal }
   | { type: 'removeGoal'; id: string }
   | { type: 'addTransaction'; transaction: Transaction }
+  | { type: 'updateTransaction'; transaction: Transaction }
   | { type: 'removeTransaction'; id: string }
   | { type: 'setBudget'; month: string; category: string; amount: number }
   | { type: 'clearBudget'; month: string; category: string }
@@ -69,6 +70,13 @@ export function reduceHarta(data: HartaData, action: Action): HartaData {
       return { ...data, goals: data.goals.filter((g) => g.id !== action.id) }
     case 'addTransaction':
       return { ...data, transactions: [...data.transactions, action.transaction] }
+    case 'updateTransaction':
+      return {
+        ...data,
+        transactions: data.transactions.map((t) =>
+          t.id === action.transaction.id ? action.transaction : t,
+        ),
+      }
     case 'removeTransaction':
       return { ...data, transactions: data.transactions.filter((t) => t.id !== action.id) }
     case 'setBudget': {

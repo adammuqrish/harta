@@ -99,6 +99,15 @@ describe('reduceHarta', () => {
     expect(reduceHarta(added, { type: 'removeTransaction', id: 't1' }).transactions).toHaveLength(0)
   })
 
+  it('updateTransaction replaces the row with the same id and ignores unknown ids', () => {
+    const start = { ...EMPTY_DATA, transactions: [expense] }
+    const updated = { ...expense, amount: 20, note: 'Nasi kerabu' }
+    expect(reduceHarta(start, { type: 'updateTransaction', transaction: updated }).transactions).toEqual([updated])
+    expect(
+      reduceHarta(start, { type: 'updateTransaction', transaction: { ...updated, id: 'nope' } }).transactions,
+    ).toEqual([expense])
+  })
+
   it('setBudget replaces the amount for the same month and category', () => {
     const start = { ...EMPTY_DATA, budgets: [{ month: '2026-11', category: 'makan', amount: 300 }] }
     const out = reduceHarta(start, { type: 'setBudget', month: '2026-11', category: 'makan', amount: 500 })

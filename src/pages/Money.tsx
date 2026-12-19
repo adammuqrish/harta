@@ -31,6 +31,7 @@ export default function Money() {
   const [note, setNote] = useState('')
   const [date, setDate] = useState(dateOf(new Date()))
   const [relief, setRelief] = useState('none')
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const spendable = data.accounts.filter((a) => a.archivedAt === null)
   const nameOf = (id: string | null) =>
@@ -50,12 +51,40 @@ export default function Money() {
     setMonth(next)
   }
 
+  function resetForm() {
+    setKind('expense')
+    setAccountId('')
+    setAmount('')
+    setCategory('makan')
+    setNote('')
+    setDate(dateOf(new Date()))
+    setRelief('none')
+    setEditingId(null)
+  }
+
+  function closeForm() {
+    resetForm()
+    setOpen(false)
+  }
+
+  function editTransaction(transaction: Transaction) {
+    setKind(transaction.kind)
+    setAccountId(transaction.accountId ?? '')
+    setAmount(String(transaction.amount))
+    setDate(transaction.date)
+    setCategory(transaction.category ?? 'makan')
+    setNote(transaction.note)
+    setRelief(transaction.relief ?? 'none')
+    setEditingId(transaction.id)
+    setOpen(true)
+  }
+
   function saveTransaction() {
     const value = parseAmount(amount)
     if (value === null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return
 
     const transaction: Transaction = {
-      id: crypto.randomUUID(),
+      id: editingId ?? crypto.randomUUID(),
       date,
       kind,
       amount: value,
@@ -65,11 +94,8 @@ export default function Money() {
       note: note.trim(),
       relief: kind === 'expense' && relief !== 'none' ? relief : null,
     }
-    dispatch({ type: 'addTransaction', transaction })
-    setAmount('')
-    setNote('')
-    setRelief('none')
-    setOpen(false)
+    dispatch({ type: editingId === null ? 'addTransaction' : 'updateTransaction', transaction })
+    closeForm()
   }
 
   const canSave =
@@ -113,7 +139,7 @@ export default function Money() {
           <Link to="/bajet" className="ui-button ui-button-secondary">
             Bajet &amp; bil
           </Link>
-          <Button size="md" onClick={() => setOpen(!open)}>
+          <Button size="md" onClick={() => (open ? closeForm() : setOpen(true))}>
             {open ? <X size={16} /> : <Plus size={16} />} {open ? 'Tutup' : 'Tambah'}
           </Button>
         </div>
@@ -122,7 +148,7 @@ export default function Money() {
       {open && (
         <Card className="mb-4">
           <div className="mb-3 flex items-center gap-2 text-sm font-medium text-[var(--text)]">
-            <Pencil size={16} /> Rekod baru
+            <Pencil size={16} /> {editingId === null ? 'Rekod baru' : 'Ubah rekod'}
           </div>
           <div className="transaction-form grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className="text-sm text-[var(--text)]">
@@ -187,7 +213,9 @@ export default function Money() {
             </label>
           </div>
           <div className="transaction-form-footer mt-3 flex justify-end">
-            <Button onClick={saveTransaction} disabled={!canSave}>Simpan</Button>
+            <Button onClick={saveTransaction} disabled={!canSave}>
+              {editingId === null ? 'Simpan' : 'Simpan perubahan'}
+            </Button>
           </div>
         </Card>
       )}
@@ -243,6 +271,16 @@ export default function Money() {
                       />
                     </td>
                     <td className="py-3 pl-2 text-right">
+                      {!isBillTransaction(transaction.id) && transaction.kind !== 'transfer' && (
+                        <button
+                          type="button"
+                          aria-label={`Ubah ${transaction.note || KIND_LABEL[transaction.kind]}`}
+                          onClick={() => editTransaction(transaction)}
+                          className="ui-icon-button hover:bg-[var(--panel-raised)]"
+                        >
+                          <Pencil size={14} />
+                        </button>
+                      )}
                       {!isBillTransaction(transaction.id) && (
                         <button
                           type="button"
