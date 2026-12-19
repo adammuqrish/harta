@@ -270,36 +270,38 @@ export default function Money() {
                         className={transaction.kind === 'income' ? 'text-[var(--accent)]' : transaction.kind === 'expense' ? 'text-[var(--danger)]' : ''}
                       />
                     </td>
-                    <td className="py-3 pl-2 text-right">
-                      {!isBillTransaction(transaction.id) && transaction.kind !== 'transfer' && (
-                        <button
-                          type="button"
-                          aria-label={`Ubah ${transaction.note || KIND_LABEL[transaction.kind]}`}
-                          onClick={() => editTransaction(transaction)}
-                          className="ui-icon-button hover:bg-[var(--panel-raised)]"
-                        >
-                          <Pencil size={14} />
-                        </button>
-                      )}
-                      {!isBillTransaction(transaction.id) && (
-                        <button
-                          type="button"
-                          aria-label={`Buang ${transaction.note || KIND_LABEL[transaction.kind]}`}
-                          onClick={() => {
-                            dispatch({ type: 'removeTransaction', id: transaction.id })
-                            toast('Rekod dibuang', {
-                              action: {
-                                label: 'Batal',
-                                onClick: () => dispatch({ type: 'addTransaction', transaction }),
-                              },
-                              duration: 15000,
-                            })
-                          }}
-                          className="ui-icon-button hover:bg-[var(--panel-raised)]"
-                        >
-                          <X size={14} />
-                        </button>
-                      )}
+                    <td className="py-3 pl-2 text-right whitespace-nowrap">
+                      <div className="flex flex-nowrap items-center justify-end gap-1">
+                        {!isBillTransaction(transaction.id) && transaction.kind !== 'transfer' && (
+                          <button
+                            type="button"
+                            aria-label={`Ubah ${transaction.note || KIND_LABEL[transaction.kind]}`}
+                            onClick={() => editTransaction(transaction)}
+                            className="ui-icon-button hover:bg-[var(--panel-raised)]"
+                          >
+                            <Pencil size={14} />
+                          </button>
+                        )}
+                        {!isBillTransaction(transaction.id) && (
+                          <button
+                            type="button"
+                            aria-label={`Buang ${transaction.note || KIND_LABEL[transaction.kind]}`}
+                            onClick={() => {
+                              dispatch({ type: 'removeTransaction', id: transaction.id })
+                              toast('Rekod dibuang', {
+                                action: {
+                                  label: 'Batal',
+                                  onClick: () => dispatch({ type: 'addTransaction', transaction }),
+                                },
+                                duration: 15000,
+                              })
+                            }}
+                            className="ui-icon-button hover:bg-[var(--panel-raised)]"
+                          >
+                            <X size={14} />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )
