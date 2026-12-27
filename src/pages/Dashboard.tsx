@@ -11,6 +11,7 @@ import { accountValue, firstMonth, lastUpdated } from '../lib/networth'
 import { scopeAccounts, scopeValue } from '../lib/chart-series'
 import { formatMonth, lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
+import { parseAmount } from '../lib/amounts'
 import { EXPENSE_CATEGORIES, KIND_LABEL } from '../data/labels'
 import { Badge, Bar, Card, Screen } from '../components/ui'
 
@@ -129,9 +130,9 @@ export default function Dashboard() {
     .slice(0, 8)
 
   function saveTopup() {
-    const amount = Number(topupAmount)
+    const amount = parseAmount(topupAmount)
     const account = data.accounts.find((a) => a.id === topupAccount)
-    if (!account || !Number.isFinite(amount) || amount <= 0) return
+    if (!account || amount === null || amount <= 0) return
     const savedBalance = data.balances.find(
       (b) => b.accountId === topupAccount && b.month === month,
     )
@@ -322,7 +323,7 @@ export default function Dashboard() {
                           </select>
                         </label>
                         <label className="w-24 text-xs text-[var(--muted)]">Jumlah tambah (RM)
-                          <input type="number" min="0" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} className="ui-control mt-1 w-full border border-[var(--line)] bg-[var(--panel)]" />
+                          <input type="text" inputMode="decimal" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} className="ui-control mt-1 w-full border border-[var(--line)] bg-[var(--panel)]" />
                         </label>
                         <button type="button" onClick={saveTopup} className="ui-button ui-button-sm ui-button-primary">Simpan</button>
                       </div>

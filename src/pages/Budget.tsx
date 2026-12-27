@@ -132,8 +132,8 @@ export default function Budget() {
                   </span>
                   <Input
                     id={`budget-${c.id}`}
-                    type="number"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     value={budgetFor(c.id)}
                     onChange={(e) => setBudgetEdits({ ...budgetEdits, [c.id]: e.target.value })}
                     onBlur={() => saveBudget(c.id)}
@@ -202,7 +202,7 @@ export default function Budget() {
                 <Input value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-2" />
               </label>
               <label className="text-sm text-[var(--text)]">Jumlah (RM)
-                <Input type="number" min="0" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-2" />
+                <Input type="text" inputMode="decimal" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-2" />
               </label>
               <label className="text-sm text-[var(--text)]">Hari bayar
                 <Input type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-2" />

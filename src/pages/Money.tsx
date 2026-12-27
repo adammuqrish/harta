@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import { toast } from 'sonner'
 import { Select } from '../components/form-controls'
 import { Input } from '../components/form-controls'
 
 import { Link, useSearchParams } from 'react-router-dom'
-import { Pencil, Plus, Search, X } from 'lucide-react'
+import { Check, Pencil, Plus, Search, X } from 'lucide-react'
 import { useHarta } from '../data/store'
 import type { Transaction, TransactionKind } from '../data/types'
 import { EXPENSE_CATEGORIES, KIND_LABEL, RELIEFS } from '../data/labels'
@@ -36,6 +37,22 @@ export default function Money() {
   const [date, setDate] = useState(dateOf(new Date()))
   const [relief, setRelief] = useState('none')
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [removingId, setRemovingId] = useState<string | null>(null)
+  const [savedFlash, setSavedFlash] = useState(false)
+  const [touched, setTouched] = useState<{ amount?: boolean; date?: boolean }>({})
+  const [shakeField, setShakeField] = useState<'amount' | 'date' | null>(null)
+  const timers = useRef<number[]>([])
+  const savedTimer = useRef<number | null>(null)
+
+  useEffect(() => () => {
+    for (const id of timers.current) window.clearTimeout(id)
+  }, [])
+
+  function schedule(ms: number, fn: () => void): number {
+    const id = window.setTimeout(fn, ms)
+    timers.current.push(id)
+    return id
+  }
 
   const spendable = data.accounts.filter((a) => a.archivedAt === null)
   const nameOf = (id: string | null) =>
@@ -70,9 +87,16 @@ export default function Money() {
     setDate(dateOf(new Date()))
     setRelief('none')
     setEditingId(null)
+    setTouched({})
+    setShakeField(null)
+    setSavedFlash(false)
   }
 
   function closeForm() {
+    if (savedTimer.current !== null) {
+      window.clearTimeout(savedTimer.current)
+      savedTimer.current = null
+    }
     resetForm()
     setOpen(false)
   }
@@ -105,12 +129,40 @@ export default function Money() {
       relief: kind === 'expense' && relief !== 'none' ? relief : null,
     }
     dispatch({ type: editingId === null ? 'addTransaction' : 'updateTransaction', transaction })
-    closeForm()
+    setSavedFlash(true)
+    savedTimer.current = schedule(500, () => {
+      savedTimer.current = null
+      closeForm()
+    })
   }
 
-  const canSave =
-    parseAmount(amount) !== null &&
-    /^\d{4}-\d{2}-\d{2}$/.test(date)
+  const amountValid = parseAmount(amount) !== null
+  const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(date)
+  const canSave = amountValid && dateValid
+
+  function attemptSubmit(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || canSave || savedFlash) return
+    event.preventDefault()
+    setTouched({ amount: true, date: true })
+    const invalid = !amountValid ? 'amount' : 'date'
+    setShakeField(invalid)
+    schedule(400, () => setShakeField((current) => (current === invalid ? null : current)))
+  }
+
+  function removeTransaction(transaction: Transaction) {
+    setRemovingId(transaction.id)
+    schedule(220, () => {
+      dispatch({ type: 'removeTransaction', id: transaction.id })
+      toast('Rekod dibuang', {
+        action: {
+          label: 'Batal',
+          onClick: () => dispatch({ type: 'addTransaction', transaction }),
+        },
+        duration: 15000,
+      })
+      setRemovingId((current) => (current === transaction.id ? null : current))
+    })
+  }
 
   return (
     <>
@@ -160,7 +212,7 @@ export default function Money() {
           <div className="mb-3 flex items-center gap-2 text-sm font-medium text-[var(--text)]">
             <Pencil size={16} /> {editingId === null ? 'Rekod baru' : 'Ubah rekod'}
           </div>
-          <div className="transaction-form grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="transaction-form grid grid-cols-1 gap-3 md:grid-cols-2" onKeyDown={attemptSubmit}>
             <label className="text-sm text-[var(--text)]">
               Jenis
               <Select.Root value={kind} onValueChange={(v) => setKind(v as TransactionKind)}>
@@ -186,14 +238,38 @@ export default function Money() {
                 </Select.Content>
               </Select.Root>
             </label>
-            <label className="text-sm text-[var(--text)]">
-              Jumlah (RM)
-              <Input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="mt-2 w-full" />
-            </label>
-            <label className="text-sm text-[var(--text)]">
-              Tarikh
-              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-2 w-full" />
-            </label>
+            <div className="flex flex-col">
+              <label className="text-sm text-[var(--text)]">
+                Jumlah (RM)
+                <Input
+                  type="text"
+                  inputMode="decimal"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  onBlur={() => setTouched((current) => ({ ...current, amount: true }))}
+                  placeholder="0.00"
+                  className={`mt-2 w-full ${shakeField === 'amount' ? 'harta-shake' : ''}`}
+                />
+              </label>
+              {touched.amount && !amountValid && (
+                <span role="alert" className="mt-1 text-xs text-[var(--danger)]">Masukkan jumlah yang betul</span>
+              )}
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm text-[var(--text)]">
+                Tarikh
+                <Input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  onBlur={() => setTouched((current) => ({ ...current, date: true }))}
+                  className={`mt-2 w-full ${shakeField === 'date' ? 'harta-shake' : ''}`}
+                />
+              </label>
+              {touched.date && !dateValid && (
+                <span role="alert" className="mt-1 text-xs text-[var(--danger)]">Pilih tarikh</span>
+              )}
+            </div>
             {kind === 'expense' && (
               <>
                 <label className="text-sm text-[var(--text)]">
@@ -223,8 +299,16 @@ export default function Money() {
             </label>
           </div>
           <div className="transaction-form-footer mt-3 flex justify-end">
-            <Button onClick={saveTransaction} disabled={!canSave}>
-              {editingId === null ? 'Simpan' : 'Simpan perubahan'}
+            <Button onClick={saveTransaction} disabled={!canSave || savedFlash}>
+              {savedFlash ? (
+                <>
+                  <Check size={16} aria-hidden="true" /> Disimpan
+                </>
+              ) : editingId === null ? (
+                'Simpan'
+              ) : (
+                'Simpan perubahan'
+              )}
             </Button>
           </div>
         </Card>
@@ -249,7 +333,7 @@ export default function Money() {
             <tbody>
               {filtered.map((transaction) => {
                 return (
-                  <tr key={transaction.id}>
+                  <tr key={transaction.id} className={removingId === transaction.id ? 'money-row-removing' : undefined}>
                     <td className="min-w-0 py-3 pr-0">
                       <Badge
                         tone={
@@ -298,16 +382,7 @@ export default function Money() {
                           <button
                             type="button"
                             aria-label={`Buang ${transaction.note || KIND_LABEL[transaction.kind]}`}
-                            onClick={() => {
-                              dispatch({ type: 'removeTransaction', id: transaction.id })
-                              toast('Rekod dibuang', {
-                                action: {
-                                  label: 'Batal',
-                                  onClick: () => dispatch({ type: 'addTransaction', transaction }),
-                                },
-                                duration: 15000,
-                              })
-                            }}
+                            onClick={() => removeTransaction(transaction)}
                             className="ui-icon-button hover:bg-[var(--panel-raised)]"
                           >
                             <X size={14} />

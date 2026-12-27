@@ -5,10 +5,10 @@ import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 
 
 const overlayBase =
-  'fixed inset-0 z-50 bg-black/60'
+  'harta-overlay fixed inset-0 z-50 bg-black/60 backdrop-blur-[3px]'
 
 const contentBase =
-  'fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--panel)] p-6 text-[var(--text)] shadow-lg focus:outline-none'
+  'harta-dialog fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--panel)] p-6 text-[var(--text)] shadow-lg focus:outline-none'
 
 export const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,

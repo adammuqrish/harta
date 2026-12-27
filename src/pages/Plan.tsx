@@ -191,8 +191,8 @@ export default function Plan() {
         <label className="block text-xs text-[var(--muted)]">
           Belanja bulanan
           <Input
-            type="number"
-            min="0"
+            type="text"
+            inputMode="decimal"
             placeholder="0.00"
             value={spendDraft ?? (spend === 0 ? '' : String(spend))}
             onChange={(e) => setSpendDraft(e.target.value)}
@@ -241,8 +241,8 @@ export default function Plan() {
             <label className="text-xs text-[var(--muted)]">
               Sasaran (RM)
               <Input
-                type="number"
-                min="0"
+                type="text"
+                inputMode="decimal"
                 value={goalTarget}
                 onChange={(e) => setGoalTarget(e.target.value)}
                 placeholder="100000"

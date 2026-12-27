@@ -120,8 +120,8 @@ export default function Bucket() {
                       <label htmlFor={`pot-target-${row.pot.id}`} className="mt-2 block text-xs text-[var(--muted)]">Sasaran {row.pot.name}</label>
                       <Input
                         id={`pot-target-${row.pot.id}`}
-                        type="number"
-                        min="0"
+                        type="text"
+                        inputMode="decimal"
                         aria-label={`Sasaran ${row.pot.name}`}
                         value={targetEdits[row.pot.id] ?? String(row.pot.target)}
                         onChange={(e) =>
@@ -191,8 +191,8 @@ export default function Bucket() {
                   <label className="w-[130px] text-sm text-[var(--muted)]">
                     Sasaran (RM)
                     <Input
-                      type="number"
-                      min="0"
+                      type="text"
+                      inputMode="decimal"
                       value={target}
                       onChange={(e) => setTarget(e.target.value)}
                       placeholder="0.00"

@@ -66,7 +66,7 @@ describe('confirmed responsive UI defects', () => {
     const $ = load(renderToStaticMarkup(createElement(Budget)))
 
     for (const category of EXPENSE_CATEGORIES) {
-      const input = $(`input[type="number"][aria-label="Had ${category.name}"]`)
+      const input = $(`input[inputmode="decimal"][aria-label="Had ${category.name}"]`)
 
       expect(input.length).toBe(1)
       expect(input.attr('placeholder')).toBe('had')
@@ -82,9 +82,10 @@ describe('confirmed responsive UI defects', () => {
 
   it('raises Budget number border contrast only on Had bulan ini inputs', () => {
     const $ = load(renderToStaticMarkup(createElement(Budget)))
-    const input = $('input[type="number"][aria-label="Had Pengangkutan"]')
+    const input = $('input[inputmode="decimal"][aria-label="Had Pengangkutan"]')
     const classes = (input.attr('class') ?? '').split(/\s+/)
 
+    expect(input.attr('type')).toBe('text')
     expect(classes).toContain('w-28')
     expect(classes).toContain('border-[var(--muted)]')
     expect(src('./components/form-controls.tsx')).toContain('border border-[var(--line)]')

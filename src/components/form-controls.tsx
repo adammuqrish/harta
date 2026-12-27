@@ -108,8 +108,9 @@ export const SelectContent = React.forwardRef<
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         ref={ref}
-        className={`relative z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel)] text-[var(--text)] shadow-md ${className}`.trim()}
+        className={`harta-select-content relative z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-select)] border border-[var(--line)] bg-[var(--panel)] text-[var(--text)] shadow-md ${className}`.trim()}
         {...props}
+        style={{ ...props.style, transformOrigin: 'var(--radix-select-content-transform-origin)' }}
       >
         <SelectPrimitive.ScrollUpButton className="flex items-center justify-center py-1">
           <ChevronUp className="h-4 w-4" />
