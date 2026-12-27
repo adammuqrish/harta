@@ -13,7 +13,7 @@ import { checkup } from '../lib/checkup'
 import { performanceForMonth } from '../lib/performance'
 import SectionLabel from '../components/SectionLabel'
 import { Plus } from 'lucide-react'
-import { PageTitle, Card, Divider, Badge } from '../components/ui'
+import { PageTitle, Card, Divider } from '../components/ui'
 import { Input, Progress } from '../components/form-controls'
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -37,7 +37,7 @@ export default function Plan() {
   if (month === null) {
     return (
       <>
-        <PageTitle title="Rancang" note="Zakat, duit tahan dan matlamat." />
+        <PageTitle title="Rancang" />
         <div className="flex flex-col items-center gap-2 p-6">
           <span className="text-[var(--muted)]">Isi baki bulan ini dahulu.</span>
           <Link to="/update">Kemas kini baki</Link>
@@ -102,10 +102,12 @@ export default function Plan() {
       {performance.rows.length > 0 && (
         <Card className="mb-4">
           <SectionLabel>Prestasi pelaburan</SectionLabel>
-          <span className="text-sm text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Jumlah untung {formatMonth(month)}</Badge></span>
+          <span className="text-sm font-medium text-[var(--muted)]">Jumlah untung {formatMonth(month)}</span>
           <h2 className="num mt-1 text-2xl font-semibold">{formatRM(performance.gain)}</h2>
-          <p className="text-sm text-[var(--muted)]" data-money>
-            Naik {formatRM(performance.change)} · Modal {formatRM(performance.contribution)} · Ditarik {formatRM(performance.withdrawal)}
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--muted)]" data-money>
+            <span>Naik {formatRM(performance.change)}</span>
+            <span>Modal {formatRM(performance.contribution)}</span>
+            <span>Ditarik {formatRM(performance.withdrawal)}</span>
           </p>
           {performance.rows.map((row) => (
             <div key={row.accountId}>
@@ -113,8 +115,10 @@ export default function Plan() {
                 <span className="text-base">{row.name}</span>
                 <span className="text-base tabular-nums">{formatRM(row.gain)}</span>
               </div>
-              <p className="mb-0 text-xs text-[var(--muted)]" data-money>
-                Naik {formatRM(row.change)} · Modal {formatRM(row.contribution)} · Ditarik {formatRM(row.withdrawal)}
+              <p className="mb-0 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]" data-money>
+                <span>Naik {formatRM(row.change)}</span>
+                <span>Modal {formatRM(row.contribution)}</span>
+                <span>Ditarik {formatRM(row.withdrawal)}</span>
               </p>
             </div>
           ))}
@@ -301,9 +305,7 @@ export default function Plan() {
       </Card>
       </div>
 
-      <div className="mt-4 flex justify-center">
-        <Badge tone="neutral">Bukan nasihat pelaburan</Badge>
-      </div>
+      <p className="mt-4 text-center text-xs text-[var(--muted)]">Bukan nasihat pelaburan</p>
     </>
   )
 }

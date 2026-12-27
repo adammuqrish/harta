@@ -301,7 +301,7 @@ export default function Accounts() {
           return (
             <div key={category} className="mb-4 break-inside-avoid">
               <div className="mb-2 px-4 text-sm font-medium text-[var(--muted)]">
-                <Badge tone="neutral" className="border border-[var(--line)]">{CATEGORY_LABEL[category]}</Badge>
+                {CATEGORY_LABEL[category]}
               </div>
               <Card>
                 {accounts.map((account, index) => (
@@ -362,8 +362,9 @@ export default function Accounts() {
           </div>
           {archived.map((account) => (
             <div key={account.id} className="flex items-center justify-between py-3">
-              <span className="text-sm text-[var(--muted)]">
-                {account.name} · {account.archivedAt}
+              <span className="flex flex-wrap gap-x-3 text-sm text-[var(--muted)]">
+                <span>{account.name}</span>
+                <span>{account.archivedAt}</span>
               </span>
               <button
                 type="button"

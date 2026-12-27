@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowDownRight, Coins, Plus, Search, ShieldCheck, TrendingUp } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { dashboardKpis } from '../lib/dashboard-kpis'
@@ -62,19 +62,36 @@ export default function Dashboard() {
   const month = lastUpdated(data) ?? monthOf(new Date())
   const currentMonth = monthOf(new Date())
   const latestBalanceMonth = lastUpdated(data)
-  const [range, setRange] = useState<Range>('6M')
-  const [scope, setScope] = useState('net')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const askedRange = searchParams.get('range')
+  const range: Range =
+    askedRange === '1M' || askedRange === '6M' || askedRange === 'YTD' || askedRange === 'ALL' ? askedRange : '6M'
+  const scope = searchParams.get('scope') ?? 'net'
   const [query, setQuery] = useState('')
   const [topupGoal, setTopupGoal] = useState<string | null>(null)
   const [topupAccount, setTopupAccount] = useState('')
   const [topupAmount, setTopupAmount] = useState('')
+
+  function setFilter(key: 'range' | 'scope', value: string, defaultValue: string) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      if (value === defaultValue) next.delete(key)
+      else next.set(key, value)
+      return next
+    })
+  }
 
   const kpis = dashboardKpis(data, month)
   const review = reviewPerformance(data, month)
   const allTime = allTimePerformance(data, month)
   const annualReview = annualPerformance(data, month)
   const previousDecember = `${Number(month.slice(0, 4)) - 1}-12`
-  const investmentNote = `ROI ${formatPercent(review.totals.percent)} · Untung ${formatRM(review.totals.gain)}`
+  const investmentNote = (
+    <span className={`flex flex-wrap gap-x-3 gap-y-1 ${review.totals.gain < 0 ? 'text-[var(--danger)]' : ''}`}>
+      <span>ROI {formatPercent(review.totals.percent)}</span>
+      <span>Untung {formatRM(review.totals.gain)}</span>
+    </span>
+  )
 
   const months = useMemo(() => {
     const first = firstMonth(data) ?? month
@@ -153,12 +170,17 @@ export default function Dashboard() {
                 : `${kpis.netChange >= 0 ? '+' : ''}${formatRM(kpis.netChange)} dari bulan lepas`
           }
         />
-        <KpiCard title="Aliran Tunai Bulanan" value={emptyText(kpis.income - kpis.spent)} tone={kpis.income - kpis.spent < 0 ? 'bad' : 'good'} note={`Masuk ${formatRM(kpis.income)} · Keluar ${formatRM(kpis.spent)}`} />
+        <KpiCard
+          title="Aliran Tunai Bulanan"
+          value={emptyText(kpis.income - kpis.spent)}
+          tone={kpis.income - kpis.spent < 0 ? 'bad' : 'good'}
+          note={<span className="flex flex-wrap gap-x-3 gap-y-1"><span>Masuk {formatRM(kpis.income)}</span><span>Keluar {formatRM(kpis.spent)}</span></span>}
+        />
         <KpiCard
           title="Nilai Pelaburan"
           value={emptyText(kpis.investmentValue)}
           tone="neutral"
-          note={<span className={review.totals.gain < 0 ? 'text-[var(--danger)]' : undefined}>{investmentNote}</span>}
+          note={investmentNote}
         />
         <KpiCard
           title="Selamat Belanja / hari"
@@ -173,14 +195,15 @@ export default function Dashboard() {
           <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
             <h2 className="min-w-0 text-sm font-semibold">{scopeTitle}</h2>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <div className="flex min-w-0 gap-1">
+              <div className="relative flex min-w-0">
+                <span aria-hidden="true" className="range-indicator" style={{ transform: `translateX(${(['1M', '6M', 'YTD', 'ALL'] as Range[]).indexOf(range) * 44}px)` }} />
                 {(['1M', '6M', 'YTD', 'ALL'] as Range[]).map((r) => (
-                  <button key={r} type="button" onClick={() => setRange(r)} className={`min-w-11 rounded px-2 py-1 text-xs ${range === r ? 'bg-[var(--accent)]/10 text-[var(--accent)]' : 'text-[var(--muted)] hover:bg-[var(--panel-raised)]'}`}>
+                  <button key={r} type="button" aria-pressed={range === r} onClick={() => setFilter('range', r, '6M')} className={`relative z-10 min-w-11 w-11 rounded px-2 py-1 text-xs ${range === r ? 'text-[var(--accent)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>
                     {r}
                   </button>
                 ))}
               </div>
-              <select aria-label="Skop carta" value={scope} onChange={(e) => setScope(e.target.value)} className="ui-control w-full min-w-0 max-w-full text-xs sm:w-auto">
+              <select aria-label="Skop carta" value={scope} onChange={(e) => setFilter('scope', e.target.value, 'net')} className="ui-control w-full min-w-0 max-w-full text-xs sm:w-auto">
                 <optgroup label="Ringkasan">
                   <option value="net">Jumlah nilai bersih</option>
                   <option value="investment">Pelaburan</option>
@@ -206,7 +229,20 @@ export default function Dashboard() {
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis hide />
                   <Tooltip content={<ChartTooltip />} />
-                  <Line type="monotone" dataKey="value" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} />
+                  <Line
+                    type="linear"
+                    dataKey="value"
+                    stroke="var(--accent)"
+                    strokeWidth={2}
+                    dot={({ cx, cy, index }) =>
+                      cx !== undefined && cy !== undefined ? (
+                        <rect key={index} x={cx - 2} y={cy - 2} width={4} height={4} fill="var(--accent)" />
+                      ) : (
+                        <g />
+                      )
+                    }
+                    activeDot={{ r: 3 }}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -239,12 +275,12 @@ export default function Dashboard() {
         <h2 className="mb-3 text-sm font-semibold">Semakan untung</h2>
         <div className="min-w-0 space-y-3">
           <section className="min-w-0">
-            <h3 className="text-xs font-semibold text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Semua masa</Badge></h3>
+            <h3 className="text-xs font-semibold text-[var(--muted)]">Semua masa</h3>
             <p className="mt-1 text-xs text-[var(--muted)]">Kumulatif sejak baki pertama direkodkan</p>
             <ReviewTable rows={allTime.rows} totals={allTime.totals} />
           </section>
           <section className="min-w-0 border-t border-[var(--line)] pt-3">
-            <h3 className="text-xs font-semibold text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Dividen tahunan</Badge></h3>
+            <h3 className="text-xs font-semibold text-[var(--muted)]">Dividen tahunan</h3>
             {annualReview.rows.some((row) => row.gain === null) && (
               <p className="mt-1 text-xs text-[var(--muted)]">
                 <Link to={`/update?month=${previousDecember}`} className="hover:underline">Isi baki {formatMonth(previousDecember)} untuk kiraan tahunan</Link>
@@ -264,7 +300,7 @@ export default function Dashboard() {
             <div className="space-y-3">
               {data.goals.map((g) => {
                 return (
-                  <div key={g.id} className="rounded-lg border border-[var(--line)] p-3">
+                  <div key={g.id} className="rounded-[18px] bg-[var(--panel-raised)] p-3">
                     <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium">{g.name}</span>
                       <span className="text-xs text-[var(--muted)]" data-money>{formatRM(g.target)}</span>
@@ -281,7 +317,7 @@ export default function Dashboard() {
                           <select value={topupAccount} onChange={(e) => setTopupAccount(e.target.value)} className="ui-control mt-1 w-full min-w-0 border border-[var(--line)] bg-[var(--panel)]">
                             <option value="">Pilih akaun</option>
                             {data.accounts.filter((a) => a.archivedAt === null).map((a) => (
-                              <option key={a.id} value={a.id}>{a.name} · {formatRM(accountValue(data, a, month))}</option>
+                              <option key={a.id} value={a.id}>{a.name} ({formatRM(accountValue(data, a, month))})</option>
                             ))}
                           </select>
                         </label>
@@ -300,7 +336,12 @@ export default function Dashboard() {
 
         <Card>
           <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <h2 className="min-w-0 text-sm font-semibold">Transaksi Terkini</h2>
+            <div className="flex min-w-0 items-center gap-3">
+              <h2 className="min-w-0 text-sm font-semibold">Transaksi Terkini</h2>
+              <Link to="/duit" className="text-xs font-medium text-[var(--accent)] hover:underline">
+                Lihat semua
+              </Link>
+            </div>
             <div className="ui-search">
               <Search size={14} />
               <input id="dashboard-transaction-search" aria-label="Cari transaksi" data-compact-input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari" />
@@ -312,12 +353,16 @@ export default function Dashboard() {
             <table className="w-full text-sm">
               <tbody>
                 {transactions.map((t) => (
-                  <tr key={t.id} className="border-t border-[var(--line)]">
+                  <tr key={t.id}>
                     <td className="min-w-0 py-2">
                       <div className="truncate font-medium">{t.note || t.category || t.kind}</div>
                       <div className="text-xs text-[var(--muted)]">{t.date}</div>
                     </td>
-                    <td className="py-2 text-xs text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">{KIND_LABEL[t.kind]}</Badge></td>
+                    <td className="py-2 text-xs text-[var(--muted)]">
+                      <Badge tone={t.kind === 'income' ? 'success' : t.kind === 'expense' ? 'danger' : 'info'}>
+                        {KIND_LABEL[t.kind]}
+                      </Badge>
+                    </td>
                     <td className={`py-2 text-right tabular-nums ${t.kind === 'income' ? 'text-[var(--accent)]' : t.kind === 'expense' ? 'text-[var(--danger)]' : ''}`} data-money>
                       {t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''}{formatRM(t.amount)}
                     </td>
@@ -348,7 +393,7 @@ function ReviewTable({ rows, totals, yearly = false }: { rows: ReviewRow[]; tota
       </div>
       <ul className="mt-1 space-y-2">
         {rows.map((row) => (
-          <li key={row.accountId} className={`flex min-w-0 flex-col gap-1 border-t border-[var(--line)] pt-2 first:border-0 first:pt-0 sm:grid sm:gap-x-3 ${REVIEW_COLUMNS}`}>
+          <li key={row.accountId} className={`flex min-w-0 flex-col gap-1 sm:grid sm:gap-x-3 ${REVIEW_COLUMNS}`}>
             <div className="min-w-0 truncate text-sm font-medium">{row.name}</div>
             <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs sm:contents">
               <span className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Baki </span>{row.hasBalance ? <span data-money className="tabular-nums">{formatRM(row.balance)}</span> : <span className="text-[var(--muted)]">Belum ada baki</span>}</span>
@@ -376,7 +421,7 @@ function KpiCard({ title, value, tone, note }: { title: string; value: string; t
   const Icon = tone === 'good' ? TrendingUp : tone === 'bad' ? ArrowDownRight : tone === 'warn' ? ShieldCheck : Coins
   const color = tone === 'good' ? 'text-[var(--accent)]' : tone === 'bad' ? 'text-[var(--danger)]' : tone === 'warn' ? 'text-[var(--warning)]' : 'text-[var(--text)]'
   return (
-    <div className="ui-card border border-[var(--line)] bg-[var(--panel)] p-4 transition hover:shadow-md">
+    <div className="ui-card bg-[var(--panel)] p-4 transition hover:shadow-lg">
       <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-1 text-xs text-[var(--muted)]">
         <span>{title}</span>
         <Icon size={16} className={color} />

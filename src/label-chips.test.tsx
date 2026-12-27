@@ -21,8 +21,12 @@ function expectChip(text: string | RegExp) {
   expect(screen.getByText(text).closest('.ui-badge')).not.toBeNull()
 }
 
+function expectPlainLabel(text: string | RegExp) {
+  expect(screen.getByText(text).closest('.ui-badge')).toBeNull()
+}
+
 describe('label chips', () => {
-  it('Dashboard: review headings and transaction kind are chips', () => {
+  it('Dashboard: review headings are plain labels while transaction kind is a chip', () => {
     const month = monthOf(new Date())
     useHarta.setState({
       data: {
@@ -34,12 +38,12 @@ describe('label chips', () => {
     })
     render(<MemoryRouter><Dashboard /></MemoryRouter>)
 
-    expectChip('Semua masa')
-    expectChip('Dividen tahunan')
+    expectPlainLabel('Semua masa')
+    expectPlainLabel('Dividen tahunan')
     expectChip('Keluar')
   })
 
-  it('Accounts: category label and archived label are chips', () => {
+  it('Accounts: category label is plain and archived state is a chip', () => {
     useHarta.setState({
       data: {
         ...EMPTY_DATA,
@@ -51,15 +55,25 @@ describe('label chips', () => {
     })
     render(<MemoryRouter><Accounts /></MemoryRouter>)
 
-    expectChip('Tunai')
+    expectPlainLabel('Tunai')
     expectChip('Diarkib')
   })
 
-  it('Money: spending label is a chip', () => {
-    useHarta.setState({ data: EMPTY_DATA })
+  it('Money: spending label is plain while savings rate and kind are chips', () => {
+    const month = monthOf(new Date())
+    useHarta.setState({
+      data: {
+        ...EMPTY_DATA,
+        transactions: [
+          { id: 't1', date: `${month}-01`, kind: 'income', amount: 100, accountId: null, toAccountId: null, category: null, note: 'Gaji', relief: null },
+        ],
+      },
+    })
     render(<MemoryRouter><Money /></MemoryRouter>)
 
-    expectChip('Belanja bulan ini')
+    expectPlainLabel('Belanja bulan ini')
+    expect([...document.querySelectorAll('.ui-badge')].some((el) => el.textContent === 'Masuk')).toBe(true)
+    expectChip(/100\.0% disimpan/)
   })
 
   it('Money: keeps a saved transfer chip and its destination', () => {
@@ -80,9 +94,10 @@ describe('label chips', () => {
 
     expectChip('Pindah')
     expect(screen.getByText(/Akaun A → Akaun B/)).toBeTruthy()
+    expect(screen.getByText(/Akaun A → Akaun B/).closest('.ui-badge')).toBeNull()
   })
 
-  it('Plan: profit label is a chip', () => {
+  it('Plan: profit label is plain', () => {
     useHarta.setState({
       data: {
         ...EMPTY_DATA,
@@ -97,10 +112,10 @@ describe('label chips', () => {
     })
     render(<MemoryRouter><Plan /></MemoryRouter>)
 
-    expectChip(/Jumlah untung /)
+    expectPlainLabel(/Jumlah untung /)
   })
 
-  it('Budget: limit, total and bill-day labels are chips', () => {
+  it('Budget: limit, total and bill-day labels are plain', () => {
     useHarta.setState({
       data: {
         ...EMPTY_DATA,
@@ -109,17 +124,17 @@ describe('label chips', () => {
     })
     render(<MemoryRouter><Budget /></MemoryRouter>)
 
-    expectChip('Had bulan ini')
-    expectChip('Jumlah terkumpul')
-    expectChip('hari 5')
+    expectPlainLabel('Had bulan ini')
+    expectPlainLabel('Jumlah terkumpul')
+    expectPlainLabel('hari 5')
   })
 
-  it('Bucket: bucket labels are chips', () => {
+  it('Bucket: bucket labels are plain', () => {
     useHarta.setState({ data: EMPTY_DATA })
     render(<MemoryRouter><Bucket /></MemoryRouter>)
 
-    expectChip('Perbelanjaan')
-    expectChip('Simpanan')
-    expectChip('Pelaburan')
+    expectPlainLabel('Perbelanjaan')
+    expectPlainLabel('Simpanan')
+    expectPlainLabel('Pelaburan')
   })
 })

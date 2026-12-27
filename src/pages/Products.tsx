@@ -4,7 +4,7 @@ import { KIND_LABEL, PLATFORMS, PRODUCTS } from '../data/products'
 import { API_BASE, useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatRM } from '../lib/money'
-import { Card, PageTitle, Button, Badge } from '../components/ui'
+import { Card, PageTitle, Button } from '../components/ui'
 
 interface FundPrice {
   code: string
@@ -63,7 +63,7 @@ export default function Products() {
 
   return (
     <>
-      <PageTitle title="Produk" note="Senarai produk pelaburan dan harga terkini." />
+      <PageTitle title="Produk" />
       <div className="mb-2 flex justify-end">
         <Button tone="secondary" onClick={refresh} disabled={refreshing || priceLoading}>
           <RefreshCw size={16} /> {refreshing ? 'Mengambil...' : 'Ambil harga'}
@@ -111,17 +111,18 @@ export default function Products() {
                   <span className="min-w-0 break-words text-base font-bold">
                     {product.name}
                   </span>
-                  <Badge tone="neutral">
+                  <span className="min-w-0 break-words text-xs text-[var(--muted)]">
                     {KIND_LABEL[product.kind]}
-                  </Badge>
+                  </span>
                 </div>
                 <p className="m-0 text-sm text-[var(--muted)]">
                   {product.manager}
                 </p>
-                <p className="m-0 text-sm text-[var(--muted)]">
-                  Risiko {product.risk} · {product.shariah ? 'Patuh syariah' : 'Konvensional'}
-                  {product.min !== null ? ` · dari RM${product.min}` : ''}
-                </p>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-[var(--muted)]">
+                  <span>Risiko {product.risk}</span>
+                  <span>{product.shariah ? 'Patuh syariah' : 'Konvensional'}</span>
+                  {product.min !== null && <span>dari RM{product.min}</span>}
+                </div>
                 {account !== undefined && month !== null && (
                   <p className="m-0 text-sm text-[var(--accent)]">
                     Awak pegang: {formatRM(accountValue(data, account, month))}
@@ -129,17 +130,16 @@ export default function Products() {
                 )}
 
                 {price !== undefined && (
-                  <p className={`m-0 amt text-sm ${stale ? 'text-[var(--danger)]' : 'text-[var(--text)]'}`}>
-                    {price.yieldPct !== null
-                      ? `Hasil ${price.yieldPct.toFixed(2)}% setahun`
-                      : `NAV ${price.nav.toFixed(4)}`}
-                    {price.changePct !== null ? ` · ${price.changePct.toFixed(4)}% sehari` : ''}
-                    <span className="text-xs text-[var(--muted)]">
-                      {' '}
-                      · harga {price.date}
+                  <div className={`amt flex flex-wrap gap-x-3 gap-y-1 text-sm ${stale ? 'text-[var(--danger)]' : 'text-[var(--text)]'}`}>
+                    <span>
+                      {price.yieldPct !== null
+                        ? `Hasil ${price.yieldPct.toFixed(2)}% setahun`
+                        : `NAV ${price.nav.toFixed(4)}`}
                     </span>
-                    {stale ? ' · dah lama, mungkin laman sumber berubah' : ''}
-                  </p>
+                    {price.changePct !== null && <span>{price.changePct.toFixed(4)}% sehari</span>}
+                    <span className="text-xs text-[var(--muted)]">harga {price.date}</span>
+                    {stale && <span className="text-xs">dah lama, mungkin laman sumber berubah</span>}
+                  </div>
                 )}
 
                 <p className="m-0 break-words text-sm text-[var(--muted)]">

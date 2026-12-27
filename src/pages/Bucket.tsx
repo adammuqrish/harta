@@ -4,10 +4,10 @@ import { toast } from 'sonner'
 import { useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { BUCKETS, allocatePots, bucketAccounts, bucketTotal } from '../lib/buckets'
-import { formatMonth, monthOf } from '../lib/months'
+import { monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
-import { Badge, PageTitle, Card, Divider } from '../components/ui'
+import { PageTitle, Card, Divider } from '../components/ui'
 import { Input } from '../components/form-controls'
 
 export default function Bucket() {
@@ -61,7 +61,7 @@ export default function Bucket() {
 
   return (
     <>
-      <PageTitle title="Bucket" note={`Kumpulan wang untuk ${formatMonth(month)}.`} />
+      <PageTitle title="Bucket" />
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
       {BUCKETS.map((bucket) => {
@@ -78,7 +78,7 @@ export default function Bucket() {
           <div key={bucket.id} className={layoutClass}>
           <Card>
             <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
-              <span className="min-w-0 break-words text-sm font-medium text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">{bucket.label}</Badge></span>
+              <span className="min-w-0 break-words text-sm font-medium text-[var(--muted)]">{bucket.label}</span>
               <span className="min-w-0 break-words text-base font-bold tabular-nums">{formatRM(total)}</span>
             </div>
 
@@ -113,7 +113,10 @@ export default function Bucket() {
                     <span className="w-[18px] shrink-0 text-xs text-[var(--muted)]">{index + 1}</span>
                     <div className="min-w-0 flex-1">
                       <span className="min-w-0 break-words text-base">{row.pot.name}</span>
-                      <span data-money className="block text-xs">Baki {formatRM(row.balance)} · Tinggal {formatRM(row.remaining)}</span>
+                      <span data-money className="flex flex-wrap gap-x-3 text-xs">
+                        <span>Baki {formatRM(row.balance)}</span>
+                        <span>Tinggal {formatRM(row.remaining)}</span>
+                      </span>
                       <label htmlFor={`pot-target-${row.pot.id}`} className="mt-2 block text-xs text-[var(--muted)]">Sasaran {row.pot.name}</label>
                       <Input
                         id={`pot-target-${row.pot.id}`}

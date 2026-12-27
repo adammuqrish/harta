@@ -54,7 +54,9 @@ describe('annual dividend review', () => {
     expect(annual.textContent).not.toContain('Isi baki Disember 2025 untuk kiraan tahunan')
 
     const note = screen.getByText('Nilai Pelaburan').closest('.ui-card')
-    expect(note?.textContent).toContain('ROI −5.0% · Untung −RM 40.00')
+    expect(note?.textContent).toContain('ROI −5.0%')
+    expect(note?.textContent).toContain('Untung −RM 40.00')
+    expect(note?.textContent).not.toContain('·')
     expect(note?.textContent).not.toContain('RM 200.00')
   })
 
@@ -92,6 +94,8 @@ describe('annual dividend review', () => {
     expect(annual.textContent).not.toContain('RM 1,000.36')
 
     const note = screen.getByText('Nilai Pelaburan').closest('.ui-card')
-    expect(note?.textContent).toContain('ROI −1.5% · Untung −RM 4.50')
+    expect(note?.textContent).toContain('ROI −1.5%')
+    expect(note?.textContent).toContain('Untung −RM 4.50')
+    expect(note?.textContent).not.toContain('·')
   })
 })

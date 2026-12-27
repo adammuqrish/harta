@@ -3,12 +3,12 @@ import { toast } from 'sonner'
 import { Select } from '../components/form-controls'
 import { Input } from '../components/form-controls'
 
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Pencil, Plus, Search, X } from 'lucide-react'
 import { useHarta } from '../data/store'
 import type { Transaction, TransactionKind } from '../data/types'
 import { EXPENSE_CATEGORIES, KIND_LABEL, RELIEFS } from '../data/labels'
-import { dateOf, formatMonth, monthOf } from '../lib/months'
+import { dateOf, monthOf } from '../lib/months'
 import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 import { isBillTransaction } from '../lib/bills'
@@ -21,7 +21,11 @@ const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
 
 export default function Money() {
   const { data, dispatch } = useHarta()
-  const [month, setMonth] = useState(monthOf(new Date()))
+  const [searchParams, setSearchParams] = useSearchParams()
+  const askedMonth = searchParams.get('month')
+  const [month, setMonth] = useState(
+    askedMonth !== null && /^\d{4}-\d{2}$/.test(askedMonth) ? askedMonth : monthOf(new Date()),
+  )
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState<TransactionKind>('expense')
@@ -49,6 +53,12 @@ export default function Money() {
   function changeMonth(next: string) {
     if (next === '') return
     setMonth(next)
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current)
+      if (next === monthOf(new Date())) params.delete('month')
+      else params.set('month', next)
+      return params
+    })
   }
 
   function resetForm() {
@@ -104,10 +114,10 @@ export default function Money() {
 
   return (
     <>
-      <PageTitle title="Belanja" note={`Rekod duit masuk dan keluar bulan ${formatMonth(month)}.`} />
+      <PageTitle title="Belanja" />
 
       <Card className="mb-4">
-        <div className="text-sm text-[var(--muted)]"><Badge tone="neutral" className="border border-[var(--line)]">Belanja bulan ini</Badge></div>
+        <div className="text-sm font-medium text-[var(--muted)]">Belanja bulan ini</div>
         <div className="mt-1 text-3xl font-semibold text-[var(--danger)]">
           <MoneyValue value={spent} />
         </div>
@@ -239,7 +249,7 @@ export default function Money() {
             <tbody>
               {filtered.map((transaction) => {
                 return (
-                  <tr key={transaction.id} className="border-t border-[var(--line)]">
+                  <tr key={transaction.id}>
                     <td className="min-w-0 py-3 pr-0">
                       <Badge
                         tone={
@@ -257,11 +267,13 @@ export default function Money() {
                       <div data-money className="truncate font-medium">
                         {transaction.note || (transaction.category ? CATEGORY_NAME[transaction.category] : '') || KIND_LABEL[transaction.kind]}
                       </div>
-                      <div className="truncate text-xs text-[var(--muted)]">
-                        {transaction.date.slice(8, 10)}/{transaction.date.slice(5, 7)} ·{' '}
-                        {transaction.kind === 'transfer'
-                          ? `${nameOf(transaction.accountId)} → ${nameOf(transaction.toAccountId)}`
-                          : nameOf(transaction.accountId)}
+                      <div className="flex flex-wrap gap-x-3 text-xs text-[var(--muted)]">
+                        <span>{transaction.date.slice(8, 10)}/{transaction.date.slice(5, 7)}</span>
+                        <span>
+                          {transaction.kind === 'transfer'
+                            ? `${nameOf(transaction.accountId)} → ${nameOf(transaction.toAccountId)}`
+                            : nameOf(transaction.accountId)}
+                        </span>
                       </div>
                     </td>
                     <td className="min-w-0 w-px whitespace-nowrap py-3 text-right font-medium">

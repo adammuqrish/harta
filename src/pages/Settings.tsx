@@ -75,7 +75,7 @@ export default function Settings() {
 
   return (
     <>
-      <PageTitle title="Tetapan" note="Harga emas dan salinan data." />
+      <PageTitle title="Tetapan" />
 
       <div className="flex flex-wrap gap-4">
       <Card className="w-full self-start md:w-[calc(50%-0.5rem)]">
@@ -94,9 +94,9 @@ export default function Settings() {
                   / gram
                 </span>
               </h2>
-              <p className="text-sm leading-relaxed text-[var(--muted)]">
-                {goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}
-                {isStale(goldFetchedAt, new Date()) ? ' · dah lama, elok ambil semula' : ''}
+              <p className="flex flex-wrap gap-x-3 text-sm leading-relaxed text-[var(--muted)]">
+                <span>{goldFetchedAt ? new Date(goldFetchedAt).toLocaleString('ms-MY') : '-'}</span>
+                {isStale(goldFetchedAt, new Date()) && <span>dah lama, elok ambil semula</span>}
               </p>
             </>
           )}

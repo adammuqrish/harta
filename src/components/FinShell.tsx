@@ -111,7 +111,7 @@ function MenuLinks({ showLabels, onNavigate }: { showLabels: boolean; onNavigate
           <div key={item.label}>
             <div
               className={`flex items-center rounded ${
-                active ? 'border-l-2 border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]' : ''
+                active ? 'bg-[var(--accent)]/10 text-[var(--accent)]' : ''
               }`}
             >
               <Link
@@ -215,7 +215,7 @@ export default function FinShell() {
               </Dialog.Content>
             </Dialog.Root>
             <span className="font-semibold">{pathname === '/' ? 'Papan Pemuka' : 'Harta'}</span>
-            {month && <span className="ui-badge inline-flex border border-[var(--line)] text-[var(--muted)]">{month}</span>}
+            {month && <span className="text-sm text-[var(--muted)]">{month}</span>}
             <div aria-live="polite">
               {(pending || (status === 'ready' && !saveError && !conflict)) && (
                 <span className="ui-badge inline-flex border border-[var(--line)] text-[var(--muted)]">
@@ -224,7 +224,7 @@ export default function FinShell() {
               )}
             </div>
             <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
-              <span data-money className="ui-badge hidden border border-amber-500/30 bg-amber-500/10 text-amber-300 md:inline-flex">
+              <span data-money className="hidden text-sm text-amber-300 md:inline-flex">
                 Gold 999: <Money value={gold} />/g
               </span>
               <button

@@ -73,6 +73,8 @@ describe('Semakan untung card', () => {
     expect(within(versa).getByText('−RM 500.00 (−4.2%)')).toBeTruthy()
 
     const note = screen.getByText('Nilai Pelaburan').closest('.ui-card')
-    expect(note?.textContent).toContain('ROI −4.9% · Untung −RM 625.00')
+    expect(note?.textContent).toContain('ROI −4.9%')
+    expect(note?.textContent).toContain('Untung −RM 625.00')
+    expect(note?.textContent).not.toContain('·')
   })
 })
