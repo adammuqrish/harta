@@ -32,7 +32,7 @@ Icons come from `lucide-react`. Reason: each glyph matches the action it sits on
 
 ## Sidebar
 
-Navigation is a left sidebar holding the four page destinations and their sub links. It collapses to icons on desktop through a real toggle, and opens as a drawer from the header button on mobile. The active item carries the accent colour and a left border so it stays clear when labels are hidden. On a phone the drawer closes on navigation and with Escape, and the primary controls stay at least 44px wide.
+Navigation is a left sidebar holding the four page destinations and their sub links. It collapses to icons on desktop through a real toggle, and opens as a drawer from the header button on mobile. The active item carries the accent colour and a background tint so it stays clear when labels are hidden. On a phone the drawer closes on navigation and with Escape, and the primary controls stay at least 44px wide.
 
 ## Small controls
 
