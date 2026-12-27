@@ -17,6 +17,15 @@ import { Badge, Bar, Card, Screen } from '../components/ui'
 
 type Range = '1M' | '6M' | 'YTD' | 'ALL'
 
+const SCOPE_LABELS: Record<string, string> = {
+  net: 'Nilai bersih',
+  investment: 'Pelaburan',
+  saving: 'Simpanan',
+  spending: 'Dompet',
+  cash: 'Tunai',
+  retirement: 'Persaraan',
+}
+
 function emptyText(value: number | null | undefined): string {
   return value === null || value === undefined ? 'Belum ada data' : formatRM(value)
 }
@@ -67,7 +76,11 @@ export default function Dashboard() {
   const askedRange = searchParams.get('range')
   const range: Range =
     askedRange === '1M' || askedRange === '6M' || askedRange === 'YTD' || askedRange === 'ALL' ? askedRange : '6M'
-  const scope = searchParams.get('scope') ?? 'net'
+  const askedScope = searchParams.get('scope')
+  const scope =
+    askedScope !== null && (askedScope in SCOPE_LABELS || data.accounts.some((a) => a.id === askedScope))
+      ? askedScope
+      : 'net'
   const [query, setQuery] = useState('')
   const [topupGoal, setTopupGoal] = useState<string | null>(null)
   const [topupAccount, setTopupAccount] = useState('')
@@ -111,8 +124,7 @@ export default function Dashboard() {
       })),
     [months, data, scope],
   )
-  const scopeLabels: Record<string, string> = { net: 'Nilai bersih', investment: 'Pelaburan', saving: 'Simpanan', spending: 'Dompet', cash: 'Tunai', retirement: 'Persaraan' }
-  const scopeTitle = scopeLabels[scope] ?? data.accounts.find((a) => a.id === scope)?.name ?? 'Carta'
+  const scopeTitle = SCOPE_LABELS[scope] ?? data.accounts.find((a) => a.id === scope)?.name ?? 'Carta'
 
   const budgets = carriedBudgets(data.budgets, month)
   const spent = spentByCategory(data.transactions, month)

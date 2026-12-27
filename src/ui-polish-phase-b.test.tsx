@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { Toaster } from 'sonner'
+import { Toaster, toast } from 'sonner'
 import Dashboard from './pages/Dashboard'
 import Money from './pages/Money'
 import QuickRecord from './components/QuickRecord'
@@ -18,6 +18,7 @@ beforeAll(() => {
 })
 
 afterEach(() => {
+  toast.dismiss()
   cleanup()
   useHarta.setState({ data: EMPTY_DATA })
 })
@@ -113,6 +114,40 @@ describe('UI polish phase B', () => {
     expect(indicator.style.transform).toBe('translateX(132px)')
   })
 
+  it('ignores a second delete click on the same row', async () => {
+    const month = monthOf(new Date())
+    useHarta.setState({
+      data: {
+        ...EMPTY_DATA,
+        transactions: [
+          { id: 't-nasi', date: `${month}-05`, kind: 'expense', amount: 12, accountId: null, toAccountId: null, category: 'makan', note: 'Nasi', relief: null },
+        ],
+      },
+    })
+    const user = userEvent.setup()
+    renderPage(<Money />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Buang Nasi' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Buang Nasi' }))
+    await waitFor(() => expect(screen.queryByText('Nasi')).toBeNull())
+    expect(await screen.findAllByText('Rekod dibuang')).toHaveLength(1)
+
+    await user.click(screen.getByRole('button', { name: 'Batal' }))
+    expect(useHarta.getState().data.transactions).toHaveLength(1)
+  })
+
+  it('keeps Enter working on Quick Record buttons when the amount is empty', async () => {
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value() { this.open = true } })
+    Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value() { this.open = false } })
+    const onClose = vi.fn()
+    const user = userEvent.setup()
+    render(<QuickRecord open onClose={onClose} />)
+
+    screen.getByRole('button', { name: 'Tutup' }).focus()
+    await user.keyboard('{Enter}')
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('stages dialogs and origin-aware selects with the shared ease-out token', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
     const controls = readFileSync(resolve(process.cwd(), 'src/components/form-controls.tsx'), 'utf8')
@@ -122,6 +157,7 @@ describe('UI polish phase B', () => {
     expect(css).toContain('.harta-dialog[data-state="open"]')
     expect(css).toContain('.harta-select-content[data-state="open"]')
     expect(css).toContain('prefers-reduced-motion: reduce')
+    expect(css).not.toMatch(/@keyframes harta-dialog-(in|out)[\s\S]*?transform: translate\(-50%/)
     expect(controls).toContain('var(--radix-select-content-transform-origin)')
   })
 })

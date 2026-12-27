@@ -44,7 +44,7 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
     (accountId === '' || hasActiveAccount) &&
     (tab !== 'Investment' || hasActiveAccount)
 
-  function attemptSubmit(event: KeyboardEvent<HTMLDialogElement>) {
+  function attemptSubmit(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key !== 'Enter' || canSave) return
     event.preventDefault()
     setTouched({ amount: true, account: true })
@@ -98,7 +98,6 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
         event.preventDefault()
         onClose()
       }}
-      onKeyDown={attemptSubmit}
       onClick={(event) => {
         if (isOutsideRect(event, event.currentTarget.getBoundingClientRect())) onClose()
       }}
@@ -131,6 +130,7 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               onBlur={() => setTouched((current) => ({ ...current, amount: true }))}
+              onKeyDown={attemptSubmit}
               className={`ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)] ${shakeField === 'amount' ? 'harta-shake' : ''}`}
             />
           </label>

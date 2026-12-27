@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import Dashboard from './pages/Dashboard'
 import Money from './pages/Money'
 import { useHarta } from './data/store'
@@ -18,6 +18,11 @@ afterEach(() => {
 function LocationEcho() {
   const { search } = useLocation()
   return <span data-testid="location">{search}</span>
+}
+
+function BackButton() {
+  const navigate = useNavigate()
+  return <button type="button" onClick={() => navigate(-1)}>Back</button>
 }
 
 describe('UI polish phase A', () => {
@@ -34,6 +39,34 @@ describe('UI polish phase A', () => {
     await user.click(screen.getByRole('button', { name: 'Bulan seterusnya' }))
     expect((screen.getByLabelText('Bulan') as HTMLInputElement).value).toBe('2026-04')
     expect(screen.getByTestId('location').textContent).toBe('?month=2026-04')
+  })
+
+  it('follows browser history for the Money month', async () => {
+    const user = userEvent.setup()
+    const current = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
+    render(
+      <MemoryRouter initialEntries={['/duit']}>
+        <Money />
+        <BackButton />
+      </MemoryRouter>,
+    )
+
+    expect((screen.getByLabelText('Bulan') as HTMLInputElement).value).toBe(current)
+    await user.click(screen.getByRole('button', { name: 'Bulan seterusnya' }))
+    expect((screen.getByLabelText('Bulan') as HTMLInputElement).value).not.toBe(current)
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect((screen.getByLabelText('Bulan') as HTMLInputElement).value).toBe(current)
+  })
+
+  it('falls back to the default scope when the Dashboard query is invalid', () => {
+    render(
+      <MemoryRouter initialEntries={['/?scope=typo']}>
+        <Dashboard />
+      </MemoryRouter>,
+    )
+
+    expect((screen.getByLabelText('Skop carta') as HTMLSelectElement).value).toBe('net')
+    expect(screen.getByRole('heading', { name: 'Nilai bersih' })).toBeTruthy()
   })
 
   it('keeps Dashboard range and scope in the URL', async () => {

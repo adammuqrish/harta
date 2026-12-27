@@ -24,9 +24,7 @@ export default function Money() {
   const { data, dispatch } = useHarta()
   const [searchParams, setSearchParams] = useSearchParams()
   const askedMonth = searchParams.get('month')
-  const [month, setMonth] = useState(
-    askedMonth !== null && /^\d{4}-\d{2}$/.test(askedMonth) ? askedMonth : monthOf(new Date()),
-  )
+  const month = askedMonth !== null && /^\d{4}-\d{2}$/.test(askedMonth) ? askedMonth : monthOf(new Date())
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState<TransactionKind>('expense')
@@ -43,6 +41,7 @@ export default function Money() {
   const [shakeField, setShakeField] = useState<'amount' | 'date' | null>(null)
   const timers = useRef<number[]>([])
   const savedTimer = useRef<number | null>(null)
+  const removing = useRef<string | null>(null)
 
   useEffect(() => () => {
     for (const id of timers.current) window.clearTimeout(id)
@@ -69,7 +68,6 @@ export default function Money() {
 
   function changeMonth(next: string) {
     if (next === '') return
-    setMonth(next)
     setSearchParams((current) => {
       const params = new URLSearchParams(current)
       if (next === monthOf(new Date())) params.delete('month')
@@ -150,6 +148,8 @@ export default function Money() {
   }
 
   function removeTransaction(transaction: Transaction) {
+    if (removing.current === transaction.id) return
+    removing.current = transaction.id
     setRemovingId(transaction.id)
     schedule(220, () => {
       dispatch({ type: 'removeTransaction', id: transaction.id })
@@ -160,6 +160,7 @@ export default function Money() {
         },
         duration: 15000,
       })
+      removing.current = null
       setRemovingId((current) => (current === transaction.id ? null : current))
     })
   }
