@@ -14,7 +14,10 @@
   --warning: #FBBF24;
   --info: #60A5FA;
   --radius-btn: 6px;
+  --radius-select: 8px;
   --radius-card: 10px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.22);
   --harta-space-1: 4px;
   --harta-space-2: 8px;
   --harta-space-3: 12px;
@@ -27,6 +30,13 @@
   --date-width: 220px;
   --date-icon-space: 40px;
   color-scheme: dark;
+}
+
+@layer base {
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
 }
 
 html,
@@ -61,6 +71,7 @@ body {
 .ui-card {
   min-width: 0;
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 .ui-button,
@@ -76,6 +87,7 @@ body {
   font-size: var(--control-font-size);
   font-weight: 500;
   line-height: var(--control-line-height);
+  transition: filter 160ms var(--ease-out), transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
 
 .ui-button-sm,
@@ -405,6 +417,103 @@ table.w-full th {
 
 ::selection {
   background: rgba(52, 211, 153, 0.3);
+}
+
+@keyframes harta-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes harta-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes harta-dialog-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes harta-dialog-out {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(0.97); }
+}
+
+@keyframes harta-drawer-in {
+  from { opacity: 0; transform: translateX(-100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes harta-quick-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes harta-select-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes harta-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes harta-row-collapse {
+  from { opacity: 1; padding-top: 12px; padding-bottom: 12px; }
+  to { opacity: 0; padding-top: 0; padding-bottom: 0; }
+}
+
+.harta-overlay[data-state="open"] {
+  animation: harta-overlay-in 160ms var(--ease-out);
+}
+
+.harta-overlay[data-state="closed"] {
+  animation: harta-overlay-out 120ms var(--ease-out);
+}
+
+.harta-dialog[data-state="open"] {
+  animation: harta-dialog-in 180ms var(--ease-out);
+}
+
+.harta-dialog[data-state="closed"] {
+  animation: harta-dialog-out 120ms var(--ease-out);
+}
+
+.mobile-nav-drawer[data-state="open"] {
+  animation: harta-drawer-in 180ms var(--ease-out);
+}
+
+.harta-quick-record[data-state="open"] {
+  animation: harta-quick-in 180ms var(--ease-out);
+}
+
+.harta-quick-record[data-state="open"]::backdrop {
+  backdrop-filter: blur(3px);
+}
+
+.harta-select-content[data-state="open"] {
+  animation: harta-select-in 140ms var(--ease-out);
+}
+
+.harta-shake {
+  animation: harta-shake 300ms var(--ease-out);
+}
+
+.money-row-removing td {
+  animation: harta-row-collapse 220ms var(--ease-out) forwards;
+  overflow: hidden;
+}
+
+.range-indicator {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 44px;
+  border-radius: var(--radius-btn);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  transition: transform 220ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {

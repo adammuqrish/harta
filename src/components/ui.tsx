@@ -10,7 +10,7 @@ export function Screen({ children }: { children: ReactNode }) {
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <section
-      className={`ui-card border border-[var(--line)] bg-[var(--panel)] p-4 shadow-sm ${className}`}
+      className={`ui-card bg-[var(--panel)] p-4 ${className}`}
     >
       {children}
     </section>
