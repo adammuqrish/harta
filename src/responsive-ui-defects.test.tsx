@@ -73,11 +73,11 @@ describe('confirmed responsive UI defects', () => {
     }
   })
 
-  it('uses the muted token for shared search border contrast', () => {
+  it('uses the line-strong token for shared search border contrast', () => {
     const css = src('./index.css')
     const searchRule = css.match(/\.ui-search\s*\{([^}]*)\}/s)?.[1] ?? ''
 
-    expect(searchRule).toContain('border: 1px solid var(--muted);')
+    expect(searchRule).toContain('border: 1px solid var(--line-strong);')
   })
 
   it('raises Budget number border contrast only on Had bulan ini inputs', () => {

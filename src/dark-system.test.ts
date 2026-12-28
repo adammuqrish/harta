@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest'
 describe('dark system', () => {
   it('defines dark tokens', () => {
     const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
-    expect(css).toContain('#0B1220')
+    expect(css).toContain('#0A101B')
+    for (const token of ['--line-strong', '--accent-ink', '--error', '--accent-hover', '--accent-pressed']) {
+      expect(css).toContain(token)
+    }
     expect(css).toContain('.money-blur')
   })
 
