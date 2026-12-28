@@ -88,7 +88,7 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
   return (
     <Dialog.Root open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <Dialog.Content
-        className="harta-quick-record !fixed !inset-y-0 !right-0 !left-auto !top-0 !m-0 !flex h-[100dvh] max-h-[100dvh] w-full max-w-sm flex-col !translate-x-0 !translate-y-0 overflow-hidden !rounded-none !border-0 !border-l !border-[var(--line)] !bg-[var(--panel)] !p-4 !pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--text)] shadow-xl sm:!p-5 sm:!pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+        className="harta-quick-record !fixed !inset-y-0 !right-0 !left-auto !top-0 !m-0 !flex h-[100dvh] max-h-[100dvh] w-full !max-w-sm flex-col !translate-x-0 !translate-y-0 overflow-hidden !rounded-none !border-0 !border-l !border-[var(--line)] !bg-[var(--panel)] !p-4 !pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--text)] shadow-xl sm:!p-5 sm:!pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
       >
         <Dialog.Description className="sr-only">
           Rekod pantas untuk transaksi atau baki pelaburan.

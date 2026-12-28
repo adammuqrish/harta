@@ -260,33 +260,35 @@ export default function Dashboard() {
               </Select.Root>
             </div>
           </div>
-          {chartData.length < 2 ? (
-            <p className="py-10 text-center text-sm text-[var(--muted)]">Belum cukup bulan untuk carta</p>
-          ) : (
-            <div id="dashboard-chart" role="img" aria-label={`Carta garis ${scopeTitle} untuk ${RANGE_DESCRIPTION[range]}`} className="h-[180px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData}>
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                  <YAxis hide />
-                  <Tooltip content={<ChartTooltip />} />
-                  <Line
-                    type="linear"
-                    dataKey="value"
-                    stroke="var(--accent)"
-                    strokeWidth={2}
-                    dot={({ cx, cy, index }) =>
-                      cx !== undefined && cy !== undefined ? (
-                        <rect key={index} x={cx - 2} y={cy - 2} width={4} height={4} fill="var(--accent)" />
-                      ) : (
-                        <g />
-                      )
-                    }
-                    activeDot={{ r: 3 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+          <div id="dashboard-chart" role="tabpanel" aria-labelledby={`dashboard-range-tab-${RANGE_ITEMS.findIndex((item) => item.value === range)}`}>
+            {chartData.length < 2 ? (
+              <p className="py-10 text-center text-sm text-[var(--muted)]">Belum cukup bulan untuk carta</p>
+            ) : (
+              <div role="img" aria-label={`Carta garis ${scopeTitle} untuk ${RANGE_DESCRIPTION[range]}`} className="h-[180px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={chartData}>
+                    <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                    <YAxis hide />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Line
+                      type="linear"
+                      dataKey="value"
+                      stroke="var(--accent)"
+                      strokeWidth={2}
+                      dot={({ cx, cy, index }) =>
+                        cx !== undefined && cy !== undefined ? (
+                          <rect key={index} x={cx - 2} y={cy - 2} width={4} height={4} fill="var(--accent)" />
+                        ) : (
+                          <g />
+                        )
+                      }
+                      activeDot={{ r: 3 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
         </Card>
 
         <Card>

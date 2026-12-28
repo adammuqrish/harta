@@ -211,7 +211,7 @@ export default function Money() {
 
       <Dialog.Root open={open} onOpenChange={(isOpen) => !isOpen && closeForm()}>
       {open && (
-        <Dialog.Content className="max-w-[640px]">
+        <Dialog.Content className="!max-w-[640px]">
           <div className="mb-3 flex items-center justify-between gap-2 text-sm font-medium text-[var(--text)]">
             <span className="flex items-center gap-2">
               <Pencil size={16} /> <Dialog.Title className="!text-sm !font-medium">{editingId === null ? 'Rekod baru' : 'Ubah rekod'}</Dialog.Title>
