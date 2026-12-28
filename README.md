@@ -172,6 +172,8 @@ Setiap perubahan skema direkod di sini. Bila ada migrasi baharu, tambah satu bar
 | Betulkan migrasi `withdrawal` untuk MySQL 8 (buang `if not exists`) | `server/migration-add-withdrawal.sql` | `81b122c` |
 | Jadual `gold_prices` (harga emas sehari), pemasangan baharu | `server/schema.sql` | `0efed01` |
 | Jadual `gold_prices`, pangkalan data sedia ada | `server/migration-add-gold-prices.sql` | `0efed01` |
+| Lajur `transactions.id` `varchar(64)` (ID transaksi bil), pemasangan baharu | `server/schema.sql` | `b569af6` |
+| Lajur `transactions.id` `varchar(64)`, pangkalan data sedia ada | `server/migration-widen-transaction-id.sql` | `b569af6` |
 
 ## Ujian
 
