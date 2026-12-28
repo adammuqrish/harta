@@ -145,6 +145,22 @@ C:\xampp\mysql\bin\mysql.exe -u root -p harta < server\migration-add-gold-prices
 
 Selepas itu, harga lama belum wujud. Bulan yang tiada harga simpanan guna harga tersimpan terdekat sebelum itu. Kalau langsung tiada, ia guna harga hari ini.
 
+### ID transaksi bil (`transactions.id`)
+
+ID transaksi bil ialah `bill-<id bil>-<bulan>`, iaitu 49 aksara untuk ID bil 36 aksara. Lajur lama `varchar(40)` memotongnya, jadi bil yang ditanda pada dua bulan berbeza bertembung. Migrasi ini melebarkan lajur dan membetulkan baris yang dah terpotong berdasarkan `bill_payments`. Pemasangan baharu tak perlu: `server/schema.sql` dah guna `varchar(64)`.
+
+Untuk pangkalan data sedia ada, jalankan arahan ini sekali sahaja:
+
+```bash
+mysql -u root -p harta < server/migration-widen-transaction-id.sql
+```
+
+Atau dengan klien XAMPP:
+
+```bash
+C:\xampp\mysql\bin\mysql.exe -u root -p harta < server\migration-widen-transaction-id.sql
+```
+
 ### Rekod migrasi
 
 Setiap perubahan skema direkod di sini. Bila ada migrasi baharu, tambah satu baris.

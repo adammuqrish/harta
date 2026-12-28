@@ -1,4 +1,15 @@
+import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+describe('schema.sql', () => {
+  it('fits the longest bill transaction id in transactions.id', () => {
+    // 'bill-' + 36-char uuid + '-YYYY-MM' = 49 chars
+    const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8')
+    const table = schema.match(/create table if not exists transactions \(([\s\S]*?)\) engine/i)[1]
+    const width = Number(table.match(/\bid\s+varchar\((\d+)\)/i)[1])
+    expect(width).toBeGreaterThanOrEqual(49)
+  })
+})
 
 // Runs only against a scratch database named in TEST_DB_NAME. It wipes that database's rows.
 const scratch = process.env.TEST_DB_NAME

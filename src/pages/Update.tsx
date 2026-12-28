@@ -207,7 +207,7 @@ export default function Update() {
                         className="contribution-input w-full max-w-none"
                       />
                       <label htmlFor={`withdrawal-${account.id}`} className="text-xs text-[var(--muted)]">
-                        Wang ditarik untuk {account.name}
+                        Wang dikeluarkan dari {account.name}
                       </label>
                       <Input
                         id={`withdrawal-${account.id}`}

@@ -26,7 +26,7 @@ create table if not exists balances (
 ) engine = innodb;
 
 create table if not exists transactions (
-  id            varchar(40)   not null primary key,
+  id            varchar(64)   not null primary key,
   occurred_on   date          not null,
   kind          enum('income','expense','transfer') not null,
   amount        decimal(15,2) not null,
