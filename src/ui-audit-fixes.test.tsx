@@ -54,7 +54,7 @@ describe('rendered UI audit fixes', () => {
     const save = screen.getByRole('button', { name: /Simpan/ }) as HTMLButtonElement
 
     expect(save.disabled).toBe(true)
-    await user.type(screen.getByLabelText('Jumlah (RM)'), '12.50')
+    await user.type(screen.getByLabelText('Jumlah (RM)'), '1250')
     expect(save.disabled).toBe(false)
   })
 
@@ -73,7 +73,7 @@ describe('rendered UI audit fixes', () => {
 
     await user.click(screen.getByRole('button', { name: 'Pelaburan' }))
     expect(save.textContent).not.toContain('RM 0.00')
-    await user.type(screen.getByLabelText('Jumlah (RM)'), '12.50')
+    await user.type(screen.getByLabelText('Jumlah (RM)'), '1250')
     expect(save.disabled).toBe(true)
     expect(save.textContent).toContain('RM 12.50')
     await user.selectOptions(screen.getByLabelText('Akaun'), 'account-1')
@@ -94,7 +94,7 @@ describe('rendered UI audit fixes', () => {
     const save = screen.getByRole('button', { name: /Simpan/ }) as HTMLButtonElement
 
     await user.click(screen.getByRole('button', { name: 'Pelaburan' }))
-    await user.type(screen.getByLabelText('Jumlah (RM)'), '12.50')
+    await user.type(screen.getByLabelText('Jumlah (RM)'), '1250')
     await user.selectOptions(screen.getByLabelText('Akaun'), 'account-1')
     expect(save.disabled).toBe(false)
     useHarta.setState((state) => ({
@@ -153,9 +153,9 @@ describe('rendered UI audit fixes', () => {
 
     await user.click(screen.getByRole('button', { name: 'Ubah Nasi' }))
     const amount = screen.getByLabelText('Jumlah (RM)') as HTMLInputElement
-    expect(amount.value).toBe('12.5')
+    expect(amount.value).toBe('12.50')
     await user.clear(amount)
-    await user.type(amount, '25')
+    await user.type(amount, '2500')
     await user.click(screen.getByRole('button', { name: 'Simpan perubahan' }))
 
     const rows = document.querySelectorAll('tbody tr')
@@ -221,7 +221,7 @@ describe('rendered UI audit fixes', () => {
     await user.type(screen.getByLabelText('Nama bil'), 'Internet')
 
     expect(save.disabled).toBe(true)
-    await user.type(screen.getByLabelText('Jumlah (RM)'), '120')
+    await user.type(screen.getByLabelText('Jumlah (RM)'), '12000')
     await user.clear(screen.getByLabelText('Hari bayar'))
     await user.type(screen.getByLabelText('Hari bayar'), '19')
     expect(save.disabled).toBe(false)

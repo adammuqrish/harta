@@ -14,7 +14,7 @@ import { performanceForMonth } from '../lib/performance'
 import SectionLabel from '../components/SectionLabel'
 import { Plus } from 'lucide-react'
 import { PageTitle, Card, Divider } from '../components/ui'
-import { Input, Progress } from '../components/form-controls'
+import { Input, MoneyInput, Progress } from '../components/form-controls'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -190,12 +190,10 @@ export default function Plan() {
 
         <label className="block text-xs text-[var(--muted)]">
           Belanja bulanan
-          <Input
-            type="text"
-            inputMode="decimal"
+          <MoneyInput
             placeholder="0.00"
             value={spendDraft ?? (spend === 0 ? '' : String(spend))}
-            onChange={(e) => setSpendDraft(e.target.value)}
+            onChange={setSpendDraft}
             onBlur={saveSpend}
             className="mt-2"
           />
@@ -240,11 +238,9 @@ export default function Plan() {
             </label>
             <label className="text-xs text-[var(--muted)]">
               Sasaran (RM)
-              <Input
-                type="text"
-                inputMode="decimal"
+              <MoneyInput
                 value={goalTarget}
-                onChange={(e) => setGoalTarget(e.target.value)}
+                onChange={setGoalTarget}
                 placeholder="100000"
                 className="mt-2"
               />

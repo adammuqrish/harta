@@ -11,7 +11,7 @@ import { CATEGORIES, CATEGORY_LABEL } from '../data/labels'
 import { BUCKETS } from '../lib/buckets'
 import { defaultPerformance } from '../lib/performance'
 import { Badge, Card, Divider, PageTitle, Button as HartaButton } from '../components/ui'
-import { Input, Select, Checkbox } from '../components/form-controls'
+import { Input, MoneyInput, Select, Checkbox } from '../components/form-controls'
 import { AlertDialog } from '../components/dialog'
 
 interface Form {
@@ -241,11 +241,9 @@ export default function Accounts() {
             {form.id === null && latestMonth(data) !== null && (
               <label className="mt-3 block text-xs text-[var(--muted)]">
                 Baki pada {formatMonth(latestMonth(data) ?? month)} (kosongkan kalau akaun ini betul-betul baharu)
-                <Input
-                  type="number"
-                  min="0"
+                <MoneyInput
                   value={openingBalance}
-                  onChange={(e) => setOpeningBalance(e.target.value)}
+                  onChange={setOpeningBalance}
                   placeholder="0.00"
                   className="mt-2"
                 />

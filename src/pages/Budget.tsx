@@ -18,7 +18,7 @@ import {
   spentInMonth,
 } from '../lib/budget'
 import { Bar, Empty, Button, Money, MonthStep, PageTitle, Card, Divider, Section } from '../components/ui'
-import { Input, Checkbox } from '../components/form-controls'
+import { Input, MoneyInput, Checkbox } from '../components/form-controls'
 
 // Slices need distinct fills; the legend names every slice.
 const TREND_COLORS = ['var(--accent)', 'var(--info)', 'var(--warning)', 'var(--danger)', 'var(--muted)']
@@ -130,12 +130,10 @@ export default function Budget() {
                   <span className="whitespace-nowrap tabular-nums text-xs">
                     <Money value={used} />{limit > 0 ? ` / ${formatRM(limit)}` : ''}
                   </span>
-                  <Input
+                  <MoneyInput
                     id={`budget-${c.id}`}
-                    type="text"
-                    inputMode="decimal"
                     value={budgetFor(c.id)}
-                    onChange={(e) => setBudgetEdits({ ...budgetEdits, [c.id]: e.target.value })}
+                    onChange={(v) => setBudgetEdits({ ...budgetEdits, [c.id]: v })}
                     onBlur={() => saveBudget(c.id)}
                     placeholder="had"
                     aria-label={`Had ${c.name}`}
@@ -202,7 +200,7 @@ export default function Budget() {
                 <Input value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Internet" className="mt-2" />
               </label>
               <label className="text-sm text-[var(--text)]">Jumlah (RM)
-                <Input type="text" inputMode="decimal" value={billAmount} onChange={(e) => setBillAmount(e.target.value)} placeholder="120.00" className="mt-2" />
+                <MoneyInput value={billAmount} onChange={setBillAmount} placeholder="120.00" className="mt-2" />
               </label>
               <label className="text-sm text-[var(--text)]">Hari bayar
                 <Input type="number" min="1" max="31" value={billDay} onChange={(e) => setBillDay(e.target.value)} className="mt-2" />

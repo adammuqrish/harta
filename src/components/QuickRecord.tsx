@@ -9,6 +9,7 @@ import { lastUpdated } from '../lib/networth'
 import { formatRM } from '../lib/money'
 import { isOutsideRect } from '../lib/dialog'
 import { Button } from './ui'
+import { MoneyInput } from './form-controls'
 
 type Tab = 'Expense' | 'Income' | 'Investment'
 
@@ -124,11 +125,9 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
         <div className="block text-sm">
           <label className="block">
             <span className="block">Jumlah (RM)</span>
-            <input
-              type="text"
-              inputMode="decimal"
+            <MoneyInput
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={setAmount}
               onBlur={() => setTouched((current) => ({ ...current, amount: true }))}
               onKeyDown={attemptSubmit}
               className={`ui-control mt-2 w-full border border-[var(--line)] bg-[var(--panel)] ${shakeField === 'amount' ? 'harta-shake' : ''}`}

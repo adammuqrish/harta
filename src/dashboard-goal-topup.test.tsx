@@ -39,7 +39,7 @@ describe('Dashboard goal topup', () => {
 
     await user.click(screen.getByRole('button', { name: 'Topup' }))
     await user.selectOptions(screen.getByLabelText('Pilih akaun'), 'a1')
-    await user.type(screen.getByLabelText('Jumlah tambah (RM)'), '50')
+    await user.type(screen.getByLabelText('Jumlah tambah (RM)'), '5000')
     await user.click(screen.getByRole('button', { name: 'Simpan' }))
 
     expect(mockDispatch).toHaveBeenCalledTimes(1)

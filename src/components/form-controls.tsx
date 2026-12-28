@@ -4,6 +4,7 @@ import * as ProgressPrimitive from '@radix-ui/react-progress'
 // Radix Select provides keyboard accessibility (Escape, arrows, focus management).
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { Check, ChevronDown, ChevronUp } from 'lucide-react'
+import { parseAmount } from '../lib/amounts'
 
 const inputBase =
   'flex h-[var(--control-height)] w-full min-w-0 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel)] px-[var(--control-padding-x)] text-[var(--control-font-size)] leading-[var(--control-line-height)] text-[var(--text)] placeholder:text-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50'
@@ -18,6 +19,67 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
 })
 
 Input.displayName = 'Input'
+
+export function formatCentsInput(raw: string): string {
+  const digits = raw.replace(/\D/g, '').replace(/^0+/, '')
+  if (digits === '') return ''
+  const padded = digits.padStart(3, '0')
+  return `${padded.slice(0, -2)}.${padded.slice(-2)}`
+}
+
+export interface MoneyInputProps
+  extends Omit<InputProps, 'onChange' | 'type' | 'inputMode' | 'value'> {
+  value: string
+  onChange: (value: string) => void
+}
+
+export const MoneyInput = React.forwardRef<HTMLInputElement, MoneyInputProps>(function MoneyInput(
+  { value, onChange, onFocus, onClick, className = '', ...props },
+  ref
+) {
+  const innerRef = React.useRef<HTMLInputElement | null>(null)
+  const moveCaret = React.useRef(false)
+  const shown = value === '' ? '' : (parseAmount(value)?.toFixed(2) ?? '')
+
+  React.useLayoutEffect(() => {
+    if (!moveCaret.current) return
+    moveCaret.current = false
+    const el = innerRef.current
+    if (el !== null && document.activeElement === el) {
+      const end = el.value.length
+      el.setSelectionRange(end, end)
+    }
+  }, [shown])
+
+  return (
+    <Input
+      {...props}
+      ref={(node) => {
+        innerRef.current = node
+        if (typeof ref === 'function') ref(node)
+        else if (ref !== null) ref.current = node
+      }}
+      type="text"
+      inputMode="decimal"
+      value={shown}
+      onChange={(e) => {
+        moveCaret.current = true
+        onChange(formatCentsInput(e.target.value))
+      }}
+      onFocus={(e) => {
+        e.currentTarget.select()
+        onFocus?.(e)
+      }}
+      onClick={(e) => {
+        e.currentTarget.select()
+        onClick?.(e)
+      }}
+      className={className}
+    />
+  )
+})
+
+MoneyInput.displayName = 'MoneyInput'
 
 export interface CheckboxProps
   extends React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { toast } from 'sonner'
 import { Select } from '../components/form-controls'
-import { Input } from '../components/form-controls'
+import { Input, MoneyInput } from '../components/form-controls'
 
 import { Link, useSearchParams } from 'react-router-dom'
 import { Check, Pencil, Plus, Search, X } from 'lucide-react'
@@ -242,11 +242,9 @@ export default function Money() {
             <div className="flex flex-col">
               <label className="text-sm text-[var(--text)]">
                 Jumlah (RM)
-                <Input
-                  type="text"
-                  inputMode="decimal"
+                <MoneyInput
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={setAmount}
                   onBlur={() => setTouched((current) => ({ ...current, amount: true }))}
                   placeholder="0.00"
                   className={`mt-2 w-full ${shakeField === 'amount' ? 'harta-shake' : ''}`}

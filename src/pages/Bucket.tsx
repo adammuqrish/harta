@@ -8,7 +8,7 @@ import { monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import { PageTitle, Card, Divider } from '../components/ui'
-import { Input } from '../components/form-controls'
+import { Input, MoneyInput } from '../components/form-controls'
 
 export default function Bucket() {
   const { data, dispatch } = useHarta()
@@ -114,14 +114,12 @@ export default function Bucket() {
                         <span>Tinggal {formatRM(row.remaining)}</span>
                       </span>
                       <label htmlFor={`pot-target-${row.pot.id}`} className="mt-2 block text-xs text-[var(--muted)]">Sasaran {row.pot.name}</label>
-                      <Input
+                      <MoneyInput
                         id={`pot-target-${row.pot.id}`}
-                        type="text"
-                        inputMode="decimal"
                         aria-label={`Sasaran ${row.pot.name}`}
                         value={targetEdits[row.pot.id] ?? String(row.pot.target)}
-                        onChange={(e) =>
-                          setTargetEdits({ ...targetEdits, [row.pot.id]: e.target.value })
+                        onChange={(v) =>
+                          setTargetEdits({ ...targetEdits, [row.pot.id]: v })
                         }
                         onBlur={() => saveTarget(row.pot.id)}
                         placeholder="Sasaran RM"
@@ -186,11 +184,9 @@ export default function Bucket() {
                   </label>
                   <label className="w-[130px] text-sm text-[var(--muted)]">
                     Sasaran (RM)
-                    <Input
-                      type="text"
-                      inputMode="decimal"
+                    <MoneyInput
                       value={target}
-                      onChange={(e) => setTarget(e.target.value)}
+                      onChange={setTarget}
                       placeholder="0.00"
                       className="mt-2"
                     />

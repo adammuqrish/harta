@@ -14,6 +14,7 @@ import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import { EXPENSE_CATEGORIES, KIND_LABEL } from '../data/labels'
 import { Badge, Bar, Card, Screen } from '../components/ui'
+import { MoneyInput } from '../components/form-controls'
 
 type Range = '1M' | '6M' | 'YTD' | 'ALL'
 
@@ -335,7 +336,7 @@ export default function Dashboard() {
                           </select>
                         </label>
                         <label className="w-24 text-xs text-[var(--muted)]">Jumlah tambah (RM)
-                          <input type="text" inputMode="decimal" value={topupAmount} onChange={(e) => setTopupAmount(e.target.value)} className="ui-control mt-1 w-full border border-[var(--line)] bg-[var(--panel)]" />
+                          <MoneyInput value={topupAmount} onChange={setTopupAmount} className="ui-control mt-1 w-full border border-[var(--line)] bg-[var(--panel)]" />
                         </label>
                         <button type="button" onClick={saveTopup} className="ui-button ui-button-sm ui-button-primary">Simpan</button>
                       </div>

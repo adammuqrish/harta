@@ -10,7 +10,7 @@ import { isPerformanceAccount } from '../lib/performance'
 import { balanceUpdatesToSave } from '../lib/update-plan'
 import { suggestedWithdrawal, suggestedContribution, duplicateWarning, withdrawalBreakdown } from '../lib/withdrawal-suggestion'
 import { Button, MonthStep, PageTitle, Card, Section } from '../components/ui'
-import { Input } from '../components/form-controls'
+import { Input, MoneyInput } from '../components/form-controls'
 
 function bucketRank(account: Account): number {
   if (account.bucket === 'investment') return 0
@@ -177,12 +177,10 @@ export default function Update() {
                           : 'Belum ada baki sebelum ini'}
                       </span>
                     </div>
-                    <Input
+                    <MoneyInput
                       id={`balance-${account.id}`}
-                      type="number"
-                      min="0"
                       value={valueOf(account.id)}
-                      onChange={(e) => setEdits({ ...edits, [account.id]: e.target.value })}
+                      onChange={(v) => setEdits({ ...edits, [account.id]: v })}
                       placeholder="Baki baru"
                       className="w-[140px] shrink-0 text-right"
                     />
@@ -197,24 +195,20 @@ export default function Update() {
                       <label htmlFor={`contribution-${account.id}`} className="text-xs text-[var(--muted)]">
                         Modal ditambah untuk {account.name}
                       </label>
-                      <Input
+                      <MoneyInput
                         id={`contribution-${account.id}`}
-                        type="number"
-                        min="0"
                         value={contributionValueOf(account.id)}
-                        onChange={(e) => setContributions({ ...contributions, [account.id]: e.target.value })}
+                        onChange={(v) => setContributions({ ...contributions, [account.id]: v })}
                         placeholder="Contoh: 1,000"
                         className="contribution-input w-full max-w-none"
                       />
                       <label htmlFor={`withdrawal-${account.id}`} className="text-xs text-[var(--muted)]">
                         Wang dikeluarkan dari {account.name}
                       </label>
-                      <Input
+                      <MoneyInput
                         id={`withdrawal-${account.id}`}
-                        type="number"
-                        min="0"
                         value={withdrawalValueOf(account.id)}
-                        onChange={(e) => setWithdrawals({ ...withdrawals, [account.id]: e.target.value })}
+                        onChange={(v) => setWithdrawals({ ...withdrawals, [account.id]: v })}
                         placeholder="Contoh: 300"
                         className="withdrawal-input w-full max-w-none"
                       />

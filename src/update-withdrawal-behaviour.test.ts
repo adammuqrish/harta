@@ -45,8 +45,8 @@ describe('Update withdrawal behaviour', () => {
     }
     const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
     // input value should be manual 999, not suggested 50
-    expect(html).toContain('value="999"')
-    expect(html).not.toContain('value="50"')
+    expect(html).toContain('value="999.00"')
+    expect(html).not.toContain('value="50.00"')
   })
 
   it('manual contribution value wins and is not overwritten', () => {
@@ -70,8 +70,8 @@ describe('Update withdrawal behaviour', () => {
       ],
     }
     const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
-    expect(html).toContain('value="777"')
-    expect(html).not.toContain('value="50"')
+    expect(html).toContain('value="777.00"')
+    expect(html).not.toContain('value="50.00"')
   })
 
   it('Money+ expense 211 + transfer-out 211 gives withdrawal 422', () => {
@@ -106,7 +106,7 @@ describe('Update withdrawal behaviour', () => {
       ],
     }
     const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
-    expect(html).toContain('value="422"')
+    expect(html).toContain('value="422.00"')
     expect(html).toContain('Belanja RM 211.00 + pindahan keluar RM 211.00 = RM 422.00')
   })
 
@@ -142,7 +142,7 @@ describe('Update withdrawal behaviour', () => {
     }
     const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/update'] }, createElement(Update)))
     // contribution input for go prefilled 211
-    expect(html).toContain('value="211"')
+    expect(html).toContain('value="211.00"')
   })
 
   it('eligible account gets its own suggestion', () => {
