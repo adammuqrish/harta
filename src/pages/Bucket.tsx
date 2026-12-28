@@ -89,10 +89,6 @@ export default function Bucket() {
               </div>
             ))}
 
-            {bucket.id === 'investment' && (
-              <p className="text-sm text-[var(--muted)]">StashAway: senarai produk sahaja.</p>
-            )}
-
             {bucket.id === 'saving' && (
               <>
                 <Divider />
