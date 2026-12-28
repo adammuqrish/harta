@@ -105,11 +105,11 @@ export default function Budget() {
   return (
     <>
       <PageTitle title="Bajet & bil" />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <label className="inline-flex w-full items-center gap-2 text-sm text-[var(--text)]">Bulan
+      <div className="mb-4 flex flex-wrap items-end gap-2">
+        <label className="flex flex-col gap-1 text-sm text-[var(--text)]"><span>Bulan</span>
           <Input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[var(--date-width)] max-w-full" />
-          <MonthStep month={month} onChange={setMonth} />
         </label>
+        <MonthStep month={month} onChange={setMonth} />
       </div>
 
       <Card className="mb-4">
@@ -159,6 +159,7 @@ export default function Budget() {
                     <XAxis dataKey="month" tick={{ fontSize: 10 }} interval={0} />
                     <YAxis hide />
                     <Tooltip
+                      cursor={false}
                       formatter={(value) => formatRM(Number(value))}
                       labelFormatter={(_, payload) => payload?.[0]?.payload?.fullMonth ?? ''}
                       contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 10, fontSize: 12 }}

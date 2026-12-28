@@ -203,7 +203,7 @@ export default function FinShell() {
               <Dialog.Content
                 asChild
                 aria-label="Menu navigasi"
-                className="mobile-nav-drawer !fixed inset-y-0 left-0 z-40 flex flex-col overflow-y-auto border-r border-[var(--line)] md:hidden"
+                className="mobile-nav-drawer !fixed !inset-y-0 !left-0 !right-auto !top-0 !z-50 !m-0 !translate-x-0 !translate-y-0 !rounded-none !border-0 !border-r !border-[var(--line)] flex flex-col overflow-y-auto md:hidden"
               >
                 <aside>
                   <Dialog.Title className="sr-only">Menu navigasi</Dialog.Title>

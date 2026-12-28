@@ -48,10 +48,10 @@ describe('layout corrections', () => {
     expect(css).toContain('padding: 0 var(--control-padding-x)')
   })
 
-  it('prevents stretched cards and tight tab rows', () => {
+  it('prevents unintended stretched cards and tight tab rows', () => {
     expect(src('./pages/Accounts.tsx')).toContain('break-inside-avoid')
     expect(src('./pages/Bucket.tsx')).toContain('items-start')
-    expect(src('./pages/Plan.tsx')).toContain('items-start')
+    expect(src('./pages/Plan.tsx')).toContain('<div className="grid gap-4 lg:grid-cols-2">')
     expect(src('./pages/Settings.tsx')).toContain('self-start')
     expect(src('./pages/Products.tsx')).toContain('<Tabs')
   })

@@ -79,7 +79,7 @@ export function ChartTooltip({ active, payload }: { active?: boolean; payload?: 
     <div style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 10, fontSize: 12, padding: 8, width: 'max-content', maxWidth: 'min(260px, calc(100vw - 24px))' }}>
       <div className="text-[var(--muted)]">{point.fullMonth}</div>
       <div data-money className="font-semibold tabular-nums text-[var(--text)]">{formatRM(point.value)}</div>
-      <div className="mt-1" style={{ maxHeight: 180, overflowY: 'auto', paddingRight: 16 }}>
+      <div className="mt-1" style={{ maxHeight: 180, overflowY: 'auto', paddingRight: 16, pointerEvents: 'auto' }}>
         {point.accounts.map((account) => (
           <div key={account.name} className="flex min-w-0 items-baseline justify-between gap-3">
             <span className="min-w-0 truncate text-[var(--text)]">{account.name}</span>
@@ -455,40 +455,40 @@ function ReviewTable({ rows, totals, yearly = false }: { rows: ReviewRow[]; tota
       <caption className="sr-only">{yearly ? 'Dividen tahunan' : 'Semakan untung semua masa'}</caption>
       <thead className="hidden text-[var(--muted)] sm:table-header-group">
         <tr>
-          <th scope="col" className="text-left font-medium">Akaun</th>
-          <th scope="col" className="text-right font-medium">Baki</th>
-          <th scope="col" className="text-right font-medium">Masuk</th>
-          <th scope="col" className="text-right font-medium">Keluar</th>
-          <th scope="col" className="text-right font-medium">Untung</th>
+          <th scope="col" className="py-1.5 text-left font-medium">Akaun</th>
+          <th scope="col" className="py-1.5 pl-3 text-right font-medium">Baki</th>
+          <th scope="col" className="py-1.5 pl-3 text-right font-medium">Masuk</th>
+          <th scope="col" className="py-1.5 pl-3 text-right font-medium">Keluar</th>
+          <th scope="col" className="py-1.5 pl-3 text-right font-medium">Untung</th>
         </tr>
       </thead>
       <tbody className="mt-1 flex min-w-0 flex-col gap-2 sm:table-row-group">
         {rows.map((row) => (
           <tr key={row.accountId} className="flex min-w-0 flex-col gap-1 sm:table-row">
-            <th scope="row" className="min-w-0 truncate text-left text-sm font-medium">{row.name}</th>
-            <td className="min-w-0 sm:text-right">
+            <th scope="row" className="min-w-0 truncate py-1.5 pr-3 text-left text-sm font-medium">{row.name}</th>
+            <td className="min-w-0 py-1.5 pl-3 sm:text-right">
               <span className="text-[var(--muted)] sm:hidden">Baki </span>
               {row.hasBalance ? <span data-money className="tabular-nums">{formatRM(row.balance)}</span> : <span className="text-[var(--muted)]">Belum ada baki</span>}
             </td>
-            <td className="min-w-0 sm:text-right">
+            <td className="min-w-0 py-1.5 pl-3 sm:text-right">
               <span className="text-[var(--muted)] sm:hidden">{yearly ? 'Masuk tahun ini' : 'Masuk'} </span><span data-money className="tabular-nums">{formatRM(row.contribution)}</span>
             </td>
-            <td className="min-w-0 sm:text-right">
+            <td className="min-w-0 py-1.5 pl-3 sm:text-right">
               <span className="text-[var(--muted)] sm:hidden">{yearly ? 'Keluar tahun ini' : 'Keluar'} </span><span data-money className="tabular-nums">{formatRM(row.withdrawal)}</span>
             </td>
-            <td className="min-w-0 sm:text-right">
+            <td className="min-w-0 py-1.5 pl-3 sm:text-right">
               <span className="text-[var(--muted)] sm:hidden">{yearly ? 'Untung tahun ini' : 'Untung'} </span><span data-money className={`tabular-nums font-semibold ${row.gain === null ? 'text-[var(--muted)]' : row.gain >= 0 ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}`}>{formatGain(row.gain, row.percent)}</span>
             </td>
           </tr>
         ))}
       </tbody>
-      <tfoot className="mt-2 flex min-w-0 flex-col gap-1 border-t border-[var(--line)] pt-2 font-semibold sm:table-footer-group">
+      <tfoot className="mt-2 flex min-w-0 flex-col gap-1 border-t border-[var(--line)] font-semibold sm:table-footer-group">
         <tr className="flex min-w-0 flex-col gap-1 sm:table-row">
-          <th scope="row" className="min-w-0 text-left">Jumlah</th>
-          <td className="hidden sm:table-cell" />
-          <td className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Masuk </span><span data-money className="tabular-nums">{formatRM(totals.contributions)}</span></td>
-          <td className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Keluar </span><span data-money className="tabular-nums">{formatRM(totals.withdrawals)}</span></td>
-          <td className="min-w-0 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Untung </span><span data-money className={`tabular-nums ${totals.gain === null ? 'text-[var(--muted)]' : totals.gain >= 0 ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}`}>{formatGain(totals.gain, totals.percent)}</span></td>
+          <th scope="row" className="min-w-0 pb-1.5 pr-3 pt-2 text-left">Jumlah</th>
+          <td className="hidden pb-1.5 pl-3 pt-2 sm:table-cell" />
+          <td className="min-w-0 pb-1.5 pl-3 pt-2 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Masuk </span><span data-money className="tabular-nums">{formatRM(totals.contributions)}</span></td>
+          <td className="min-w-0 pb-1.5 pl-3 pt-2 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Keluar </span><span data-money className="tabular-nums">{formatRM(totals.withdrawals)}</span></td>
+          <td className="min-w-0 pb-1.5 pl-3 pt-2 sm:text-right"><span className="text-[var(--muted)] sm:hidden">Untung </span><span data-money className={`tabular-nums ${totals.gain === null ? 'text-[var(--muted)]' : totals.gain >= 0 ? 'text-[var(--accent)]' : 'text-[var(--danger)]'}`}>{formatGain(totals.gain, totals.percent)}</span></td>
         </tr>
       </tfoot>
     </table>
