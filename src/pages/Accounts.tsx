@@ -311,6 +311,7 @@ export default function Accounts() {
                         onClick={() => edit(account)}
                         className="account-row-button w-full justify-between px-2 py-3"
                       >
+                        <span className="sr-only">Ubah akaun </span>
                         <span className="min-w-0 truncate text-base">{account.name}</span>
                         <span className="min-w-0 break-words tabular-nums text-base">{formatRM(accountValue(data, account, month))}</span>
                       </button>

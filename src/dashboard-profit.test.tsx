@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Dashboard from './pages/Dashboard'
 import { useHarta } from './data/store'
@@ -42,7 +42,7 @@ describe('Dashboard profit percentages', () => {
     const review = screen.getByText('Semakan untung').closest('.ui-card') as HTMLElement
     expect(review.textContent).toContain('Semua masa')
     expect(review.textContent).toContain('Kumulatif sejak baki pertama direkodkan')
-    const rows = within(review).getAllByRole('listitem')
+    const rows = Array.from(review.querySelectorAll('tbody tr'))
     expect(rows).toHaveLength(2)
     expect(rows[0].textContent).toContain('Untung RM 50.00 (5.0%)')
     expect(rows[1].textContent).toContain('Untung tahun ini -')

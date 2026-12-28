@@ -5,7 +5,7 @@ import { Select } from '../components/form-controls'
 import { Input, MoneyInput } from '../components/form-controls'
 
 import { Link, useSearchParams } from 'react-router-dom'
-import { Check, Pencil, Plus, Search, X } from 'lucide-react'
+import { Check, Pencil, Plus, X } from 'lucide-react'
 import { useHarta } from '../data/store'
 import type { Transaction, TransactionKind } from '../data/types'
 import { EXPENSE_CATEGORIES, KIND_LABEL, RELIEFS } from '../data/labels'
@@ -13,7 +13,8 @@ import { dateOf, monthOf } from '../lib/months'
 import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 import { isBillTransaction } from '../lib/bills'
-import { Empty, Button, Money as MoneyValue, MonthStep, PageTitle, Card, Badge } from '../components/ui'
+import { Empty, Button, IconButton, Money as MoneyValue, MonthStep, PageTitle, Card, Badge, SearchInput } from '../components/ui'
+import { Dialog } from '../components/dialog'
 import { filterTransactions } from '../lib/transaction-search'
 
 const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
@@ -208,11 +209,18 @@ export default function Money() {
         </div>
       </div>
 
+      <Dialog.Root open={open} onOpenChange={(isOpen) => !isOpen && closeForm()}>
       {open && (
-        <Card className="mb-4">
-          <div className="mb-3 flex items-center gap-2 text-sm font-medium text-[var(--text)]">
-            <Pencil size={16} /> {editingId === null ? 'Rekod baru' : 'Ubah rekod'}
+        <Dialog.Content className="max-w-[640px]">
+          <div className="mb-3 flex items-center justify-between gap-2 text-sm font-medium text-[var(--text)]">
+            <span className="flex items-center gap-2">
+              <Pencil size={16} /> <Dialog.Title className="!text-sm !font-medium">{editingId === null ? 'Rekod baru' : 'Ubah rekod'}</Dialog.Title>
+            </span>
+            <IconButton aria-label="Tutup" onClick={closeForm} className="hover:bg-[var(--panel-raised)]">
+              <X size={16} />
+            </IconButton>
           </div>
+          <Dialog.Description className="sr-only">Rekod transaksi belanja atau pendapatan.</Dialog.Description>
           <div className="transaction-form grid grid-cols-1 gap-3 md:grid-cols-2" onKeyDown={attemptSubmit}>
             <label className="text-sm text-[var(--text)]">
               Jenis
@@ -310,21 +318,21 @@ export default function Money() {
               )}
             </Button>
           </div>
-        </Card>
+        </Dialog.Content>
       )}
+      </Dialog.Root>
 
       <Card>
-        <div className="ui-search mb-3">
-          <Search size={16} className="shrink-0 text-[var(--muted)]" />
-          <input
-            id="money-transaction-search"
-            aria-label="Cari transaksi"
-            data-compact-input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari"
-          />
-        </div>
+        <SearchInput
+          wrapperClassName="mb-3"
+          iconClassName="shrink-0 text-[var(--muted)]"
+          id="money-transaction-search"
+          aria-label="Cari transaksi"
+          data-compact-input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cari"
+        />
         {filtered.length === 0 ? (
           <Empty>Belum ada rekod bulan ini.</Empty>
         ) : (
@@ -368,24 +376,22 @@ export default function Money() {
                     <td className="py-3 pl-2 text-right whitespace-nowrap">
                       <div className="flex flex-nowrap items-center justify-end gap-1">
                         {!isBillTransaction(transaction.id) && transaction.kind !== 'transfer' && (
-                          <button
-                            type="button"
+                          <IconButton
                             aria-label={`Ubah ${transaction.note || KIND_LABEL[transaction.kind]}`}
                             onClick={() => editTransaction(transaction)}
-                            className="ui-icon-button hover:bg-[var(--panel-raised)]"
+                            className="hover:bg-[var(--panel-raised)]"
                           >
                             <Pencil size={14} />
-                          </button>
+                          </IconButton>
                         )}
                         {!isBillTransaction(transaction.id) && (
-                          <button
-                            type="button"
+                          <IconButton
                             aria-label={`Buang ${transaction.note || KIND_LABEL[transaction.kind]}`}
                             onClick={() => removeTransaction(transaction)}
-                            className="ui-icon-button hover:bg-[var(--panel-raised)]"
+                            className="hover:bg-[var(--panel-raised)]"
                           >
                             <X size={14} />
-                          </button>
+                          </IconButton>
                         )}
                       </div>
                     </td>

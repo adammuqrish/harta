@@ -56,7 +56,7 @@ describe('compact layout', () => {
   it('shows product platforms as tabs in a three-column grid', () => {
     const products = readFileSync(new URL('./pages/Products.tsx', import.meta.url), 'utf8')
 
-    expect(products).toContain('aria-pressed')
+    expect(products).toContain('<Tabs')
     expect(products).toContain('lg:grid-cols-3')
     expect(products).toContain('ui-button')
   })

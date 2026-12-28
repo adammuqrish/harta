@@ -53,7 +53,7 @@ describe('layout corrections', () => {
     expect(src('./pages/Bucket.tsx')).toContain('items-start')
     expect(src('./pages/Plan.tsx')).toContain('items-start')
     expect(src('./pages/Settings.tsx')).toContain('self-start')
-    expect(src('./pages/Products.tsx')).toContain('mt-3 flex flex-wrap gap-2')
+    expect(src('./pages/Products.tsx')).toContain('<Tabs')
   })
 
   it('puts update inputs on the right of each card', () => {

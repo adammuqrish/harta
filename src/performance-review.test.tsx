@@ -50,10 +50,10 @@ describe('Semakan untung card', () => {
 
     const card = screen.getByText('Semakan untung').closest('.ui-card') as HTMLElement | null
     expect(card).not.toBeNull()
-    const rows = within(card!).getAllByRole('listitem')
+    const rows = Array.from(card!.querySelectorAll<HTMLTableRowElement>('tbody tr'))
     expect(rows).toHaveLength(4)
 
-    const names = rows.map((row) => within(row).getAllByText(/./)[0].textContent)
+    const names = rows.map((row) => row.querySelector('th')?.textContent)
     expect(names).toEqual(['RIA ASNB', 'Versa Cash-i', 'ASB', 'KWSP Syariah'])
     expect(card!.textContent).not.toContain('ShopeePay')
     expect(card!.textContent).not.toContain('TNG GO+')

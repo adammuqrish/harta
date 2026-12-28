@@ -1,10 +1,17 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import Dashboard from './pages/Dashboard'
 import { useHarta } from './data/store'
 import { EMPTY_DATA } from './data/types'
+
+beforeAll(() => {
+  if (!HTMLElement.prototype.hasPointerCapture) HTMLElement.prototype.hasPointerCapture = () => false
+  if (!HTMLElement.prototype.setPointerCapture) HTMLElement.prototype.setPointerCapture = () => {}
+  if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {}
+})
 
 afterEach(() => {
   cleanup()
@@ -12,7 +19,7 @@ afterEach(() => {
 })
 
 describe('Dashboard chart scope', () => {
-  it('starts on net worth and lists every scope option', () => {
+  it('starts on net worth and lists every scope option', async () => {
     useHarta.setState({
       data: {
         ...EMPTY_DATA,
@@ -29,15 +36,18 @@ describe('Dashboard chart scope', () => {
       },
     })
 
+    const user = userEvent.setup()
     render(
       <MemoryRouter>
         <Dashboard />
       </MemoryRouter>,
     )
 
-    const select = screen.getByRole('combobox', { name: 'Skop carta' }) as HTMLSelectElement
-    expect(select.value).toBe('net')
-    expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual([
+    const select = screen.getByRole('combobox', { name: 'Skop carta' })
+    expect(select.textContent).toContain('Jumlah nilai bersih')
+    expect(screen.getByRole('heading', { name: 'Nilai bersih' })).toBeTruthy()
+    await user.click(select)
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
       'Jumlah nilai bersih',
       'Pelaburan',
       'Simpanan',
@@ -47,6 +57,5 @@ describe('Dashboard chart scope', () => {
       'BIMB',
       'ASB',
     ])
-    expect(screen.getByRole('heading', { name: 'Nilai bersih' })).toBeTruthy()
   })
 })

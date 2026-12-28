@@ -11,7 +11,7 @@ describe('layout follow-up', () => {
 
     expect(quick).toContain('h-[100dvh]')
     expect(quick).toContain('max-h-[100dvh]')
-    expect(quick).toContain('open:flex')
+    expect(quick).toContain('!flex')
     expect(quick).toContain('quick-record-footer')
     expect(quick).toContain('min-h-0 flex-1 overflow-y-auto')
   })

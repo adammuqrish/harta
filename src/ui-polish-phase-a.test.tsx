@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
@@ -9,6 +9,12 @@ import Dashboard from './pages/Dashboard'
 import Money from './pages/Money'
 import { useHarta } from './data/store'
 import { EMPTY_DATA } from './data/types'
+
+beforeAll(() => {
+  if (!HTMLElement.prototype.hasPointerCapture) HTMLElement.prototype.hasPointerCapture = () => false
+  if (!HTMLElement.prototype.setPointerCapture) HTMLElement.prototype.setPointerCapture = () => {}
+  if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {}
+})
 
 afterEach(() => {
   cleanup()
@@ -65,7 +71,7 @@ describe('UI polish phase A', () => {
       </MemoryRouter>,
     )
 
-    expect((screen.getByLabelText('Skop carta') as HTMLSelectElement).value).toBe('net')
+    expect(screen.getByRole('combobox', { name: 'Skop carta' }).textContent).toContain('Jumlah nilai bersih')
     expect(screen.getByRole('heading', { name: 'Nilai bersih' })).toBeTruthy()
   })
 
@@ -78,13 +84,14 @@ describe('UI polish phase A', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('button', { name: 'ALL' }).getAttribute('aria-pressed')).toBe('true')
-    expect((screen.getByLabelText('Skop carta') as HTMLSelectElement).value).toBe('investment')
+    expect(screen.getByRole('tab', { name: 'ALL' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('combobox', { name: 'Skop carta' }).textContent).toContain('Pelaburan')
 
-    await user.click(screen.getByRole('button', { name: '1M' }))
+    await user.click(screen.getByRole('tab', { name: '1M' }))
     expect(screen.getByTestId('location').textContent).toBe('?range=1M&scope=investment')
 
-    await user.selectOptions(screen.getByLabelText('Skop carta'), 'net')
+    await user.click(screen.getByRole('combobox', { name: 'Skop carta' }))
+    await user.click(await screen.findByRole('option', { name: 'Jumlah nilai bersih' }))
     expect(screen.getByTestId('location').textContent).toBe('?range=1M')
   })
 

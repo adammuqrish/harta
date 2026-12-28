@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { useHarta } from '../data/store'
 import type { Bill } from '../data/types'
 import { EXPENSE_CATEGORIES } from '../data/labels'
-import { lastNMonths, monthOf } from '../lib/months'
+import { formatMonth, lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import {
@@ -17,8 +17,8 @@ import {
   spentByCategory,
   spentInMonth,
 } from '../lib/budget'
-import { Bar, Empty, Button, Money, MonthStep, PageTitle, Card, Divider, Section } from '../components/ui'
-import { Input, MoneyInput, Checkbox } from '../components/form-controls'
+import { Bar, Empty, Button, IconButton, Money, MonthStep, PageTitle, Card, Divider, Section } from '../components/ui'
+import { Input, MoneyInput, Switch } from '../components/form-controls'
 
 // Slices need distinct fills; the legend names every slice.
 const TREND_COLORS = ['var(--accent)', 'var(--info)', 'var(--warning)', 'var(--danger)', 'var(--muted)']
@@ -140,7 +140,7 @@ export default function Budget() {
                     className="w-28 max-w-[7rem] border-[var(--muted)]"
                   />
                 </div>
-                {limit > 0 && <Bar value={used} max={limit} />}
+                {limit > 0 && <Bar value={used} max={limit} label={c.name} />}
               </div>
             )
           })}
@@ -153,7 +153,7 @@ export default function Budget() {
             <p className="text-sm text-[var(--muted)]">Belum ada belanja dalam 6 bulan ini.</p>
           ) : (
             <>
-              <div className="h-[180px] min-w-0">
+              <div className="h-[180px] min-w-0" role="img" aria-label={`Aliran belanja mengikut kategori untuk ${formatMonth(lastNMonths(month, 6)[0])} hingga ${formatMonth(month)}`}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={trend.rows} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
                     <XAxis dataKey="month" tick={{ fontSize: 10 }} interval={0} />
@@ -218,19 +218,19 @@ export default function Budget() {
               <div key={bill.id}>
                 {index > 0 && <Divider />}
                 <div className="-mx-2 flex flex-wrap items-center gap-3 rounded-lg px-2 py-2 hover:bg-[var(--panel-raised)]">
-                  <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 break-words text-sm">
-                    <Checkbox
+                  <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 break-words text-sm">
+                    <Switch
                       aria-label={`Tandakan ${bill.name} sudah dibayar`}
                       checked={paidIds.has(bill.id)}
                       onCheckedChange={() => dispatch({ type: 'toggleBillPaid', billId: bill.id, month })}
                     />
                     <span>{bill.name}</span>
                     <span className="text-xs text-[var(--muted)]">hari {bill.dueDay}</span>
-                  </label>
+                  </div>
                   <Money value={bill.amount} className={paidIds.has(bill.id) ? 'text-[var(--muted)]' : ''} />
-                  <button type="button" aria-label={`Buang bil ${bill.name}`} onClick={() => removeBill(bill)} className="ui-icon-button hover:bg-[var(--panel-raised)]">
+                  <IconButton aria-label={`Buang bil ${bill.name}`} onClick={() => removeBill(bill)} className="hover:bg-[var(--panel-raised)]">
                     <X size={14} />
-                  </button>
+                  </IconButton>
                 </div>
               </div>
             ))

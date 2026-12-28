@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useHarta } from '../data/store'
 import type { HartaData } from '../data/types'
 import { downloadJson, downloadText, parseImport } from '../lib/backup'
@@ -6,7 +6,7 @@ import { isStale, requestGoldRefresh } from '../lib/gold'
 import { balancesCsv } from '../lib/csv'
 import { dateOf } from '../lib/months'
 import { Download } from 'lucide-react'
-import { PageTitle, Card, Button } from '../components/ui'
+import { Alert, PageTitle, Card, Button } from '../components/ui'
 import { AlertDialog } from '../components/dialog'
 
 function Label({ children }: { children: string }) {
@@ -25,6 +25,7 @@ export default function Settings() {
   const [goldError, setGoldError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [pending, setPending] = useState<HartaData | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   function exportData() {
     downloadJson(data)
@@ -103,11 +104,7 @@ export default function Settings() {
           <Button tone="secondary" onClick={refreshGold} disabled={busy}>
             {busy ? 'Mengambil...' : 'Ambil semula'}
           </Button>
-          {goldError && (
-            <p className="text-sm leading-relaxed text-[var(--danger)]">
-              {goldError}
-            </p>
-          )}
+          {goldError && <Alert tone="danger" role="alert" className="leading-relaxed">{goldError}</Alert>}
         </div>
       </Card>
 
@@ -127,30 +124,23 @@ export default function Settings() {
             <Button tone="secondary" onClick={exportCsv}>
               Eksport CSV
             </Button>
-            <label className="ui-button ui-button-secondary cursor-pointer">
+            <Button tone="secondary" onClick={() => fileInputRef.current?.click()}>
               Import fail
-              <input
-                type="file"
-                accept=".json,application/json"
-                className="sr-only"
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  if (file) void importData(file)
-                  e.target.value = ''
-                }}
-              />
-            </label>
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) void importData(file)
+                e.target.value = ''
+              }}
+            />
           </div>
-          {notice && (
-            <p className="text-sm leading-relaxed text-[var(--accent)]">
-              {notice}
-            </p>
-          )}
-          {error && (
-            <p className="text-sm leading-relaxed text-[var(--danger)]">
-              {error}
-            </p>
-          )}
+          {notice && <Alert tone="success" role="status" className="leading-relaxed">{notice}</Alert>}
+          {error && <Alert tone="danger" role="alert" className="leading-relaxed">{error}</Alert>}
           <p className="text-xs leading-relaxed text-[var(--muted)]">
             Eksport terakhir:{' '}
             {data.settings.lastExportAt

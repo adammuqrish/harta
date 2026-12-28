@@ -1,6 +1,6 @@
 ﻿// @vitest-environment jsdom
 import { StrictMode, type ReactNode } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -17,6 +17,12 @@ import Update from './pages/Update'
 import { EMPTY_DATA } from './data/types'
 import { dateOf, monthOf } from './lib/months'
 import { useHarta } from './data/store'
+
+beforeAll(() => {
+  if (!HTMLElement.prototype.hasPointerCapture) HTMLElement.prototype.hasPointerCapture = () => false
+  if (!HTMLElement.prototype.setPointerCapture) HTMLElement.prototype.setPointerCapture = () => {}
+  if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {}
+})
 
 afterEach(() => {
   cleanup()
@@ -71,12 +77,13 @@ describe('rendered UI audit fixes', () => {
     render(<QuickRecord open onClose={() => {}} />)
     const save = screen.getByRole('button', { name: /Simpan/ }) as HTMLButtonElement
 
-    await user.click(screen.getByRole('button', { name: 'Pelaburan' }))
+    await user.click(screen.getByRole('tab', { name: 'Pelaburan' }))
     expect(save.textContent).not.toContain('RM 0.00')
     await user.type(screen.getByLabelText('Jumlah (RM)'), '1250')
     expect(save.disabled).toBe(true)
     expect(save.textContent).toContain('RM 12.50')
-    await user.selectOptions(screen.getByLabelText('Akaun'), 'account-1')
+    await user.click(screen.getByRole('combobox', { name: 'Akaun' }))
+    await user.click(await screen.findByRole('option', { name: 'Akaun' }))
     expect(save.disabled).toBe(false)
   })
 
@@ -93,9 +100,10 @@ describe('rendered UI audit fixes', () => {
     render(<QuickRecord open onClose={() => {}} />)
     const save = screen.getByRole('button', { name: /Simpan/ }) as HTMLButtonElement
 
-    await user.click(screen.getByRole('button', { name: 'Pelaburan' }))
+    await user.click(screen.getByRole('tab', { name: 'Pelaburan' }))
     await user.type(screen.getByLabelText('Jumlah (RM)'), '1250')
-    await user.selectOptions(screen.getByLabelText('Akaun'), 'account-1')
+    await user.click(screen.getByRole('combobox', { name: 'Akaun' }))
+    await user.click(await screen.findByRole('option', { name: 'Akaun' }))
     expect(save.disabled).toBe(false)
     useHarta.setState((state) => ({
       data: { ...state.data, accounts: state.data.accounts.map((a) => ({ ...a, archivedAt: '2026-12-08' })) },
@@ -275,11 +283,11 @@ describe('rendered UI audit fixes', () => {
     const user = userEvent.setup()
     renderPage(<Dashboard />)
 
-    await user.click(screen.getByRole('button', { name: 'Topup' }))
-    expect(screen.getByRole('button', { name: 'Topup' }).getAttribute('aria-expanded')).toBe('true')
+    await user.click(screen.getByRole('button', { name: /Topup/ }))
+    expect(screen.getByRole('button', { name: /Topup/ }).getAttribute('aria-expanded')).toBe('true')
     expect(screen.getByLabelText('Jumlah tambah (RM)')).toBeTruthy()
     expect(screen.getByLabelText('Pilih akaun')).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: 'Topup' }))
+    await user.click(screen.getByRole('button', { name: /Topup/ }))
 
     expect(screen.queryByLabelText('Jumlah tambah (RM)')).toBeNull()
   })
@@ -287,7 +295,7 @@ describe('rendered UI audit fixes', () => {
   it('gives Dashboard range buttons a full 44px width', () => {
     renderPage(<Dashboard />)
 
-    expect(screen.getByRole('button', { name: '1M' }).className.split(/\s+/)).toContain('min-w-11')
+    expect(screen.getByRole('tab', { name: '1M' }).className.split(/\s+/)).toContain('min-w-11')
   })
 
   it('keeps shared account navigation and disclosure targets at least 44px', () => {

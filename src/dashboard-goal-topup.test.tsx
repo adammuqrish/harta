@@ -1,9 +1,15 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { EMPTY_DATA } from './data/types'
+
+beforeAll(() => {
+  if (!HTMLElement.prototype.hasPointerCapture) HTMLElement.prototype.hasPointerCapture = () => false
+  if (!HTMLElement.prototype.setPointerCapture) HTMLElement.prototype.setPointerCapture = () => {}
+  if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {}
+})
 
 const monthNow = (() => {
   const now = new Date()
@@ -37,8 +43,9 @@ describe('Dashboard goal topup', () => {
     const user = userEvent.setup()
     render(<MemoryRouter><Dashboard /></MemoryRouter>)
 
-    await user.click(screen.getByRole('button', { name: 'Topup' }))
-    await user.selectOptions(screen.getByLabelText('Pilih akaun'), 'a1')
+    await user.click(screen.getByRole('button', { name: 'Topup untuk Matlamat' }))
+    await user.click(screen.getByRole('combobox', { name: 'Pilih akaun' }))
+    await user.click(await screen.findByRole('option', { name: /^ASB/ }))
     await user.type(screen.getByLabelText('Jumlah tambah (RM)'), '5000')
     await user.click(screen.getByRole('button', { name: 'Simpan' }))
 

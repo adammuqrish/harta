@@ -18,7 +18,7 @@ import {
 import { useHarta } from '../data/store'
 import { formatMonth, monthOf } from '../lib/months'
 import { lastUpdated } from '../lib/networth'
-import { Button, Money, Screen } from './ui'
+import { Alert, Button, IconButton, Money, Screen } from './ui'
 
 const MENU = [
   { label: 'Papan Pemuka', to: '/', icon: LayoutDashboard, sub: [] as { label: string; to: string }[] },
@@ -71,15 +71,14 @@ function SidebarHeader({
   return (
     <div className="mb-6 flex items-center justify-between">
       {mobile || !collapsed ? <span className="text-lg font-bold">Harta</span> : null}
-      <button
-        type="button"
+      <IconButton
         aria-label={mobile ? 'Tutup menu' : collapsed ? 'Buka sidebar' : 'Tutup sidebar'}
         aria-expanded={mobile ? true : !collapsed}
         onClick={onToggle}
-        className="flex min-h-11 min-w-11 items-center justify-center rounded hover:bg-[var(--panel-raised)]"
+        className="min-h-11 min-w-11 rounded hover:bg-[var(--panel-raised)]"
       >
         <ChevronLeft size={18} className={collapsed && !mobile ? 'rotate-180' : ''} />
-      </button>
+      </IconButton>
     </div>
   )
 }
@@ -194,13 +193,12 @@ export default function FinShell() {
           <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-[var(--line)] bg-[var(--panel)] px-4 py-3 sm:px-5">
             <Dialog.Root open={mobileOpen} onOpenChange={(open) => setDrawerPath(open ? pathname : null)}>
               <Dialog.Trigger asChild>
-                <button
-                  type="button"
+                <IconButton
                   aria-label="Buka menu"
-                  className="flex min-h-11 min-w-11 items-center justify-center rounded hover:bg-[var(--panel-raised)] md:hidden"
+                  className="min-h-11 min-w-11 rounded hover:bg-[var(--panel-raised)] md:hidden"
                 >
                   <Menu size={18} />
-                </button>
+                </IconButton>
               </Dialog.Trigger>
               <Dialog.Content
                 asChild
@@ -227,14 +225,16 @@ export default function FinShell() {
               <span data-money className="hidden text-sm text-amber-300 md:inline-flex">
                 Gold 999: <Money value={gold} />/g
               </span>
-              <button
-                type="button"
-                aria-label={privateMode ? 'Tunjuk angka' : 'Sembunyikan angka'}
+              <IconButton
+                role="switch"
+                aria-checked={privateMode}
+                aria-label="Mod privasi"
+                title={privateMode ? 'Tunjuk angka' : 'Sembunyikan angka'}
                 onClick={() => setPrivateMode((value) => !value)}
-                className="flex min-h-11 min-w-11 items-center justify-center rounded border border-[var(--line)] hover:bg-[var(--panel-raised)]"
+                className="min-h-11 min-w-11 rounded !border-[var(--line)] hover:bg-[var(--panel-raised)]"
               >
                 <Eye size={16} />
-              </button>
+              </IconButton>
               <Button onClick={() => setQuickOpen(true)} size="sm" ariaLabel="Rekod Pantas" className="min-w-11">
                 <Plus size={14} /> <span className="hidden md:inline">Rekod Pantas</span>
               </Button>
@@ -243,17 +243,17 @@ export default function FinShell() {
 
           <main className="p-4 sm:p-5">
             {saveError && (
-              <div className="mb-3 rounded border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+              <Alert tone="warning" role="alert" className="mb-3">
                 Data terakhir tak dapat disimpan. Sambungan ke penyimpanan terganggu.
-              </div>
+              </Alert>
             )}
             {conflict && (
-              <div className="mb-3 rounded border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200">
+              <Alert tone="danger" role="alert" className="mb-3">
                 Data ini telah diubah di tempat lain. Perubahan terakhir awak tak disimpan.
                 <button type="button" onClick={() => void reload()} className="ml-2 underline">
                   Muat semula
                 </button>
-              </div>
+              </Alert>
             )}
             <BackupBanner />
             <Outlet />

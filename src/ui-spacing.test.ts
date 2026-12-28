@@ -113,7 +113,7 @@ describe('ui spacing', () => {
     const $ = load(renderToStaticMarkup(
       createElement(MemoryRouter, { initialEntries: ['/accounts'] }, createElement(Accounts)),
     ))
-    const accountRow = $('button').filter((_, element) => $(element).text().trim().startsWith('ASB'))
+    const accountRow = $('.account-row-button').filter((_, element) => $(element).text().includes('ASB'))
 
     expect(accountRow.length).toBe(1)
     expect(accountRow.parent().hasClass('rounded-lg')).toBe(true)

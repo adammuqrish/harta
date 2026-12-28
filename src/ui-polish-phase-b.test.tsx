@@ -110,7 +110,7 @@ describe('UI polish phase B', () => {
 
     const indicator = document.querySelector('.range-indicator') as HTMLElement
     expect(indicator.style.transform).toBe('translateX(44px)')
-    await user.click(screen.getByRole('button', { name: 'ALL' }))
+    await user.click(screen.getByRole('tab', { name: 'ALL' }))
     expect(indicator.style.transform).toBe('translateX(132px)')
   })
 

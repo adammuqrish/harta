@@ -288,7 +288,7 @@ textarea:not(.ui-control-sm) {
   min-height: var(--control-height);
 }
 
-button:not(.ui-button-sm):not(.ui-icon-button):not([role="checkbox"]) {
+button:not(.ui-button-sm):not(.ui-icon-button):not([role="checkbox"]):not([role="switch"]) {
   min-height: var(--control-height);
 }
 

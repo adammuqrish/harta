@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { forwardRef, useRef } from 'react'
+import type { ButtonHTMLAttributes, InputHTMLAttributes, KeyboardEvent, ReactNode, Ref } from 'react'
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { formatRM } from '../lib/money'
 import { addMonths, prevMonth } from '../lib/months'
 
@@ -63,6 +64,152 @@ export function Button({
   )
 }
 
+export function Alert({
+  tone,
+  role,
+  className = '',
+  children,
+}: {
+  tone: 'warning' | 'danger' | 'success' | 'info'
+  role?: 'alert' | 'status'
+  className?: string
+  children: ReactNode
+}) {
+  const toneClass =
+    tone === 'warning'
+      ? 'border-[var(--warning)] bg-[var(--warning-soft)]'
+      : tone === 'danger'
+        ? 'border-[var(--error)] bg-[var(--error-soft)]'
+        : tone === 'success'
+          ? 'border-[var(--success)] bg-[var(--success-soft)]'
+          : 'border-[var(--info)] bg-[var(--info-soft)]'
+  return (
+    <div
+      role={role ?? (tone === 'danger' ? 'alert' : 'status')}
+      className={`rounded-[var(--radius-btn)] border p-3 text-sm text-[var(--text)] ${toneClass} ${className}`.trim()}
+    >
+      {children}
+    </div>
+  )
+}
+
+export const IconButton = forwardRef<
+  HTMLButtonElement,
+  { 'aria-label': string } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'>
+>(function IconButton(
+  { 'aria-label': ariaLabel, onClick, disabled = false, className = '', children, ...props },
+  ref: Ref<HTMLButtonElement>,
+) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-label={ariaLabel}
+      onClick={onClick}
+      disabled={disabled}
+      className={`ui-icon-button ${className}`.trim()}
+      {...props}
+    >
+      {children}
+    </button>
+  )
+})
+
+export function SearchInput({
+  iconSize = 16,
+  iconClassName = '',
+  wrapperClassName = '',
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & {
+  iconSize?: number
+  iconClassName?: string
+  wrapperClassName?: string
+}) {
+  return (
+    <div className={`ui-search ${wrapperClassName}`.trim()}>
+      <Search size={iconSize} aria-hidden="true" className={iconClassName} />
+      <input {...props} />
+    </div>
+  )
+}
+
+export function Tabs<T extends string>({
+  items,
+  value,
+  onValueChange,
+  'aria-label': ariaLabel,
+  prefix,
+  panelId,
+  variant = 'buttons',
+  className = '',
+  buttonClassName = '',
+  activeClassName = 'ui-button-primary',
+  inactiveClassName = 'ui-button-secondary',
+}: {
+  items: readonly { value: T; label: string }[]
+  value: T
+  onValueChange: (value: T) => void
+  'aria-label': string
+  prefix: string
+  panelId?: string
+  variant?: 'buttons' | 'slider'
+  className?: string
+  buttonClassName?: string
+  activeClassName?: string
+  inactiveClassName?: string
+}) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([])
+
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number | null = null
+    if (event.key === 'ArrowRight') next = (index + 1) % items.length
+    else if (event.key === 'ArrowLeft') next = (index - 1 + items.length) % items.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = items.length - 1
+    if (next === null) return
+    event.preventDefault()
+    onValueChange(items[next].value)
+    refs.current[next]?.focus()
+  }
+
+  const activeIndex = items.findIndex((item) => item.value === value)
+  return (
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      className={variant === 'slider' ? `relative flex min-w-0 ${className}`.trim() : `flex flex-wrap gap-2 ${className}`.trim()}
+    >
+      {variant === 'slider' && (
+        <span aria-hidden="true" className="range-indicator" style={{ transform: `translateX(${Math.max(0, activeIndex) * 44}px)` }} />
+      )}
+      {items.map((item, index) => {
+        const selected = item.value === value
+        const styleClass =
+          variant === 'slider'
+            ? `relative z-10 min-w-11 w-11 rounded px-2 py-1 text-xs ${selected ? 'text-[var(--accent)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`
+            : `${buttonClassName} ${selected ? activeClassName : inactiveClassName}`
+        return (
+          <button
+            key={item.value}
+            ref={(node) => { refs.current[index] = node }}
+            type="button"
+            role="tab"
+            id={`${prefix}-tab-${index}`}
+            aria-controls={panelId}
+            aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
+            onKeyDown={(event) => onKeyDown(event, index)}
+            onClick={() => onValueChange(item.value)}
+            className={styleClass}
+          >
+            {item.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function MonthStep({ month, onChange }: { month: string; onChange: (month: string) => void }) {
   return (
     <>
@@ -87,13 +234,13 @@ export function Badge({
 }) {
   const toneClass =
     tone === 'success'
-      ? 'bg-emerald-500/15 text-emerald-300'
+      ? 'bg-[var(--success-soft)] text-[var(--success)]'
       : tone === 'danger'
-        ? 'bg-rose-500/15 text-rose-300'
+        ? 'bg-[var(--error-soft)] text-[var(--error)]'
         : tone === 'warning'
-          ? 'bg-amber-500/15 text-amber-300'
+          ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
           : tone === 'info'
-            ? 'bg-blue-500/15 text-blue-300'
+            ? 'bg-[var(--info-soft)] text-[var(--info)]'
             : 'bg-white/5 text-[var(--muted)]'
   return <span className={`inline-flex ui-badge ${toneClass} ${className}`}>{children}</span>
 }
@@ -110,12 +257,20 @@ export function Divider() {
   return <div className="my-3 h-px bg-[var(--line)]" />
 }
 
-export function Bar({ value, max }: { value: number; max: number }) {
+export function Bar({ value, max, label }: { value: number; max: number; label?: string }) {
   const pct = max > 0 ? (value / max) * 100 : 0
+  const clamped = Math.min(100, Math.max(0, pct))
   const tone = pct > 100 ? 'var(--danger)' : pct > 70 ? 'var(--warning)' : 'var(--accent)'
   return (
-    <div className="h-2 overflow-hidden rounded bg-[var(--panel-raised)]">
-      <div className="h-full rounded" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: tone }} />
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={clamped}
+      className="h-2 overflow-hidden rounded bg-[var(--panel-raised)]"
+    >
+      <div className="h-full rounded" style={{ width: `${clamped}%`, background: tone }} />
     </div>
   )
 }

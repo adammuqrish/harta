@@ -254,7 +254,7 @@ export default function Plan() {
                 className="mt-2"
               />
             </label>
-            <button type="button" className="ui-button ui-button-primary" onClick={addGoal} disabled={!goalName.trim()}>
+            <button type="button" className="ui-button ui-button-primary" onClick={addGoal} disabled={!goalName.trim() || parseAmount(goalTarget) === null}>
               Simpan matlamat
             </button>
           </div>
@@ -284,6 +284,7 @@ export default function Plan() {
                 <button
                   type="button"
                   className="ui-button ui-button-secondary"
+                  aria-label={`Buang ${goal.name}`}
                   onClick={() => {
                     dispatch({ type: 'removeGoal', id: goal.id })
                     toast('Matlamat dibuang', {

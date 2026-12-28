@@ -237,7 +237,7 @@ export default function Update() {
           </div>
       </Section>
 
-      {saved && <p className="mt-3 text-right text-sm text-[var(--accent)]">{saved}</p>}
+      {saved && <p role="status" className="mt-3 text-right text-sm text-[var(--accent)]">{saved}</p>}
     </>
   )
 }

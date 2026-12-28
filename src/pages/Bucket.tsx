@@ -7,7 +7,7 @@ import { BUCKETS, allocatePots, bucketAccounts, bucketTotal } from '../lib/bucke
 import { monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
-import { PageTitle, Card, Divider } from '../components/ui'
+import { IconButton, PageTitle, Card, Divider } from '../components/ui'
 import { Input, MoneyInput } from '../components/form-controls'
 
 export default function Bucket() {
@@ -100,13 +100,18 @@ export default function Bucket() {
                 {result.rows.map((row, index) => (
                   <div
                     key={row.pot.id}
-                    className="flex flex-wrap cursor-grab items-center gap-2 py-2"
-                    draggable
-                    onDragStart={() => setDragId(row.pot.id)}
+                    className="flex flex-wrap items-center gap-2 py-2"
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => dropOn(row.pot.id)}
                   >
-                    <span className="w-[18px] shrink-0 text-xs text-[var(--muted)]">{index + 1}</span>
+                    <span
+                      aria-hidden="true"
+                      className="w-[18px] shrink-0 cursor-grab text-xs text-[var(--muted)]"
+                      draggable
+                      onDragStart={() => setDragId(row.pot.id)}
+                    >
+                      {index + 1}
+                    </span>
                     <div className="min-w-0 flex-1">
                       <span className="min-w-0 break-words text-base">{row.pot.name}</span>
                       <span data-money className="flex flex-wrap gap-x-3 text-xs">
@@ -127,27 +132,21 @@ export default function Bucket() {
                       />
                     </div>
                     <div className="flex shrink-0 items-center gap-1 pr-1">
-                      <button
-                        type="button"
-                        className="ui-icon-button"
+                      <IconButton
                         aria-label={`Naikkan ${row.pot.name}`}
                         disabled={index === 0}
                         onClick={() => dispatch({ type: 'movePot', id: row.pot.id, direction: -1 })}
                       >
                         <ArrowUp size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="ui-icon-button"
+                      </IconButton>
+                      <IconButton
                         aria-label={`Turunkan ${row.pot.name}`}
                         disabled={index === pots.length - 1}
                         onClick={() => dispatch({ type: 'movePot', id: row.pot.id, direction: 1 })}
                       >
                         <ArrowDown size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="ui-icon-button"
+                      </IconButton>
+                      <IconButton
                         aria-label={`Buang ${row.pot.name}`}
                         onClick={() => {
                           dispatch({ type: 'removePot', id: row.pot.id })
@@ -158,7 +157,7 @@ export default function Bucket() {
                         }}
                       >
                         ×
-                      </button>
+                      </IconButton>
                     </div>
                   </div>
                 ))}

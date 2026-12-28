@@ -81,12 +81,14 @@ describe('global design system', () => {
     expect(src('./pages/Dashboard.tsx')).toContain('aria-label="Cari transaksi"')
   })
 
-  it('uses a focus-trapped native dialog for Quick Record', () => {
+  it('uses a focus-trapped Radix dialog for Quick Record', () => {
     const quick = src('./components/QuickRecord.tsx')
 
-    expect(quick).toContain('<dialog')
-    expect(quick).toContain('showModal()')
-    expect(quick).not.toContain('absolute inset-0')
-    expect(quick).not.toContain('Dialog.Root')
+    expect(quick).toContain('Dialog.Root')
+    expect(quick).toContain('Dialog.Content')
+    expect(quick).toContain('Dialog.Title')
+    expect(quick).toContain('Dialog.Description')
+    expect(quick).not.toContain('<dialog')
+    expect(quick).not.toContain('showModal()')
   })
 })

@@ -7,7 +7,7 @@ afterEach(cleanup)
 
 describe('Quick Record amount label', () => {
   it('puts the amount label text in its own element above the number input', () => {
-    render(<QuickRecord open={false} onClose={() => {}} />)
+    render(<QuickRecord open onClose={() => {}} />)
 
     const label = screen.getByText('Jumlah (RM)')
     expect(label.tagName).toBe('SPAN')

@@ -12,7 +12,7 @@ import Bucket from './pages/Bucket'
 import FinShell from './components/FinShell'
 
 import { useHarta } from './data/store'
-import { Button } from './components/ui'
+import { Alert, Button } from './components/ui'
 
 export default function App() {
   const { status, reload } = useHarta()
@@ -23,7 +23,7 @@ export default function App() {
 
   if (status === 'loading') {
     return (
-      <div className="page">
+      <div className="page" role="status">
         <h1 className="text-sm text-[var(--muted)]">Memuatkan data...</h1>
       </div>
     )
@@ -32,13 +32,13 @@ export default function App() {
   if (status === 'error') {
     return (
       <div className="page">
-        <div className="rounded border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200">
+        <Alert tone="danger" role="alert">
           <h1 className="font-bold">Tak dapat sambung ke penyimpanan data.</h1>
           <p>Semak sambungan, kemudian cuba lagi.</p>
           <div className="mt-2">
             <Button onClick={reload}>Cuba lagi</Button>
           </div>
-        </div>
+        </Alert>
       </div>
     )
   }

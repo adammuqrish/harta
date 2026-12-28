@@ -4,7 +4,7 @@ import { KIND_LABEL, PLATFORMS, PRODUCTS } from '../data/products'
 import { API_BASE, useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
 import { formatRM } from '../lib/money'
-import { Card, PageTitle, Button } from '../components/ui'
+import { Alert, Card, PageTitle, Button, Tabs } from '../components/ui'
 
 interface FundPrice {
   code: string
@@ -73,7 +73,7 @@ export default function Products() {
       {priceLoading || refreshing ? (
         <p role="status" className="text-sm text-[var(--muted)]">Memuatkan harga...</p>
       ) : priceError ? (
-        <p role="alert" className="text-sm text-[var(--danger)]">Harga tak dapat dimuat. Tekan Ambil harga untuk cuba lagi.</p>
+        <Alert tone="danger" role="alert">Harga tak dapat dimuat. Tekan Ambil harga untuk cuba lagi.</Alert>
       ) : prices.length === 0 ? (
         <p className="text-sm text-[var(--muted)]">Belum ada harga. Tekan Ambil harga.</p>
       ) : null}
@@ -83,21 +83,17 @@ export default function Products() {
         ialah sumber terakhir.
       </p>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        {PLATFORMS.map((platform) => (
-          <button
-            key={platform}
-            type="button"
-            aria-pressed={platform === activePlatform}
-            onClick={() => setActivePlatform(platform)}
-            className={`ui-button ${platform === activePlatform ? 'ui-button-primary' : 'ui-button-secondary'}`}
-          >
-            {platform}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        aria-label="Platform produk"
+        prefix="products-platform"
+        panelId="products-grid"
+        items={PLATFORMS.map((platform) => ({ value: platform, label: platform }))}
+        value={activePlatform}
+        onValueChange={setActivePlatform}
+        buttonClassName="ui-button"
+      />
 
-      <div className="mt-3 grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <div id="products-grid" role="tabpanel" aria-labelledby={`products-platform-tab-${PLATFORMS.indexOf(activePlatform)}`} className="mt-3 grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
         {PRODUCTS.filter((product) => product.platform === activePlatform).map((product) => {
             const account = product.accountId
               ? data.accounts.find((a) => a.id === product.accountId)

@@ -103,6 +103,41 @@ export const Checkbox = React.forwardRef<
 
 Checkbox.displayName = 'Checkbox'
 
+export interface SwitchProps
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'onChange'> {
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+  'aria-label': string
+}
+
+export function Switch({
+  checked,
+  onCheckedChange,
+  'aria-label': ariaLabel,
+  disabled = false,
+  className = '',
+  ...props
+}: SwitchProps) {
+  return (
+    <button
+      {...props}
+      type="button"
+      role="switch"
+      aria-label={ariaLabel}
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={() => onCheckedChange(!checked)}
+      style={{ background: checked ? 'var(--accent)' : 'var(--panel-raised)' }}
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-[var(--line-strong)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`.trim()}
+    >
+      <span
+        aria-hidden="true"
+        className={`inline-block h-3.5 w-3.5 rounded-full bg-[var(--text)] transition-transform ${checked ? 'translate-x-[18px]' : 'translate-x-[2px]'}`}
+      />
+    </button>
+  )
+}
+
 export interface ProgressProps
   extends React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root> {
   value?: number
