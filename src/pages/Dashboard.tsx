@@ -428,7 +428,7 @@ export default function Dashboard() {
                       <div className="truncate font-medium">{t.note || t.category || t.kind}</div>
                       <div className="text-xs text-[var(--muted)]">{t.date}</div>
                     </td>
-                    <td className="whitespace-nowrap py-2 text-xs text-[var(--muted)]">{KIND_LABEL[t.kind]}</td>
+                    <td className="align-middle whitespace-nowrap py-2 text-xs text-[var(--muted)]">{KIND_LABEL[t.kind]}</td>
                     <td className="py-2 text-right tabular-nums" data-money>
                       {t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''}{formatRM(t.amount)}
                     </td>

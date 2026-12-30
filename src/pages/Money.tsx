@@ -339,7 +339,7 @@ export default function Money() {
               {filtered.map((transaction) => {
                 return (
                   <tr key={transaction.id} className={removingId === transaction.id ? 'money-row-removing' : undefined}>
-                    <td className="min-w-0 py-3 pr-0 align-top whitespace-nowrap text-xs text-[var(--muted)]">
+                    <td className="min-w-0 py-3 pr-0 align-middle whitespace-nowrap text-xs text-[var(--muted)]">
                       {KIND_LABEL[transaction.kind]}
                     </td>
                     <td className="min-w-0 w-full py-3 pl-3">
