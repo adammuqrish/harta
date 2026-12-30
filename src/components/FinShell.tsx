@@ -192,14 +192,16 @@ export default function FinShell() {
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-[var(--line)] bg-[var(--panel)] px-4 py-3 sm:px-5">
             <Dialog.Root open={mobileOpen} onOpenChange={(open) => setDrawerPath(open ? pathname : null)}>
-              <Dialog.Trigger asChild>
-                <IconButton
-                  aria-label="Buka menu"
-                  className="min-h-11 min-w-11 rounded hover:bg-[var(--panel-raised)] md:hidden"
-                >
-                  <Menu size={18} />
-                </IconButton>
-              </Dialog.Trigger>
+              <span className="flex shrink-0 md:hidden">
+                <Dialog.Trigger asChild>
+                  <IconButton
+                    aria-label="Buka menu"
+                    className="min-h-11 min-w-11 rounded hover:bg-[var(--panel-raised)]"
+                  >
+                    <Menu size={18} />
+                  </IconButton>
+                </Dialog.Trigger>
+              </span>
               <Dialog.Content
                 asChild
                 aria-label="Menu navigasi"

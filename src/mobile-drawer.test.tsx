@@ -21,4 +21,16 @@ describe('mobile navigation drawer', () => {
       expect(dialog.className.split(/\s+/)).toContain(cls)
     }
   })
+
+  it('hides the menu button on desktop via a wrapper rather than the icon button', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <FinShell />
+      </MemoryRouter>,
+    )
+
+    const button = screen.getByRole('button', { name: 'Buka menu' })
+    expect(button.className.split(/\s+/)).not.toContain('md:hidden')
+    expect(button.parentElement?.className.split(/\s+/)).toContain('md:hidden')
+  })
 })
