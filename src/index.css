@@ -9,31 +9,36 @@
   --text: #E8EEF7;
   --muted: #9FB0C7;
   --line: #263650;
-  --accent: #34D399;
-  --danger: #FB7185;
-  --warning: #FBBF24;
-  --info: #60A5FA;
+  --accent: #2FB58C;
+  --danger: #E5687C;
+  --warning: #E5B44D;
+  --info: #5C9CE6;
   --subtle: #7E90A8;
   --line-strong: #5D7697;
-  --accent-hover: #5BE0B0;
-  --accent-pressed: #23B583;
+  --accent-hover: #46C7A0;
+  --accent-pressed: #248F70;
   --accent-ink: #052E22;
   --accent-soft: #11342A;
-  --success: #34D399;
+  --success: #2FB58C;
   --success-soft: #11342A;
   --success-ink: #052E22;
   --warning-soft: #38290B;
   --warning-ink: #2A1C00;
-  --error: #FB7185;
+  --error: #E5687C;
   --error-soft: #3B1622;
   --error-ink: #2B0A12;
   --info-soft: #13263F;
   --info-ink: #05192E;
+  --chart-1: #5C9CE6;
+  --chart-2: #4FB3A0;
+  --chart-3: #9B8CE0;
+  --chart-4: #D9B978;
+  --chart-5: #8598B2;
   --radius-btn: 6px;
   --radius-select: 8px;
   --radius-card: 10px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --harta-space-1: 4px;
   --harta-space-2: 8px;
   --harta-space-3: 12px;
@@ -381,7 +386,7 @@ input[type='number']:not(.contribution-input):not(.withdrawal-input) {
   width: 240px !important;
   max-width: 240px !important;
   padding: 12px !important;
-  background: var(--panel) !important;
+  background: var(--panel-raised) !important;
   border-radius: 0 !important;
 }
 
@@ -440,7 +445,7 @@ table.w-full th {
 }
 
 ::selection {
-  background: rgba(52, 211, 153, 0.3);
+  background: rgba(47, 181, 140, 0.3);
 }
 
 @keyframes harta-overlay-in {

@@ -13,7 +13,7 @@ import { dateOf, monthOf } from '../lib/months'
 import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 import { isBillTransaction } from '../lib/bills'
-import { Empty, Button, IconButton, Money as MoneyValue, MonthStep, PageTitle, Card, Badge, SearchInput } from '../components/ui'
+import { Empty, Button, IconButton, Money as MoneyValue, MonthStep, PageTitle, Card, SearchInput } from '../components/ui'
 import { Dialog } from '../components/dialog'
 import { filterTransactions } from '../lib/transaction-search'
 
@@ -182,9 +182,7 @@ export default function Money() {
           </span>
         </div>
         {rate !== null && (
-          <Badge tone={rate < 0 ? 'danger' : 'success'} className="mt-3">
-            {(rate * 100).toFixed(1)}% disimpan
-          </Badge>
+          <p className="mt-3 text-xs text-[var(--muted)]">{(rate * 100).toFixed(1)}% disimpan</p>
         )}
       </Card>
 
@@ -341,18 +339,8 @@ export default function Money() {
               {filtered.map((transaction) => {
                 return (
                   <tr key={transaction.id} className={removingId === transaction.id ? 'money-row-removing' : undefined}>
-                    <td className="min-w-0 py-3 pr-0">
-                      <Badge
-                        tone={
-                          transaction.kind === 'income'
-                            ? 'success'
-                            : transaction.kind === 'expense'
-                              ? 'danger'
-                              : 'info'
-                        }
-                      >
-                        {KIND_LABEL[transaction.kind]}
-                      </Badge>
+                    <td className="min-w-0 py-3 pr-0 text-xs text-[var(--muted)]">
+                      {KIND_LABEL[transaction.kind]}
                     </td>
                     <td className="min-w-0 w-full py-3 pl-3">
                       <div data-money className="truncate font-medium">
@@ -370,7 +358,6 @@ export default function Money() {
                     <td className="min-w-0 w-px whitespace-nowrap py-3 text-right font-medium">
                       <MoneyValue
                         value={transaction.kind === 'expense' ? -transaction.amount : transaction.amount}
-                        className={transaction.kind === 'income' ? 'text-[var(--accent)]' : transaction.kind === 'expense' ? 'text-[var(--danger)]' : ''}
                       />
                     </td>
                     <td className="py-3 pl-2 text-right whitespace-nowrap">

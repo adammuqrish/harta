@@ -2,11 +2,14 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 describe('final dark fixes', () => {
-  it('uses dark Quick Record panel', () => {
+  it('uses raised Quick Record drawer with quiet tabs and one primary Simpan', () => {
     const c = readFileSync(new URL('./components/QuickRecord.tsx', import.meta.url), 'utf8')
+    expect(c).toContain('!bg-[var(--panel-raised)]')
     expect(c).toContain('bg-[var(--panel)]')
     expect(c).not.toContain('bg-white')
-    expect(c).toContain('ui-button-primary')
+    expect(c).not.toContain('ui-button-primary')
+    expect(c).not.toContain('activeClassName')
+    expect(c).toContain('<Button onClick={save}')
   })
 
   it('blurs mixed money lines', () => {

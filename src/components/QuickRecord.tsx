@@ -88,7 +88,7 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
   return (
     <Dialog.Root open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <Dialog.Content
-        className="harta-quick-record !fixed !inset-y-0 !right-0 !left-auto !top-0 !m-0 !flex h-[100dvh] max-h-[100dvh] w-full !max-w-sm flex-col !translate-x-0 !translate-y-0 overflow-hidden !rounded-none !border-0 !border-l !border-[var(--line)] !bg-[var(--panel)] !p-4 !pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--text)] shadow-xl sm:!p-5 sm:!pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+        className="harta-quick-record !fixed !inset-y-0 !right-0 !left-auto !top-0 !m-0 !flex h-[100dvh] max-h-[100dvh] w-full !max-w-sm flex-col !translate-x-0 !translate-y-0 overflow-hidden !rounded-none !border-0 !border-l !border-[var(--line)] !bg-[var(--panel-raised)] !p-4 !pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--text)] shadow-xl sm:!p-5 sm:!pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
       >
         <Dialog.Description className="sr-only">
           Rekod pantas untuk transaksi atau baki pelaburan.
@@ -111,8 +111,6 @@ export default function QuickRecord({ open, onClose }: { open: boolean; onClose:
           value={tab}
           onValueChange={setTab}
           buttonClassName="ui-button ui-button-sm"
-          activeClassName="ui-button-primary"
-          inactiveClassName="ui-button-secondary"
           className="mb-4 shrink-0"
         />
         <div id="quick-record-form" role="tabpanel" aria-labelledby={`quick-record-tab-${TAB_ITEMS.findIndex((item) => item.value === tab)}`} className="min-h-0 flex-1 overflow-y-auto pr-1">

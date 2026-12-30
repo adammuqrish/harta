@@ -24,7 +24,8 @@ describe('global design system', () => {
     expect(src('./components/ui.tsx')).toContain('ui-badge')
     expect(src('./components/ui.tsx')).toContain('ui-card')
     expect(src('./components/QuickRecord.tsx')).toContain('ui-control')
-    expect(src('./components/FinShell.tsx')).toContain('ui-badge')
+    expect(src('./components/FinShell.tsx')).toContain('aria-live="polite"')
+    expect(src('./components/FinShell.tsx')).not.toContain('ui-badge')
   })
 
   it('avoids stretched cards and cramped page grids', () => {
@@ -35,13 +36,14 @@ describe('global design system', () => {
     expect(src('./pages/Dashboard.tsx')).toContain('items-start')
   })
 
-  it('keeps responsive badges hidden when needed', () => {
+  it('keeps the badge rule while the shell status stays quiet', () => {
     const css = src('./index.css')
     const badgeRule = css.match(/\.ui-badge\s*\{([^}]*)\}/s)?.[1] ?? ''
 
     expect(badgeRule).not.toContain('display:')
     expect(src('./components/ui.tsx')).toContain('inline-flex ui-badge')
-    expect(src('./components/FinShell.tsx')).toContain('ui-badge inline-flex')
+    expect(src('./components/FinShell.tsx')).toContain('Menyimpan...')
+    expect(src('./components/FinShell.tsx')).not.toContain('ui-badge')
   })
 
   it('uses compact search and small controls consistently', () => {

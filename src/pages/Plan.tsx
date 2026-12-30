@@ -211,7 +211,6 @@ export default function Plan() {
                 : `Anggaran sampai ${formatMonth(projectedMonth(month, fireMonths))} (${fireMonths} bulan) pada purata ${formatRM(growth)} sebulan.`}
           </p>
         )}
-        <p className="mb-0 text-xs text-[var(--muted)]">Belanja kosong bermakna app tak boleh kira.</p>
       </Card>
 
       <Card>

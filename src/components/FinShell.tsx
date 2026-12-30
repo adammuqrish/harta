@@ -181,7 +181,7 @@ export default function FinShell() {
     <Screen>
       <div className={`flex min-h-screen ${privateMode ? 'money-blur' : ''}`}>
         <aside
-          className={`hidden shrink-0 flex-col overflow-y-auto border-r border-[var(--line)] bg-[var(--panel)] p-3 md:flex ${
+          className={`hidden shrink-0 flex-col overflow-y-auto border-r border-[var(--line)] bg-[var(--bg)] p-3 md:flex ${
             collapsed ? 'md:w-16' : 'md:w-60'
           }`}
         >
@@ -218,7 +218,7 @@ export default function FinShell() {
             {month && <span className="text-sm text-[var(--muted)]">{month}</span>}
             <div aria-live="polite">
               {(pending || (status === 'ready' && !saveError && !conflict)) && (
-                <span className="ui-badge inline-flex border border-[var(--line)] text-[var(--muted)]">
+                <span className="text-xs text-[var(--muted)]">
                   {pending ? 'Menyimpan...' : 'Disimpan'}
                 </span>
               )}

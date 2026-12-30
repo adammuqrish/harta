@@ -21,7 +21,7 @@ import { Bar, Empty, Button, IconButton, Money, MonthStep, PageTitle, Card, Divi
 import { Input, MoneyInput, Switch } from '../components/form-controls'
 
 // Slices need distinct fills; the legend names every slice.
-const TREND_COLORS = ['var(--accent)', 'var(--info)', 'var(--warning)', 'var(--danger)', 'var(--muted)']
+const TREND_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)']
 
 export default function Budget() {
   const { data, dispatch } = useHarta()

@@ -130,7 +130,7 @@ export default function Update() {
   if (active.length === 0) {
     return (
       <>
-        <PageTitle title="Kemas kini baki" note="Isi baki akhir bulan. Akaun Pelaburan dan Simpanan diutamakan." />
+        <PageTitle title="Kemas kini baki" note="Akaun Pelaburan dan Simpanan diutamakan." />
         <div className="flex flex-col items-center gap-2 p-6">
           <span className="text-base text-[var(--muted)]">Tiada akaun lagi.</span>
           <Link to="/accounts">Tambah akaun</Link>
@@ -141,7 +141,7 @@ export default function Update() {
 
   return (
     <>
-      <PageTitle title="Kemas kini baki" note="Isi baki akhir bulan. Akaun Pelaburan dan Simpanan diutamakan." />
+      <PageTitle title="Kemas kini baki" note="Akaun Pelaburan dan Simpanan diutamakan." />
       <div className="mb-4 flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm text-[var(--text)]"><span>Bulan</span>
           <Input type="month" aria-label="Bulan" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[220px] max-w-full" />

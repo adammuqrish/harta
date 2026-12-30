@@ -26,7 +26,7 @@ function expectPlainLabel(text: string | RegExp) {
 }
 
 describe('label chips', () => {
-  it('Dashboard: review headings are plain labels while transaction kind is a chip', () => {
+  it('Dashboard: review headings and transaction kind are plain labels', () => {
     const month = monthOf(new Date())
     useHarta.setState({
       data: {
@@ -40,7 +40,7 @@ describe('label chips', () => {
 
     expectPlainLabel('Semua masa')
     expectPlainLabel('Dividen tahunan')
-    expectChip('Keluar')
+    expectPlainLabel('Keluar')
   })
 
   it('Accounts: category label is plain and archived state is a chip', () => {
@@ -59,7 +59,7 @@ describe('label chips', () => {
     expectChip('Diarkib')
   })
 
-  it('Money: spending label is plain while savings rate and kind are chips', () => {
+  it('Money: spending label, savings rate and kind are plain labels', () => {
     const month = monthOf(new Date())
     useHarta.setState({
       data: {
@@ -72,11 +72,12 @@ describe('label chips', () => {
     render(<MemoryRouter><Money /></MemoryRouter>)
 
     expectPlainLabel('Belanja bulan ini')
-    expect([...document.querySelectorAll('.ui-badge')].some((el) => el.textContent === 'Masuk')).toBe(true)
-    expectChip(/100\.0% disimpan/)
+    const kind = screen.getAllByText('Masuk').find((el) => el.tagName === 'TD')
+    expect(kind?.closest('.ui-badge')).toBeNull()
+    expectPlainLabel(/100\.0% disimpan/)
   })
 
-  it('Money: keeps a saved transfer chip and its destination', () => {
+  it('Money: keeps a saved transfer label and its destination', () => {
     const month = monthOf(new Date())
     useHarta.setState({
       data: {
@@ -92,7 +93,7 @@ describe('label chips', () => {
     })
     render(<MemoryRouter><Money /></MemoryRouter>)
 
-    expectChip('Pindah')
+    expectPlainLabel('Pindah')
     expect(screen.getByText(/Akaun A → Akaun B/)).toBeTruthy()
     expect(screen.getByText(/Akaun A → Akaun B/).closest('.ui-badge')).toBeNull()
   })

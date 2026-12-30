@@ -18,7 +18,8 @@ describe('UI polish phase C', () => {
   it('keeps concentric corners for nested rounded panels', () => {
     expect(src('index.css')).toContain('--radius-select: 8px')
     expect(src('components/form-controls.tsx')).toContain('rounded-[var(--radius-select)]')
-    expect(src('pages/Dashboard.tsx')).toContain('rounded-[18px] bg-[var(--panel-raised)] p-3')
+    expect(src('pages/Dashboard.tsx')).not.toContain('rounded-[18px] bg-[var(--panel-raised)] p-3')
+    expect(src('pages/Dashboard.tsx')).toContain('border-t border-[var(--line)] pt-4 first:border-t-0 first:pt-0')
   })
 
   it('separates card surfaces with soft shadows instead of borders', () => {

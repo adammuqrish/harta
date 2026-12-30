@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowDownRight, Coins, Plus, ShieldCheck, TrendingUp } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useHarta } from '../data/store'
 import { dashboardKpis } from '../lib/dashboard-kpis'
 import { allTimePerformance, annualPerformance, reviewPerformance, type ReviewRow } from '../lib/performance'
@@ -13,7 +13,7 @@ import { formatMonth, lastNMonths, monthOf } from '../lib/months'
 import { formatRM } from '../lib/money'
 import { parseAmount } from '../lib/amounts'
 import { EXPENSE_CATEGORIES, KIND_LABEL } from '../data/labels'
-import { Alert, Badge, Bar, Card, Screen, SearchInput, Tabs } from '../components/ui'
+import { Alert, Bar, Card, Screen, SearchInput, Tabs } from '../components/ui'
 import { MoneyInput, Progress, Select } from '../components/form-controls'
 
 type Range = '1M' | '6M' | 'YTD' | 'ALL'
@@ -339,10 +339,10 @@ export default function Dashboard() {
           {data.goals.length === 0 ? (
             <p className="text-sm text-[var(--muted)]">Belum ada matlamat</p>
           ) : (
-            <div className="space-y-3">
+            <div>
               {data.goals.map((g) => {
                 return (
-                  <div key={g.id} className="rounded-[18px] bg-[var(--panel-raised)] p-3">
+                  <div key={g.id} className="border-t border-[var(--line)] pt-4 first:border-t-0 first:pt-0">
                     <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium">{g.name}</span>
                       <span className="text-xs text-[var(--muted)]" data-money>{formatRM(g.target)}</span>
@@ -428,12 +428,8 @@ export default function Dashboard() {
                       <div className="truncate font-medium">{t.note || t.category || t.kind}</div>
                       <div className="text-xs text-[var(--muted)]">{t.date}</div>
                     </td>
-                    <td className="py-2 text-xs text-[var(--muted)]">
-                      <Badge tone={t.kind === 'income' ? 'success' : t.kind === 'expense' ? 'danger' : 'info'}>
-                        {KIND_LABEL[t.kind]}
-                      </Badge>
-                    </td>
-                    <td className={`py-2 text-right tabular-nums ${t.kind === 'income' ? 'text-[var(--accent)]' : t.kind === 'expense' ? 'text-[var(--danger)]' : ''}`} data-money>
+                    <td className="py-2 text-xs text-[var(--muted)]">{KIND_LABEL[t.kind]}</td>
+                    <td className="py-2 text-right tabular-nums" data-money>
                       {t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''}{formatRM(t.amount)}
                     </td>
                   </tr>
@@ -496,14 +492,10 @@ function ReviewTable({ rows, totals, yearly = false }: { rows: ReviewRow[]; tota
 }
 
 function KpiCard({ title, value, tone, note }: { title: string; value: string; tone: 'good' | 'bad' | 'warn' | 'neutral'; note?: ReactNode }) {
-  const Icon = tone === 'good' ? TrendingUp : tone === 'bad' ? ArrowDownRight : tone === 'warn' ? ShieldCheck : Coins
   const color = tone === 'good' ? 'text-[var(--accent)]' : tone === 'bad' ? 'text-[var(--danger)]' : tone === 'warn' ? 'text-[var(--warning)]' : 'text-[var(--text)]'
   return (
     <div className="ui-card bg-[var(--panel)] p-4">
-      <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-1 text-xs text-[var(--muted)]">
-        <span>{title}</span>
-        <Icon size={16} className={color} />
-      </div>
+      <div className="mb-2 text-xs text-[var(--muted)]">{title}</div>
       <div className={`text-xl font-semibold tabular-nums ${color}`} data-money>{value}</div>
       {note && <div data-money className="mt-1 text-xs text-[var(--muted)]">{note}</div>}
     </div>

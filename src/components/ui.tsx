@@ -143,8 +143,8 @@ export function Tabs<T extends string>({
   variant = 'buttons',
   className = '',
   buttonClassName = '',
-  activeClassName = 'ui-button-primary',
-  inactiveClassName = 'ui-button-secondary',
+  activeClassName = 'bg-white/10 text-[var(--text)]',
+  inactiveClassName = 'text-[var(--muted)] hover:bg-white/5 hover:text-[var(--text)]',
 }: {
   items: readonly { value: T; label: string }[]
   value: T

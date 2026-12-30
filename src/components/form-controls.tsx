@@ -205,7 +205,7 @@ export const SelectContent = React.forwardRef<
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         ref={ref}
-        className={`harta-select-content relative z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-select)] border border-[var(--line)] bg-[var(--panel)] text-[var(--text)] shadow-md ${className}`.trim()}
+        className={`harta-select-content relative z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-select)] border border-[var(--line)] bg-[var(--panel-raised)] text-[var(--text)] shadow-md ${className}`.trim()}
         {...props}
         style={{ ...props.style, transformOrigin: 'var(--radix-select-content-transform-origin)' }}
       >
@@ -249,7 +249,7 @@ export const SelectItem = React.forwardRef<
   return (
     <SelectPrimitive.Item
       ref={ref}
-      className={`relative flex w-full cursor-default select-none items-center rounded-[4px] py-1.5 pl-8 pr-2 text-sm text-[var(--text)] outline-none focus:bg-[var(--panel-raised)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 ${className}`.trim()}
+      className={`relative flex w-full cursor-default select-none items-center rounded-[4px] py-1.5 pl-8 pr-2 text-sm text-[var(--text)] outline-none focus:bg-[var(--panel)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 ${className}`.trim()}
       {...props}
     >
       <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">

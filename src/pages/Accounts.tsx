@@ -147,12 +147,7 @@ export default function Accounts() {
 
       {open && (
         <Card className="mb-4">
-          <div className="mb-4">
-            <h2 className="text-base font-semibold">{form.id === null ? 'Akaun baharu' : 'Ubah akaun'}</h2>
-            {form.id !== null && (
-              <p className="mt-1 text-xs text-[var(--muted)]">Kemas kini maklumat {form.name}.</p>
-            )}
-          </div>
+          <h2 className="mb-4 text-base font-semibold">{form.id === null ? 'Akaun baharu' : 'Ubah akaun'}</h2>
 
           <div className="account-form-section border-t border-[var(--line)] pt-3">
             <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-[var(--accent)]">
