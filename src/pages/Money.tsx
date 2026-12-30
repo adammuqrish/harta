@@ -186,8 +186,8 @@ export default function Money() {
         )}
       </Card>
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <label className="inline-flex min-w-0 flex-1 items-center gap-2 text-sm text-[var(--text)]">Bulan
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm text-[var(--text)]"><span>Bulan</span>
           <Input
             type="month"
             aria-label="Bulan"
@@ -195,8 +195,8 @@ export default function Money() {
             onChange={(e) => changeMonth(e.target.value)}
             className="w-[220px] max-w-full"
           />
-          <MonthStep month={month} onChange={changeMonth} />
         </label>
+        <MonthStep month={month} onChange={changeMonth} />
         <div className="ml-auto flex w-full items-center gap-2 sm:w-auto">
           <Link to="/bajet" className="ui-button ui-button-secondary">
             Bajet &amp; bil
@@ -339,7 +339,7 @@ export default function Money() {
               {filtered.map((transaction) => {
                 return (
                   <tr key={transaction.id} className={removingId === transaction.id ? 'money-row-removing' : undefined}>
-                    <td className="min-w-0 py-3 pr-0 text-xs text-[var(--muted)]">
+                    <td className="min-w-0 py-3 pr-0 align-top whitespace-nowrap text-xs text-[var(--muted)]">
                       {KIND_LABEL[transaction.kind]}
                     </td>
                     <td className="min-w-0 w-full py-3 pl-3">
