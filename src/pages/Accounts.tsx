@@ -131,6 +131,7 @@ export default function Accounts() {
         <div className="flex flex-wrap items-center gap-3">
           <Link to="/produk" className="inline-flex min-h-11 items-center text-sm text-[var(--accent)]">Produk</Link>
           <HartaButton
+            tone={open ? 'secondary' : 'primary'}
             className="account-form-action"
             onClick={() => {
               setForm(BLANK)
@@ -150,10 +151,7 @@ export default function Accounts() {
           <h2 className="mb-4 text-base font-semibold">{form.id === null ? 'Akaun baharu' : 'Ubah akaun'}</h2>
 
           <div className="account-form-section border-t border-[var(--line)] pt-3">
-            <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-[var(--accent)]">
-              <span className="h-0.5 w-4 bg-[var(--accent)]" aria-hidden="true" />
-              Butiran asas
-            </div>
+            <h3 className="mb-3 text-sm font-semibold text-[var(--muted)]">Butiran asas</h3>
             <div className="account-form-primary">
               <label className="text-xs text-[var(--muted)]">
                 Nama
@@ -202,10 +200,7 @@ export default function Accounts() {
           </div>
 
           <div className="account-form-section mt-4 border-t border-[var(--line)] pt-3">
-            <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-[var(--accent)]">
-              <span className="h-0.5 w-4 bg-[var(--accent)]" aria-hidden="true" />
-              Perlakuan
-            </div>
+            <h3 className="mb-3 text-sm font-semibold text-[var(--muted)]">Perlakuan</h3>
             <div className="account-form-options flex flex-wrap gap-2">
               <label className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--line)] bg-[var(--panel-raised)] px-3 text-sm">
                 <Checkbox
@@ -307,8 +302,8 @@ export default function Accounts() {
                         className="account-row-button w-full justify-between px-2 py-3"
                       >
                         <span className="sr-only">Ubah akaun </span>
-                        <span className="min-w-0 truncate text-base">{account.name}</span>
-                        <span className="min-w-0 break-words tabular-nums text-base">{formatRM(accountValue(data, account, month))}</span>
+                        <span className="min-w-0 flex-1 break-words text-base">{account.name}</span>
+                        <span className="shrink-0 whitespace-nowrap text-right tabular-nums text-base">{formatRM(accountValue(data, account, month))}</span>
                       </button>
                     </div>
                   </div>

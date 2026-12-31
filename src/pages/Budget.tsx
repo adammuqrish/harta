@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Plus, X } from 'lucide-react'
 import { Bar as ChartBar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { toast } from 'sonner'
@@ -25,7 +26,9 @@ const TREND_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var
 
 export default function Budget() {
   const { data, dispatch } = useHarta()
-  const [month, setMonth] = useState(monthOf(new Date()))
+  const [searchParams, setSearchParams] = useSearchParams()
+  const askedMonth = searchParams.get('month')
+  const month = askedMonth !== null && /^\d{4}-\d{2}$/.test(askedMonth) ? askedMonth : monthOf(new Date())
   const [budgetEdits, setBudgetEdits] = useState<Record<string, string>>({})
   const [billOpen, setBillOpen] = useState(false)
   const [billName, setBillName] = useState('')
@@ -48,6 +51,16 @@ export default function Budget() {
     Number.isInteger(billDayNumber) &&
     billDayNumber >= 1 &&
     billDayNumber <= 31
+
+  function changeMonth(next: string) {
+    if (next === '') return
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current)
+      if (next === monthOf(new Date())) params.delete('month')
+      else params.set('month', next)
+      return params
+    })
+  }
 
   function budgetFor(categoryId: string): string {
     const edit = budgetEdits[categoryId]
@@ -107,15 +120,19 @@ export default function Budget() {
       <PageTitle title="Bajet & bil" />
       <div className="mb-4 flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm text-[var(--text)]"><span>Bulan</span>
-          <Input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value !== '' && setMonth(e.target.value)} className="w-[var(--date-width)] max-w-full" />
+          <Input type="month" aria-label="Bulan" value={month} onChange={(e) => changeMonth(e.target.value)} className="w-[var(--date-width)] max-w-full" />
         </label>
-        <MonthStep month={month} onChange={setMonth} />
+        <MonthStep month={month} onChange={changeMonth} />
       </div>
 
       <Card className="mb-4">
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm font-medium text-[var(--muted)]">Had bulan ini</span>
-          <Money value={total === 0 ? null : total} className="text-3xl font-semibold" />
+          {total === 0 ? (
+            <span className="text-sm font-normal text-[var(--muted)]">Belum ada had</span>
+          ) : (
+            <Money value={total} className="text-3xl font-semibold" />
+          )}
         </div>
         <p className="text-sm text-[var(--text)]" data-money>Dah belanja {formatRM(spent)}.</p>
         <Divider />

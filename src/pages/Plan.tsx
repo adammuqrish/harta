@@ -11,7 +11,6 @@ import { fireNumber, liquidTotal, runwayMonths } from '../lib/runway'
 import { haulStatus, nisab, zakatBase, zakatDue } from '../lib/zakat'
 import { checkup } from '../lib/checkup'
 import { performanceForMonth } from '../lib/performance'
-import SectionLabel from '../components/SectionLabel'
 import { Plus } from 'lucide-react'
 import { PageTitle, Card, Divider } from '../components/ui'
 import { Input, MoneyInput, Progress } from '../components/form-controls'
@@ -97,11 +96,11 @@ export default function Plan() {
 
   return (
     <>
-      <PageTitle title="Rancang" note="Zakat, duit tahan dan matlamat." />
+      <PageTitle title="Rancang" />
 
       {performance.rows.length > 0 && (
         <Card className="mb-4">
-          <SectionLabel>Prestasi pelaburan</SectionLabel>
+          <h2 className="mb-3 text-sm font-semibold text-[var(--muted)]">Prestasi pelaburan</h2>
           <span className="text-sm font-medium text-[var(--muted)]">Jumlah untung {formatMonth(month)}</span>
           <h2 className="num mt-1 text-2xl font-semibold">{formatRM(performance.gain)}</h2>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--muted)]" data-money>
@@ -128,7 +127,7 @@ export default function Plan() {
 
       <div className="grid gap-4 lg:grid-cols-2">
       <Card>
-        <SectionLabel>Semakan</SectionLabel>
+        <h2 className="mb-3 text-sm font-semibold text-[var(--muted)]">Semakan</h2>
         {checkup(data, month, spend).map((finding) => (
           <div key={finding.id} className="mt-2 flex flex-col">
             <span
@@ -143,7 +142,7 @@ export default function Plan() {
       </Card>
 
       <Card>
-        <SectionLabel>Kalkulator zakat</SectionLabel>
+        <h2 className="mb-3 text-sm font-semibold text-[var(--muted)]">Kalkulator zakat</h2>
         {nisabValue === null ? (
           <p className="text-sm text-[var(--muted)]">
             Harga emas belum ada.{' '}
@@ -184,7 +183,7 @@ export default function Plan() {
       </Card>
 
       <Card>
-        <SectionLabel>Berapa lama duit tahan</SectionLabel>
+        <h2 className="mb-3 text-sm font-semibold text-[var(--muted)]">Berapa lama duit tahan</h2>
         <h2 className="num mt-1 text-xl font-semibold">{months === null ? 'Isi belanja' : `${months.toFixed(1)} bulan`}</h2>
         <p className="mt-0 text-sm text-[var(--muted)]">Duit boleh cair {formatRM(liquid)} dibahagi belanja bulanan.</p>
 
@@ -215,7 +214,7 @@ export default function Plan() {
 
       <Card>
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-          <SectionLabel>Matlamat</SectionLabel>
+          <h2 className="mb-3 text-sm font-semibold text-[var(--muted)]">Matlamat</h2>
           <button type="button" className="ui-button ui-button-secondary" onClick={() => setGoalOpen(!goalOpen)}>
             <span className="flex items-center gap-2">
               <Plus size={16} />
@@ -300,8 +299,6 @@ export default function Plan() {
         })}
       </Card>
       </div>
-
-      <p className="mt-4 text-center text-xs text-[var(--muted)]">Bukan nasihat pelaburan</p>
     </>
   )
 }

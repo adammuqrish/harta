@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { RefreshCw } from 'lucide-react'
 import { KIND_LABEL, PLATFORMS, PRODUCTS } from '../data/products'
 import { API_BASE, useHarta } from '../data/store'
@@ -27,7 +28,18 @@ export default function Products() {
   const [refreshing, setRefreshing] = useState(false)
   const [priceLoading, setPriceLoading] = useState(true)
   const [priceError, setPriceError] = useState(false)
-  const [activePlatform, setActivePlatform] = useState(PLATFORMS[0])
+  const [searchParams, setSearchParams] = useSearchParams()
+  const askedPlatform = searchParams.get('platform')
+  const activePlatform = askedPlatform !== null && PLATFORMS.includes(askedPlatform) ? askedPlatform : PLATFORMS[0]
+
+  function setPlatform(next: string) {
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current)
+      if (next === PLATFORMS[0]) params.delete('platform')
+      else params.set('platform', next)
+      return params
+    })
+  }
 
   async function loadPrices() {
     try {
@@ -89,7 +101,7 @@ export default function Products() {
         panelId="products-grid"
         items={PLATFORMS.map((platform) => ({ value: platform, label: platform }))}
         value={activePlatform}
-        onValueChange={setActivePlatform}
+        onValueChange={setPlatform}
         buttonClassName="ui-button"
       />
 

@@ -43,7 +43,7 @@ describe('account form layout', () => {
     const code = accounts()
 
     expect(code).toContain('Button as HartaButton')
-    expect(code).toContain('<HartaButton tone="primary"')
+    expect(code).toContain("tone={open ? 'secondary' : 'primary'}")
     expect(code).toContain('tone="secondary"')
     expect(code).toContain('AlertDialog.Trigger asChild')
     expect(code).toContain('AlertDialog.Cancel asChild')

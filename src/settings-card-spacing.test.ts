@@ -25,10 +25,11 @@ describe('settings card spacing', () => {
     expect((settings.match(/leading-relaxed/g) ?? []).length).toBeGreaterThanOrEqual(7)
   })
 
-  it('widens the Label gap to 12px', () => {
+  it('uses quiet section headings without accent rules', () => {
     const settings = src('./pages/Settings.tsx')
-    const label = settings.slice(settings.indexOf('function Label'), settings.indexOf('export default'))
-    expect(label).toContain('gap-3')
-    expect(label).not.toContain('gap-2')
+
+    expect(settings).toContain('<h2 className="text-sm font-semibold text-[var(--muted)]">Harga emas</h2>')
+    expect(settings).toContain('<h2 className="text-sm font-semibold text-[var(--muted)]">Sandaran</h2>')
+    expect(settings).not.toContain('rule-sm')
   })
 })

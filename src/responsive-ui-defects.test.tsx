@@ -63,7 +63,7 @@ describe('confirmed responsive UI defects', () => {
   })
 
   it('names each budget number input while keeping placeholder hints', () => {
-    const $ = load(renderToStaticMarkup(createElement(Budget)))
+    const $ = load(renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Budget))))
 
     for (const category of EXPENSE_CATEGORIES) {
       const input = $(`input[inputmode="decimal"][aria-label="Had ${category.name}"]`)
@@ -81,7 +81,7 @@ describe('confirmed responsive UI defects', () => {
   })
 
   it('raises Budget number border contrast only on Had bulan ini inputs', () => {
-    const $ = load(renderToStaticMarkup(createElement(Budget)))
+    const $ = load(renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Budget))))
     const input = $('input[inputmode="decimal"][aria-label="Had Pengangkutan"]')
     const classes = (input.attr('class') ?? '').split(/\s+/)
 

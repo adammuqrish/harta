@@ -105,18 +105,18 @@ export default function Dashboard() {
     askedScope !== null && (askedScope in SCOPE_LABELS || data.accounts.some((a) => a.id === askedScope))
       ? askedScope
       : 'net'
-  const [query, setQuery] = useState('')
+  const query = searchParams.get('q') ?? ''
   const [topupGoal, setTopupGoal] = useState<string | null>(null)
   const [topupAccount, setTopupAccount] = useState('')
   const [topupAmount, setTopupAmount] = useState('')
 
-  function setFilter(key: 'range' | 'scope', value: string, defaultValue: string) {
+  function setFilter(key: 'range' | 'scope' | 'q', value: string, defaultValue: string, replace = false) {
     setSearchParams((current) => {
       const next = new URLSearchParams(current)
-      if (value === defaultValue) next.delete(key)
+      if (value === defaultValue || (key === 'q' && value.trim() === '')) next.delete(key)
       else next.set(key, value)
       return next
-    })
+    }, { replace })
   }
 
   const kpis = dashboardKpis(data, month)
@@ -223,7 +223,6 @@ export default function Dashboard() {
           title="Selamat Belanja / hari"
           value={kpis.safeToSpend === null ? 'Belum ada bajet' : formatRM(kpis.safeToSpend)}
           tone={kpis.safeToSpend === null ? 'warn' : 'neutral'}
-          note={kpis.hasBudget ? undefined : 'Belum ada bajet'}
         />
       </div>
 
@@ -413,7 +412,7 @@ export default function Dashboard() {
               aria-label="Cari transaksi"
               data-compact-input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => setFilter('q', e.target.value, '', true)}
               placeholder="Cari"
             />
           </div>

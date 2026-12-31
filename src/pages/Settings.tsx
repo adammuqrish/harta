@@ -9,15 +9,6 @@ import { Download } from 'lucide-react'
 import { Alert, PageTitle, Card, Button } from '../components/ui'
 import { AlertDialog } from '../components/dialog'
 
-function Label({ children }: { children: string }) {
-  return (
-    <div className="flex min-w-0 items-center gap-3">
-      <div className="rule-sm shrink-0" aria-hidden="true" />
-      <span className="min-w-0 break-words text-sm font-medium text-[var(--muted)]">{children}</span>
-    </div>
-  )
-}
-
 export default function Settings() {
   const { data, dispatch } = useHarta()
   const [error, setError] = useState<string | null>(null)
@@ -81,7 +72,7 @@ export default function Settings() {
       <div className="flex flex-wrap gap-4">
       <Card className="w-full self-start md:w-[calc(50%-0.5rem)]">
         <div className="space-y-3">
-          <Label>Harga emas</Label>
+          <h2 className="text-sm font-semibold text-[var(--muted)]">Harga emas</h2>
           {goldPerGram === null ? (
             <p className="text-sm leading-relaxed text-[var(--muted)]">
               Belum ada harga emas.
@@ -110,7 +101,7 @@ export default function Settings() {
 
       <Card className="w-full self-start md:w-[calc(50%-0.5rem)]">
         <div className="space-y-3">
-          <Label>Sandaran</Label>
+          <h2 className="text-sm font-semibold text-[var(--muted)]">Sandaran</h2>
           <p className="text-sm leading-relaxed text-[var(--muted)]">
             Data disimpan di komputer ini. Muat turun salinan di sini bila-bila masa.
           </p>

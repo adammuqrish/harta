@@ -5,7 +5,7 @@ import { Select } from '../components/form-controls'
 import { Input, MoneyInput } from '../components/form-controls'
 
 import { Link, useSearchParams } from 'react-router-dom'
-import { Check, Pencil, Plus, X } from 'lucide-react'
+import { Pencil, Plus, X } from 'lucide-react'
 import { useHarta } from '../data/store'
 import type { Transaction, TransactionKind } from '../data/types'
 import { EXPENSE_CATEGORIES, KIND_LABEL, RELIEFS } from '../data/labels'
@@ -13,7 +13,7 @@ import { dateOf, monthOf } from '../lib/months'
 import { parseAmount } from '../lib/amounts'
 import { incomeInMonth, savingsRate, spentInMonth } from '../lib/budget'
 import { isBillTransaction } from '../lib/bills'
-import { Empty, Button, IconButton, Money as MoneyValue, MonthStep, PageTitle, Card, SearchInput } from '../components/ui'
+import { Empty, Button, IconButton, Money as MoneyValue, MonthStep, PageTitle, Card, SearchInput, Tabs } from '../components/ui'
 import { Dialog } from '../components/dialog'
 import { filterTransactions } from '../lib/transaction-search'
 
@@ -21,13 +21,23 @@ const CATEGORY_NAME: Record<string, string> = Object.fromEntries(
   EXPENSE_CATEGORIES.map((c) => [c.id, c.name]),
 )
 
+const KIND_FILTERS: readonly { value: 'all' | TransactionKind; label: string }[] = [
+  { value: 'all', label: 'Semua' },
+  { value: 'expense', label: 'Keluar' },
+  { value: 'income', label: 'Masuk' },
+  { value: 'transfer', label: 'Pindah' },
+]
+
 export default function Money() {
   const { data, dispatch } = useHarta()
   const [searchParams, setSearchParams] = useSearchParams()
   const askedMonth = searchParams.get('month')
   const month = askedMonth !== null && /^\d{4}-\d{2}$/.test(askedMonth) ? askedMonth : monthOf(new Date())
+  const query = searchParams.get('q') ?? ''
+  const askedKind = searchParams.get('kind')
+  const kindFilter: 'all' | TransactionKind =
+    askedKind === 'expense' || askedKind === 'income' || askedKind === 'transfer' ? askedKind : 'all'
   const [open, setOpen] = useState(false)
-  const [query, setQuery] = useState('')
   const [kind, setKind] = useState<TransactionKind>('expense')
   const [amount, setAmount] = useState('')
   const [accountId, setAccountId] = useState('')
@@ -37,11 +47,9 @@ export default function Money() {
   const [relief, setRelief] = useState('none')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [removingId, setRemovingId] = useState<string | null>(null)
-  const [savedFlash, setSavedFlash] = useState(false)
   const [touched, setTouched] = useState<{ amount?: boolean; date?: boolean }>({})
   const [shakeField, setShakeField] = useState<'amount' | 'date' | null>(null)
   const timers = useRef<number[]>([])
-  const savedTimer = useRef<number | null>(null)
   const removing = useRef<string | null>(null)
 
   useEffect(() => () => {
@@ -65,16 +73,22 @@ export default function Money() {
   const income = incomeInMonth(data.transactions, month)
   const rate = savingsRate(income, spent)
 
-  const filtered = filterTransactions(monthTransactions, query, nameOf)
+  const filtered = filterTransactions(monthTransactions, query, nameOf).filter(
+    (t) => kindFilter === 'all' || t.kind === kindFilter,
+  )
+
+  function setParam(key: 'month' | 'q' | 'kind', value: string, defaultValue: string, replace = false) {
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current)
+      if (value === defaultValue || (key === 'q' && value.trim() === '')) params.delete(key)
+      else params.set(key, value)
+      return params
+    }, { replace })
+  }
 
   function changeMonth(next: string) {
     if (next === '') return
-    setSearchParams((current) => {
-      const params = new URLSearchParams(current)
-      if (next === monthOf(new Date())) params.delete('month')
-      else params.set('month', next)
-      return params
-    })
+    setParam('month', next, monthOf(new Date()))
   }
 
   function resetForm() {
@@ -88,14 +102,9 @@ export default function Money() {
     setEditingId(null)
     setTouched({})
     setShakeField(null)
-    setSavedFlash(false)
   }
 
   function closeForm() {
-    if (savedTimer.current !== null) {
-      window.clearTimeout(savedTimer.current)
-      savedTimer.current = null
-    }
     resetForm()
     setOpen(false)
   }
@@ -128,11 +137,7 @@ export default function Money() {
       relief: kind === 'expense' && relief !== 'none' ? relief : null,
     }
     dispatch({ type: editingId === null ? 'addTransaction' : 'updateTransaction', transaction })
-    setSavedFlash(true)
-    savedTimer.current = schedule(500, () => {
-      savedTimer.current = null
-      closeForm()
-    })
+    closeForm()
   }
 
   const amountValid = parseAmount(amount) !== null
@@ -140,7 +145,7 @@ export default function Money() {
   const canSave = amountValid && dateValid
 
   function attemptSubmit(event: KeyboardEvent) {
-    if (event.key !== 'Enter' || canSave || savedFlash) return
+    if (event.key !== 'Enter' || canSave) return
     event.preventDefault()
     setTouched({ amount: true, date: true })
     const invalid = !amountValid ? 'amount' : 'date'
@@ -201,7 +206,7 @@ export default function Money() {
           <Link to="/bajet" className="ui-button ui-button-secondary">
             Bajet &amp; bil
           </Link>
-          <Button size="md" onClick={() => (open ? closeForm() : setOpen(true))}>
+          <Button size="md" tone={open ? 'secondary' : 'primary'} onClick={() => (open ? closeForm() : setOpen(true))}>
             {open ? <X size={16} /> : <Plus size={16} />} {open ? 'Tutup' : 'Tambah'}
           </Button>
         </div>
@@ -304,16 +309,8 @@ export default function Money() {
             </label>
           </div>
           <div className="transaction-form-footer mt-3 flex justify-end">
-            <Button onClick={saveTransaction} disabled={!canSave || savedFlash}>
-              {savedFlash ? (
-                <>
-                  <Check size={16} aria-hidden="true" /> Disimpan
-                </>
-              ) : editingId === null ? (
-                'Simpan'
-              ) : (
-                'Simpan perubahan'
-              )}
+            <Button onClick={saveTransaction} disabled={!canSave}>
+              {editingId === null ? 'Simpan' : 'Simpan perubahan'}
             </Button>
           </div>
         </Dialog.Content>
@@ -321,6 +318,15 @@ export default function Money() {
       </Dialog.Root>
 
       <Card>
+        <Tabs
+          aria-label="Jenis transaksi"
+          prefix="money-kind"
+          items={KIND_FILTERS}
+          value={kindFilter}
+          onValueChange={(v) => setParam('kind', v, 'all')}
+          buttonClassName="ui-button"
+          className="mb-3"
+        />
         <SearchInput
           wrapperClassName="mb-3"
           iconClassName="shrink-0 text-[var(--muted)]"
@@ -328,11 +334,11 @@ export default function Money() {
           aria-label="Cari transaksi"
           data-compact-input
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => setParam('q', e.target.value, '', true)}
           placeholder="Cari"
         />
         {filtered.length === 0 ? (
-          <Empty>Belum ada rekod bulan ini.</Empty>
+          <Empty>{query !== '' || kindFilter !== 'all' ? 'Tiada transaksi yang sepadan.' : 'Belum ada rekod bulan ini.'}</Empty>
         ) : (
           <table className="w-full text-sm">
             <tbody>

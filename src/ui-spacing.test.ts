@@ -76,7 +76,7 @@ vi.mock('./data/store', async () => {
 
 describe('ui spacing', () => {
   it('cards the bill and relief sections with a small bill action', () => {
-    const $ = load(renderToStaticMarkup(createElement(Budget)))
+    const $ = load(renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Budget))))
     const billHeading = $('h2').filter((_, element) => $(element).text().trim() === 'Bil bulan ini')
     const reliefHeading = $('h2').filter((_, element) => $(element).text().trim().startsWith('Pelepasan cukai'))
 

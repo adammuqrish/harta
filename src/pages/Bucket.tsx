@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useHarta } from '../data/store'
 import { accountValue, latestMonth } from '../lib/networth'
@@ -118,7 +118,7 @@ export default function Bucket() {
                         <span>Baki {formatRM(row.balance)}</span>
                         <span>Tinggal {formatRM(row.remaining)}</span>
                       </span>
-                      <label htmlFor={`pot-target-${row.pot.id}`} className="mt-2 block text-xs text-[var(--muted)]">Sasaran {row.pot.name}</label>
+                      <label htmlFor={`pot-target-${row.pot.id}`} className="mt-2 block text-xs text-[var(--muted)]">Sasaran</label>
                       <MoneyInput
                         id={`pot-target-${row.pot.id}`}
                         aria-label={`Sasaran ${row.pot.name}`}
@@ -156,7 +156,7 @@ export default function Bucket() {
                           })
                         }}
                       >
-                        ×
+                        <X size={14} />
                       </IconButton>
                     </div>
                   </div>

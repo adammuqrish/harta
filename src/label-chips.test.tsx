@@ -93,7 +93,7 @@ describe('label chips', () => {
     })
     render(<MemoryRouter><Money /></MemoryRouter>)
 
-    expectPlainLabel('Pindah')
+    expect(screen.getAllByText('Pindah').some((el) => el.closest('tbody') && el.closest('.ui-badge') === null)).toBe(true)
     expect(screen.getByText(/Akaun A → Akaun B/)).toBeTruthy()
     expect(screen.getByText(/Akaun A → Akaun B/).closest('.ui-badge')).toBeNull()
   })

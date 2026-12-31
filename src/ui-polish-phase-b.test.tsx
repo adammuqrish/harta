@@ -60,7 +60,7 @@ describe('UI polish phase B', () => {
     await waitFor(() => expect(document.querySelectorAll('tbody tr')).toHaveLength(2))
   })
 
-  it('shows a saved state inside the Money save button before closing', async () => {
+  it('closes the Money dialog once the transaction is saved', async () => {
     const user = userEvent.setup()
     renderPage(<Money />)
 
@@ -68,9 +68,8 @@ describe('UI polish phase B', () => {
     await user.type(screen.getByLabelText('Jumlah (RM)'), '1,234.50')
     await user.click(screen.getByRole('button', { name: 'Simpan' }))
 
-    expect(await screen.findByRole('button', { name: /Disimpan/ })).toBeTruthy()
     expect(useHarta.getState().data.transactions[0].amount).toBe(1234.5)
-    await waitFor(() => expect(screen.queryByText('Rekod baru')).toBeNull(), { timeout: 2000 })
+    await waitFor(() => expect(screen.queryByText('Rekod baru')).toBeNull())
   })
 
   it('shows validation after blur and shakes the invalid field on an attempted submit', async () => {
